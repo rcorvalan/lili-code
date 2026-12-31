@@ -1,0 +1,181 @@
+// ============================================================================
+// HISTORIA NASA (1969): COMPUTADORA APOLO 11 (AGC LUMINARY) Y ALARMA 1202
+// ============================================================================
+// Historia real:
+// El 20 de julio de 1969, durante el descenso del módulo lunar "Eagle" (rutina
+// P64 del código fuente "LUMINARY 099" creado en el MIT bajo la dirección de
+// Margaret Hamilton), se activó la famosa ALARMA 1202: el radar de encuentro
+// saturó la pequeña computadora de 4 KB de memoria RAM.
+//
+// El planificador de prioridades de Margaret Hamilton descartó en milisegundos
+// las tareas secundarias del radar y mantuvo vivo el control del motor lunar.
+// ¡Pilota los últimos 240 metros con gravedad lunar real (1.62 m/s²)!
+// ============================================================================
+
+procedimiento dibujar_escenario_lunar()
+  limpiar_lienzo
+
+  // Horizonte gris con cráteres lunares en y = -125
+  levantar_lapiz
+  ir_a(-210, -125)
+  bajar_lapiz
+  color "gris"
+  grosor_lapiz 3
+  ir_a(-130, -125)
+  ir_a(-115, -137)
+  ir_a(-90, -137)
+  ir_a(-75, -125)
+  ir_a(35, -125)
+
+  // Plataforma segura: Mar de la Tranquilidad (verde)
+  color "verde"
+  grosor_lapiz 5
+  ir_a(165, -125)
+
+  color "gris"
+  grosor_lapiz 3
+  ir_a(210, -125)
+fin
+
+procedimiento dibujar_modulo_eagle(px, py, tono)
+  // Patas de aterrizaje
+  grosor_lapiz 2.5
+  color "dorado"
+  levantar_lapiz
+  ir_a(px - 14, py)
+  bajar_lapiz
+  ir_a(px - 7, py + 10)
+  ir_a(px + 7, py + 10)
+  ir_a(px + 14, py)
+
+  // Cabina del módulo Eagle
+  color tono
+  levantar_lapiz
+  ir_a(px - 9, py + 10)
+  bajar_lapiz
+  ir_a(px + 9, py + 10)
+  ir_a(px + 6, py + 22)
+  ir_a(px - 6, py + 22)
+  ir_a(px - 9, py + 10)
+fin
+
+// Planificador Ejecutivo del AGC (inspirado en EXECUTIVE.agc de Margaret Hamilton)
+función verificar_ejecutivo_agc(altitud_m, alarma_ya_vista)
+  carga_cpu = 74
+  si altitud_m <= 140 y no alarma_ya_vista
+    // Pulsos extra del radar de encuentro elevan la carga por sobre el 100%
+    carga_cpu = 118
+  fin
+
+  si carga_cpu > 100
+    mostrar ""
+    mostrar "  *** [AGC ALARMA 1202] SOBRECARGA EJECUTIVA (CPU " + carga_cpu + "%) ***"
+    mostrar "  [MIT LUMINARY] Descartando radar secundario -> Guía P64 ACTIVA."
+    mostrar "  [HOUSTON] ¡Adelante Eagle! Es alarma 1202, continúa el descenso."
+    mostrar ""
+    devolver verdadero
+  fin
+  devolver alarma_ya_vista
+fin
+
+mostrar "========================================================"
+mostrar "  NASA APOLO 11 (1969) — COMPUTADORA AGC (RUTINA P64)"
+mostrar "========================================================"
+mostrar "Objetivo: Tocar la Luna a 3 m/s o menos sin agotar combustible."
+mostrar "Gravedad lunar real: 1.62 m/s² | Potencia 2 casi mantiene el vuelo."
+mostrar ""
+
+comandante = preguntar "Nombre del comandante de misión:"
+si comandante == ""
+  comandante = "Armstrong"
+fin
+
+dibujar_escenario_lunar()
+
+gravedad_lunar = 1.62
+dt = 2
+tiempo = 0
+altitud = 240
+velocidad = 18
+combustible = 140
+alarma_1202_resuelta = falso
+
+// Punto inicial de la curva de telemetría en el lienzo
+graf_x = -180
+graf_y = -125 + (altitud * 1.05)
+levantar_lapiz
+ir_a(graf_x, graf_y)
+bajar_lapiz
+grosor_lapiz 3
+
+mientras altitud > 0
+  alarma_1202_resuelta = verificar_ejecutivo_agc(altitud, alarma_1202_resuelta)
+
+  mostrar "[T+" + tiempo + "s] Altitud: " + redondear(altitud) + " m | Caída: " + redondear(velocidad) + " m/s | Combustible: " + combustible + " kg"
+
+  potencia_motor = 0
+  si combustible > 0
+    potencia_motor = a_numero(preguntar "Potencia del motor DPS (0=apagado, 2=sostener, 5=frenado máx):")
+    potencia_motor = minimo(5, maximo(0, redondear(potencia_motor)))
+    gasto = potencia_motor * 4
+    si gasto > combustible
+      potencia_motor = redondear(combustible / 4)
+      gasto = combustible
+    fin
+    combustible = combustible - gasto
+  sino
+    mostrar "¡Sin combustible! Caída libre bajo gravedad lunar..."
+  fin
+
+  // Ecuaciones reales de movimiento vertical bajo gravedad lunar
+  empuje = potencia_motor * 0.85
+  aceleracion_neta = gravedad_lunar - empuje
+  velocidad_nueva = velocidad + (aceleracion_neta * dt)
+  velocidad_media = (velocidad + velocidad_nueva) / 2
+  altitud = altitud - (velocidad_media * dt)
+  velocidad = velocidad_nueva
+  tiempo = tiempo + dt
+
+  si altitud < 0
+    altitud = 0
+  fin
+
+  // Trazar telemetría en el Lienzo de Lili según riesgo de velocidad
+  si velocidad <= 4
+    color "verde"
+  sino si velocidad <= 9
+    color "naranja"
+  sino
+    color "rojo"
+  fin
+
+  graf_x = minimo(160, -180 + (tiempo * 10))
+  graf_y = -125 + (altitud * 1.05)
+  ir_a(graf_x, graf_y)
+fin
+
+vel_impacto = maximo(0, redondear(velocidad))
+mostrar ""
+mostrar "=== CONTACTO LUNAR A " + vel_impacto + " m/s ==="
+
+resultado = ""
+si velocidad <= 3.5
+  resultado = "Alunizaje perfecto (" + a_texto(vel_impacto) + " m/s)"
+  dibujar_modulo_eagle(graf_x, -125, "azul")
+  ladrar "¡El Eagle ha alunizado!"
+  mostrar "¡HISTÓRICO! Houston, aquí Base Tranquilidad. ¡El Eagle ha alunizado!"
+sino si velocidad <= 6.5
+  resultado = "Alunizaje brusco a salvo (" + a_texto(vel_impacto) + " m/s)"
+  dibujar_modulo_eagle(graf_x, -125, "naranja")
+  ladrar "¡A salvo en la Luna!"
+  mostrar "Aterrizaje brusco, pero los amortiguadores del Eagle resistieron."
+sino
+  resultado = "Impacto fuerte (" + a_texto(vel_impacto) + " m/s)"
+  dibujar_modulo_eagle(graf_x, -125, "rojo")
+  ladrar "¡Demasiado rápido!"
+  mostrar "Impacto demasiado rápido. ¡Intenta frenar antes con potencia 4 o 5!"
+fin
+
+db_guardar("bitacora_apolo11", comandante, resultado)
+mostrar ""
+db_mostrar("bitacora_apolo11")

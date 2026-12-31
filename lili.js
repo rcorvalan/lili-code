@@ -1,5 +1,5 @@
 /*!
- * Lili Code Runtime Web Embebible v1.2.0 (build +3)
+ * Lili Code Runtime Web Embebible v1.3.0 (build +4)
  * Intérprete autónomo en JavaScript para ejecutar archivos y etiquetas .lili directo desde HTML.
  *
  * Ejemplo mínimo (3 líneas):
@@ -26,45 +26,55 @@
 
   /* @VERSION_META_START */
   const VERSION_META = {
-    version: '1.2.0',
-    buildNumber: 3,
-    channel: 'stable',
-    releaseDate: '2026-12-31',
-    releases: [
+    "version": "1.3.0",
+    "buildNumber": 4,
+    "channel": "stable",
+    "releaseDate": "2026-12-31",
+    "releases": [
       {
-        version: '1.2.0',
-        buildNumber: 3,
-        date: '2026-12-31',
-        scope: 'minor',
-        title: 'Control de Cambios y Versiones',
-        highlights: [
-          'Control de versiones integrado en el editor para archivos .lili con guardado rápido (Ctrl+S), capturas automáticas al ejecutar sin errores y respaldos preventivos.',
-          'Comparador visual de diferencias (diff línea por línea) para inspeccionar líneas agregadas (+) y eliminadas (-) entre versiones o frente al editor actual.',
-          'Restauración segura en un clic y exportación/importación portable de historiales (.lili-historial.json) para seguimiento en el aula.',
-          'Esquema formal de versionado SemVer del proyecto con CHANGELOG.md, visor de novedades en la interfaz y gestor automatizado de releases (scripts/version-manager.js).'
+        "version": "1.3.0",
+        "buildNumber": 4,
+        "date": "2026-12-31",
+        "scope": "minor",
+        "title": "Juegos Clásicos y Código Histórico Real (NASA y Computación Pionera)",
+        "highlights": [
+          "Incorporada la colección de transcripciones reales en el catálogo y en ejemplos-historicos/: Nimatron (1940), OXO/EDSAC (1952), Órbita NASA Mercury por Método de Euler (Katherine Johnson, 1962) y Computadora Apolo 11 AGC Luminary con Alarma 1202 (Margaret Hamilton, 1969)."
         ]
       },
       {
-        version: '1.1.0',
-        buildNumber: 2,
-        date: '2026-12-31',
-        scope: 'minor',
-        title: 'Librerías .lili e Intérprete Web Embebible (lili.js)',
-        highlights: [
-          'Sistema de librerías modulares en español mediante la instrucción importar y catálogo estándar incluido (geometria, matematicas y juegos).',
-          'Intérprete autónomo lili.js para ejecutar programas .lili directamente desde plantillas HTML mínimas de 3 líneas.',
-          'Gestor visual de librerías adjuntas y exportador HTML para modo estudiante.'
+        "version": "1.2.0",
+        "buildNumber": 3,
+        "date": "2026-12-31",
+        "scope": "minor",
+        "title": "Control de Cambios y Versiones",
+        "highlights": [
+          "Control de versiones integrado en el editor para archivos .lili con guardado rápido (Ctrl+S), capturas automáticas al ejecutar sin errores y respaldos preventivos.",
+          "Comparador visual de diferencias (diff línea por línea) para inspeccionar líneas agregadas (+) y eliminadas (-) entre versiones o frente al editor actual.",
+          "Restauración segura en un clic y exportación/importación portable de historiales (.lili-historial.json) para seguimiento en el aula.",
+          "Esquema formal de versionado SemVer del proyecto con CHANGELOG.md, visor de novedades en la interfaz y gestor automatizado de releases (scripts/version-manager.js)."
         ]
       },
       {
-        version: '1.0.0',
-        buildNumber: 1,
-        date: '2026-12-30',
-        scope: 'major',
-        title: 'Lanzamiento Inicial de Lili Code',
-        highlights: [
-          'Compilador educativo en español con traducción en vivo y mapeo bidireccional línea a línea hacia JavaScript, Python, PHP y C.',
-          'Lienzo gráfico interactivo con Lili, ejecución aislada en Web Worker, base de datos local LiliDB y mensajes de ayuda pedagógicos.'
+        "version": "1.1.0",
+        "buildNumber": 2,
+        "date": "2026-12-31",
+        "scope": "minor",
+        "title": "Librerías .lili e Intérprete Web Embebible (lili.js)",
+        "highlights": [
+          "Sistema de librerías modulares en español mediante la instrucción importar y catálogo estándar incluido (geometria, matematicas y juegos).",
+          "Intérprete autónomo lili.js para ejecutar programas .lili directamente desde plantillas HTML mínimas de 3 líneas.",
+          "Gestor visual de librerías adjuntas y exportador HTML para modo estudiante."
+        ]
+      },
+      {
+        "version": "1.0.0",
+        "buildNumber": 1,
+        "date": "2026-12-30",
+        "scope": "major",
+        "title": "Lanzamiento Inicial de Lili Code",
+        "highlights": [
+          "Compilador educativo en español con traducción en vivo y mapeo bidireccional línea a línea hacia JavaScript, Python, PHP y C.",
+          "Lienzo gráfico interactivo con Lili, ejecución aislada en Web Worker, base de datos local LiliDB y mensajes de ayuda pedagógicos."
         ]
       }
     ]

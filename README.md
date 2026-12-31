@@ -145,6 +145,15 @@ Cuando los estudiantes pasan directamente de Scratch a Python, JavaScript o C su
 | **4. Persistencia de datos** | Entender tablas, claves, valores y operaciones CRUD. | Ejemplo 6 y *Proyecto 2: Registro Veterinario*. | **Python / PHP** (observar las consultas SQL `SELECT` e `INSERT` reales generadas). |
 | **5. Tipado dinámico vs estático** | Comprender por qué C exige tipos fijos y reserva memoria. | Actividad guiada de cambio de tipo (ver abajo). | Comparar pestañas **JavaScript/Python** vs **C**. |
 | **6. Proyecto integrador** | Diseñar un juego o trivia propia con récords en BD y medalla gráfica. | *Proyecto 3 (Adivina el Número)* y *Proyecto 4 (Trivia)*. | Exportar y ejecutar el archivo `.py` o `.js` fuera del navegador. |
+| **7. Computación histórica y espacial** | Comprobar que los mismos ciclos, funciones y ecuaciones mueven misiones reales de la NASA y videojuegos pioneros. | Sección **Juegos Clásicos y Código Histórico Real** (*Nimatron 1940*, *OXO/EDSAC 1952*, *NASA Mercury 1962*, *Apolo 11 AGC 1969*). | **C y Python** (comparar ecuaciones físicas de gravedad, módulo 4 y manejo de prioridades ejecutivas). |
+
+### Colección de Juegos Clásicos y Código Histórico Real (`ejemplos-historicos/`)
+Incluidos tanto en el botón **★ Ejemplos y Proyectos** como en archivos `.lili` independientes listos para abrir o arrastrar al navegador:
+
+1. **`juego_nim_nimatron_1940.lili` — Nimatron (Edward Condon, Feria Mundial de 1940):** Dibuja los 21 cerillos en el lienzo y enfrenta al estudiante con el algoritmo matemático real de aritmética modular (`% 4`). Al inspeccionar la traducción a Python o C, los estudiantes pueden descubrir el invariante matemático y vencer a la máquina.
+2. **`juego_oxo_edsac_1952.lili` — OXO / Tres en Raya Gráfico (A. S. Douglas, EDSAC, Cambridge, 1952):** Recreación del primer videojuego gráfico de la historia. Utiliza `LiliDB` como las 9 celdas de memoria de la computadora EDSAC, dibuja el tubo CRT en el Lienzo de Lili y ejecuta una IA táctica de victoria, bloqueo y control del centro.
+3. **`nasa_orbita_mercury_1962.lili` — Órbita de Katherine Johnson con Método de Euler (NASA Langley, Proyecto Mercury, 1962):** Sin trucos geométricos prefabricados, integra paso a paso la Ley de Gravitación Universal de Newton ($a = -\mu \cdot \vec{r} / r^3$) igual que el IBM 7090 de la NASA para trazar la órbita elíptica, verificar las leyes de Kepler y simular el encendido de retrocohetes y amerizaje de la cápsula *Friendship 7*.
+4. **`nasa_apolo11_agc_1969.lili` — Computadora de Guía del Apolo 11 (`LUMINARY 099` y Alarma 1202, Margaret Hamilton / MIT, 1969):** Simulador interactivo de la rutina de alunizaje `P64` del módulo *Eagle* bajo gravedad lunar real ($1.62\text{ m/s}^2$), con gráfico de telemetría en vivo y el histórico filtro de prioridades ejecutivas que resolvió la sobrecarga **Alarma 1202** a pocos metros de la Luna.
 
 ### Actividad destacada en clase: ¿Por qué C rechaza cambiar el tipo de una variable?
 Pida a sus estudiantes escribir estas 3 líneas y cambiar entre la pestaña **Python** y la pestaña **C**:

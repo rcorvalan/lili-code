@@ -216,6 +216,26 @@ mostrar "Promedio 50-70: " + promedio(50, 70)
 mostrar "Es par 14: " + es_par(14)
 mostrar "25 C en F: " + celsius_a_fahrenheit(25)
 `
+  },
+  {
+    nombre: '9. Código Histórico Real: NASA Mercury (1962) — Integración Orbital de Euler',
+    stdin: '',
+    codigo: fs.readFileSync(path.join(__dirname, '..', 'ejemplos-historicos', 'nasa_orbita_mercury_1962.lili'), 'utf8')
+  },
+  {
+    nombre: '10. Código Histórico Real: NASA Apolo 11 AGC (1969) — Descenso P64 y Alarma 1202',
+    stdin: 'Valentina\n0\n0\n4\n5\n5\n5\n3\n2\n2\n2\n2\n',
+    codigo: fs.readFileSync(path.join(__dirname, '..', 'ejemplos-historicos', 'nasa_apolo11_agc_1969.lili'), 'utf8')
+  },
+  {
+    nombre: '11. Juego Clásico Real: Nimatron (1940) — 21 Cerillos con IA Módulo 4',
+    stdin: '2\n2\n2\n2\n2\n2\n',
+    codigo: fs.readFileSync(path.join(__dirname, '..', 'ejemplos-historicos', 'juego_nim_nimatron_1940.lili'), 'utf8')
+  },
+  {
+    nombre: '12. Juego Clásico Real: OXO / EDSAC (1952) — Primer Videojuego Gráfico',
+    stdin: '5\n2\n4\n7\n9\n',
+    codigo: fs.readFileSync(path.join(__dirname, '..', 'ejemplos-historicos', 'juego_oxo_edsac_1952.lili'), 'utf8')
   }
 ];
 

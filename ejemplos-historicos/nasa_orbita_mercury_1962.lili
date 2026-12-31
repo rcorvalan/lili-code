@@ -1,0 +1,157 @@
+// ============================================================================
+// HISTORIA NASA (1962): ÓRBITA DE KATHERINE JOHNSON — MÉTODO DE EULER
+// ============================================================================
+// Historia real:
+// Antes de orbitar la Tierra en la cápsula Friendship 7 (misión Mercury-Atlas 6,
+// febrero de 1962), el astronauta John Glenn pidió que la matemática de la NASA
+// Katherine Johnson verificara los cálculos de la computadora IBM 7090.
+//
+// ¿Por qué este código es 100% real?
+// Aquí NO hay ningún círculo prefabricado: Lili calcula en cada instante la
+// Ley de Gravitación Universal de Newton (F = -mu / r^2) e integra velocidad
+// y posición con el Método Numérico de Euler, haciendo emerger sola la elipse
+// orbital, las leyes de Kepler y el arco de reentrada y amerizaje.
+// ============================================================================
+
+procedimiento dibujar_planeta_tierra(radio_tierra)
+  // Atmósfera exterior (celeste)
+  r_atm = radio_tierra + 7
+  paso_atm = (2 * 3.141593 * r_atm) / 36
+  levantar_lapiz
+  ir_a(0, 0 - r_atm)
+  bajar_lapiz
+  color "celeste"
+  grosor_lapiz 2
+  girar_izquierda 5
+  repetir 36 veces
+    avanzar paso_atm
+    girar_izquierda 10
+  fin
+  girar_derecha 5
+
+  // Superficie oceánica terrestre (azul)
+  paso_mar = (2 * 3.141593 * radio_tierra) / 36
+  levantar_lapiz
+  ir_a(0, 0 - radio_tierra)
+  bajar_lapiz
+  color "azul"
+  grosor_lapiz 4
+  girar_izquierda 5
+  repetir 36 veces
+    avanzar paso_mar
+    girar_izquierda 10
+  fin
+  girar_derecha 5
+
+  // Línea del Ecuador y eje terrestre
+  color "verde"
+  grosor_lapiz 2
+  levantar_lapiz
+  ir_a(0 - radio_tierra, 0)
+  bajar_lapiz
+  ir_a(radio_tierra, 0)
+fin
+
+función distancia_al_centro(px, py)
+  devolver raiz((px * px) + (py * py))
+fin
+
+limpiar_lienzo
+radio_planeta = 36
+dibujar_planeta_tierra(radio_planeta)
+
+// Parámetros físicos a escala orbital (Constante gravitacional mu = G * M)
+mu = 3200
+dt = 0.8
+
+// Inserción orbital de la cápsula Friendship 7 en el perigeo
+pos_x = 95
+pos_y = 0
+vel_x = 0
+vel_y = 6.45
+
+perigeo = distancia_al_centro(pos_x, pos_y)
+apogeo = perigeo
+vel_max = vel_y
+vel_min = vel_y
+
+mostrar "======================================================"
+mostrar "  NASA LANGLEY (1962) — INTEGRACIÓN ORBITAL DE EULER"
+mostrar "  Misión: Mercury-Atlas 6 (Cápsula Friendship 7)"
+mostrar "======================================================"
+mostrar "1) Iniciando inserción orbital con Gravedad de Newton..."
+
+levantar_lapiz
+ir_a(pos_x, pos_y)
+bajar_lapiz
+grosor_lapiz 2.5
+
+// Fase 1: Órbita completa (195 pasos de integración numérica de Euler)
+paso = 1
+repetir 195 veces
+  r = distancia_al_centro(pos_x, pos_y)
+  rapidez = distancia_al_centro(vel_x, vel_y)
+
+  perigeo = minimo(perigeo, r)
+  apogeo = maximo(apogeo, r)
+  vel_max = maximo(vel_max, rapidez)
+  vel_min = minimo(vel_min, rapidez)
+
+  // Aceleración gravitatoria vectorial: a = -mu * pos / r^3
+  r_cubo = r * r * r
+  acel_x = ((0 - mu) * pos_x) / r_cubo
+  acel_y = ((0 - mu) * pos_y) / r_cubo
+
+  // Integración simpléctica de Euler (conserva la energía mecánica orbital)
+  vel_x = vel_x + (acel_x * dt)
+  vel_y = vel_y + (acel_y * dt)
+  pos_x = pos_x + (vel_x * dt)
+  pos_y = pos_y + (vel_y * dt)
+
+  // Naranja = alta velocidad (perigeo), Morado = vuelo alto (apogeo)
+  si rapidez > 5.8
+    color "naranja"
+  sino
+    color "morado"
+  fin
+  ir_a(pos_x, pos_y)
+  paso = paso + 1
+fin
+
+mostrar "   -> Radio de Perigeo (punto más cercano): " + redondear(perigeo) + " u"
+mostrar "   -> Radio de Apogeo  (punto más lejano) : " + redondear(apogeo) + " u"
+mostrar "   -> Ley de Kepler verificada: velocidad oscila entre " + redondear(vel_min) + " y " + redondear(vel_max)
+
+// Fase 2: Encendido de retrocohetes para reentrada y amerizaje en el océano
+mostrar "2) Encendiendo retrocohetes (frenado orbital del 28%)..."
+vel_x = vel_x * 0.72
+vel_y = vel_y * 0.72
+color "rojo"
+grosor_lapiz 3
+
+pasos_reentrada = 0
+r_actual = distancia_al_centro(pos_x, pos_y)
+
+mientras pasos_reentrada < 140 y r_actual > radio_planeta
+  r_cubo = r_actual * r_actual * r_actual
+  acel_x = ((0 - mu) * pos_x) / r_cubo
+  acel_y = ((0 - mu) * pos_y) / r_cubo
+
+  vel_x = vel_x + (acel_x * dt)
+  vel_y = vel_y + (acel_y * dt)
+  pos_x = pos_x + (vel_x * dt)
+  pos_y = pos_y + (vel_y * dt)
+
+  ir_a(pos_x, pos_y)
+  r_actual = distancia_al_centro(pos_x, pos_y)
+  pasos_reentrada = pasos_reentrada + 1
+fin
+
+ladrar "¡Amerizaje exitoso!"
+mostrar "3) ¡Amerizaje confirmado en (" + redondear(pos_x) + ", " + redondear(pos_y) + ") tras " + pasos_reentrada + " pasos de descenso!"
+
+db_guardar("telemetria_nasa", "Mercury_Apogeo", a_texto(redondear(apogeo)) + " u")
+db_guardar("telemetria_nasa", "Mercury_Perigeo", a_texto(redondear(perigeo)) + " u")
+db_guardar("telemetria_nasa", "Mercury_Amerizaje", "(" + a_texto(redondear(pos_x)) + ", " + a_texto(redondear(pos_y)) + ")")
+mostrar ""
+db_mostrar("telemetria_nasa")

@@ -1,7 +1,7 @@
 {
   "name": "lili-code",
-  "version": "1.2.0",
-  "buildNumber": 3,
+  "version": "1.3.0",
+  "buildNumber": 4,
   "description": "Lenguaje de programación educativo en español con compilador a JavaScript, Python, PHP y C, sistema de librerías .lili, control de versiones integrado, intérprete web embebible lili.js, gráficos de Lili y base de datos LiliDB.",
   "private": true,
   "scripts": {
