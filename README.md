@@ -1,7 +1,7 @@
 # Lili Code 🐾
 > **L.I.L.I.** — *Lenguaje Instructivo de Lógica Interactiva*
 
-**Lili Code** es un lenguaje de programación educativo en español diseñado para estudiantes **desde los 11 años**, pensado como puente real entre la programación por bloques (como Scratch) y los lenguajes profesionales: **JavaScript, Python, PHP y C**.
+**Lili Code** es un **lenguaje de programación de estudio introductorio a la programación** en español, diseñado para estudiantes **desde los 11 años** como puente real entre la programación por bloques (como Scratch) y los lenguajes profesionales: **JavaScript, Python, PHP y C**.
 
 Funciona **100 % local y sin internet**: basta con abrir el archivo `index.html` con doble clic en cualquier navegador moderno (PC, tablet o celular), sin instalar servidores ni dependencias.
 
