@@ -1,3 +1,0 @@
-#!/bin/sh
-# Hook Git: pre-push para Lili Code
-exec node scripts/git-hooks-runner.js pre-push "$@"

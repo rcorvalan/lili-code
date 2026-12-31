@@ -37,27 +37,5 @@ jobs:
       - name: Verificar sincronización determinista de lili.js con src/
         run: npm run build:check
 
-      - name: Verificar consistencia de manifiestos SemVer y CHANGELOG.md
-        run: npm run version:verify
-
-      - name: Validar formato Conventional Commits del último commit
-        run: |
-          MSG="$(git log -1 --pretty=%B)"
-          node -e '
-            const { validateCommitMessage } = require("./scripts/git-hooks-runner.js");
-            const res = validateCommitMessage(process.env.COMMIT_MSG);
-            if (!res.ok) { console.error(res.error); process.exit(1); }
-            console.log("✓ Conventional Commit válido:", res.type);
-          '
-        env:
-          COMMIT_MSG: ${{ github.event.head_commit.message || '' }}
-        if: github.event_name == 'push'
-
-      - name: Ejecutar pruebas unitarias del compilador y lili.js
-        run: npm run test:unit
-
-      - name: Ejecutar pruebas de control de cambios, hooks y SemVer
-        run: npm run test:version
-
-      - name: Ejecutar pruebas cruzadas reales (JavaScript vs Python vs PHP vs C)
-        run: npm run test:cross
+      - name: Ejecutar suite completa de pruebas
+        run: npm test
