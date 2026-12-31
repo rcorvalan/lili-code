@@ -17,7 +17,7 @@
   const DRAFT_FILE_STORAGE_KEY = 'lilicode_draft_file_v1';
   const LIBS_STORAGE_KEY = 'lilicode_attached_libs_v1';
   const CDN_URL_STORAGE_KEY = 'lilicode_cdn_url_v1';
-  const PANELS_STORAGE_KEY = 'lilicode_visible_panels_v1';
+  const PANELS_STORAGE_KEY = 'lilicode_visible_panels_v2';
 
   const PANELS_META = [
     { id: 'editor', title: 'Editor de código', label: '📝 Editor de código', shortLabel: '📝 Editor', mview: 'editor' },
@@ -93,11 +93,6 @@
     const panelCanvasEl = document.getElementById('panelCanvas');
     const panelConsoleEl = document.getElementById('panelConsole');
     const panelTranslationsEl = document.getElementById('panelTranslations');
-    const windowsDropdown = document.getElementById('windowsDropdown');
-    const btnWindowsMenu = document.getElementById('btnWindowsMenu');
-    const windowsDropdownMenu = document.getElementById('windowsDropdownMenu');
-    const windowsCountPill = document.getElementById('windowsCountPill');
-    const btnShowAllPanels = document.getElementById('btnShowAllPanels');
     const hiddenPanelsBar = document.getElementById('hiddenPanelsBar');
     const hiddenPanelsChips = document.getElementById('hiddenPanelsChips');
     const btnRestoreAllBar = document.getElementById('btnRestoreAllBar');
@@ -228,6 +223,9 @@
     const toolsDropdown = document.getElementById('toolsDropdown');
     const btnToolsMenu = document.getElementById('btnToolsMenu');
     const toolsDropdownMenu = document.getElementById('toolsDropdownMenu');
+    const btnToggleTranslations = document.getElementById('btnToggleTranslations');
+    const btnToggleDbTab = document.getElementById('btnToggleDbTab');
+    const dbToggleState = document.getElementById('dbToggleState');
     const btnDownloadRuntime = document.getElementById('btnDownloadRuntime');
     const btnToggleSnippets = document.getElementById('btnToggleSnippets');
 
@@ -266,8 +264,9 @@
       editor: true,
       canvas: true,
       console: true,
-      translations: true
+      translations: false
     };
+    let dbTabVisible = false;
 
     function contarVentanasVisibles() {
       let total = 0;
@@ -287,19 +286,32 @@
             editor: parsed.editor !== false,
             canvas: parsed.canvas !== false,
             console: parsed.console !== false,
-            translations: parsed.translations !== false
+            translations: parsed.translations === true
           };
           if (next.editor || next.canvas || next.console || next.translations) {
             panelsVisibility = next;
           }
+          dbTabVisible = parsed.dbTab === true;
         }
       } catch (_) {}
     }
 
     function guardarEstadoVentanas() {
       try {
-        localStorage.setItem(PANELS_STORAGE_KEY, JSON.stringify(panelsVisibility));
+        localStorage.setItem(PANELS_STORAGE_KEY, JSON.stringify({
+          ...panelsVisibility,
+          dbTab: dbTabVisible
+        }));
       } catch (_) {}
+    }
+
+    function aplicarVisibilidadDbTabUI() {
+      if (tabDbBtn) tabDbBtn.classList.toggle('hidden', !dbTabVisible);
+      if (btnToggleDbTab) btnToggleDbTab.setAttribute('aria-checked', dbTabVisible ? 'true' : 'false');
+      if (dbToggleState) dbToggleState.textContent = dbTabVisible ? 'Visible' : 'Oculta';
+      if (!dbTabVisible && dbView && !dbView.classList.contains('hidden')) {
+        activarSubTabDerecha('consola');
+      }
     }
 
     function aplicarVisibilidadVentanasUI() {
@@ -341,38 +353,21 @@
           : `Ocultar ventana ${meta ? meta.title : ''}`.trim();
       });
 
-      // Actualizar menú desplegable "Ventanas" en la barra superior
-      if (windowsCountPill) {
-        windowsCountPill.textContent = `${visibleCount}/${PANELS_META.length}`;
-        windowsCountPill.classList.toggle('hidden', visibleCount === PANELS_META.length);
+      if (btnToggleTranslations) {
+        const isVis = Boolean(panelsVisibility.translations);
+        btnToggleTranslations.setAttribute('aria-checked', isVis ? 'true' : 'false');
+        const badge = btnToggleTranslations.querySelector('[data-panel-state="translations"]');
+        if (badge) badge.textContent = isVis ? 'Visible' : 'Oculta';
       }
 
-      if (windowsDropdownMenu) {
-        windowsDropdownMenu.querySelectorAll('[data-toggle-panel]').forEach(item => {
-          const pid = item.getAttribute('data-toggle-panel');
-          const isVis = Boolean(panelsVisibility[pid]);
-          const isOnlyOne = isVis && visibleCount <= 1;
-          item.setAttribute('aria-checked', isVis ? 'true' : 'false');
-          item.disabled = isOnlyOne;
-          const badge = item.querySelector('[data-panel-state]');
-          if (badge) {
-            badge.textContent = isVis ? 'Visible' : 'Oculta';
-          }
-        });
-      }
-
-      if (btnShowAllPanels) {
-        btnShowAllPanels.disabled = visibleCount === PANELS_META.length;
-      }
-
-      // Actualizar barra rápida de restauración cuando hay ventanas ocultas
+      // Actualizar barra rápida de restauración solo si se ocultó alguna ventana principal (editor/lienzo/consola)
       if (hiddenPanelsBar && hiddenPanelsChips) {
-        const hiddenList = PANELS_META.filter(m => !panelsVisibility[m.id]);
-        if (hiddenList.length === 0) {
+        const hiddenCore = PANELS_META.filter(m => m.id !== 'translations' && !panelsVisibility[m.id]);
+        if (hiddenCore.length === 0) {
           hiddenPanelsBar.classList.add('hidden');
           hiddenPanelsChips.innerHTML = '';
         } else {
-          hiddenPanelsChips.innerHTML = hiddenList.map(m =>
+          hiddenPanelsChips.innerHTML = hiddenCore.map(m =>
             `<button type="button" class="hidden-panel-chip" data-restore-panel="${escaparAtributo(m.id)}" title="Mostrar ventana ${escaparAtributo(m.title)}">` +
             `+ ${escaparHtml(m.shortLabel)}` +
             `</button>`
@@ -2247,39 +2242,10 @@
     // 9. MENÚ "HERRAMIENTAS" Y VISIBILIDAD DE VENTANAS
     // ========================================================================
 
-    function cerrarMenuVentanas() {
-      if (!windowsDropdownMenu || !btnWindowsMenu) return;
-      windowsDropdownMenu.classList.add('hidden');
-      btnWindowsMenu.setAttribute('aria-expanded', 'false');
-    }
-
     function cerrarMenuHerramientas() {
       if (!toolsDropdownMenu || !btnToolsMenu) return;
       toolsDropdownMenu.classList.add('hidden');
       btnToolsMenu.setAttribute('aria-expanded', 'false');
-    }
-
-    if (btnWindowsMenu && windowsDropdownMenu) {
-      btnWindowsMenu.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        cerrarMenuHerramientas();
-        const isHidden = windowsDropdownMenu.classList.contains('hidden');
-        windowsDropdownMenu.classList.toggle('hidden', !isHidden);
-        btnWindowsMenu.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
-      });
-
-      windowsDropdownMenu.addEventListener('click', (ev) => {
-        const toggleBtn = ev.target.closest('[data-toggle-panel]');
-        if (toggleBtn) {
-          ev.stopPropagation();
-          alternarVisibilidadVentana(toggleBtn.getAttribute('data-toggle-panel'));
-          return;
-        }
-        if (ev.target.closest('#btnShowAllPanels')) {
-          mostrarTodasLasVentanas();
-          cerrarMenuVentanas();
-        }
-      });
     }
 
     document.querySelectorAll('[data-hide-panel]').forEach(btn => {
@@ -2303,13 +2269,29 @@
     if (btnToolsMenu && toolsDropdownMenu) {
       btnToolsMenu.addEventListener('click', (ev) => {
         ev.stopPropagation();
-        cerrarMenuVentanas();
         const isHidden = toolsDropdownMenu.classList.contains('hidden');
         toolsDropdownMenu.classList.toggle('hidden', !isHidden);
         btnToolsMenu.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
       });
 
       toolsDropdownMenu.addEventListener('click', (ev) => {
+        const toggleBtn = ev.target.closest('[data-toggle-panel]');
+        if (toggleBtn) {
+          alternarVisibilidadVentana(toggleBtn.getAttribute('data-toggle-panel'));
+          cerrarMenuHerramientas();
+          return;
+        }
+        if (ev.target.closest('#btnToggleDbTab')) {
+          dbTabVisible = !dbTabVisible;
+          guardarEstadoVentanas();
+          aplicarVisibilidadDbTabUI();
+          if (dbTabVisible) {
+            establecerVisibilidadVentana('console', true);
+            activarSubTabDerecha('db');
+          }
+          cerrarMenuHerramientas();
+          return;
+        }
         if (ev.target.closest('button')) {
           cerrarMenuHerramientas();
         }
@@ -2320,15 +2302,11 @@
       if (toolsDropdown && !toolsDropdown.contains(ev.target)) {
         cerrarMenuHerramientas();
       }
-      if (windowsDropdown && !windowsDropdown.contains(ev.target)) {
-        cerrarMenuVentanas();
-      }
     });
 
     document.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape') {
         cerrarMenuHerramientas();
-        cerrarMenuVentanas();
         if (aboutModal && !aboutModal.classList.contains('hidden')) {
           aboutModal.classList.add('hidden');
         }
@@ -2597,6 +2575,7 @@
     cargarEstadoLibrerias();
     cargarEstadoVentanas();
     aplicarVisibilidadVentanasUI();
+    aplicarVisibilidadDbTabUI();
     poblarModalEjemplos();
     poblarModalGuia();
     poblarModalVersionProyecto();

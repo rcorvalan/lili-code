@@ -203,7 +203,7 @@ async function main() {
     passed++;
   }
 
-  // 3c. Gestión de visibilidad de ventanas del IDE (ocultar / mostrar paneles y adaptación de layout)
+  // 3c. Vista inicial simplificada y visibilidad bajo demanda (Traducciones y Base de Datos ocultas)
   {
     const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
     const stylesCss = fs.readFileSync(path.join(ROOT_DIR, 'styles.css'), 'utf8');
@@ -212,13 +212,14 @@ async function main() {
     const panelIds = ['editor', 'canvas', 'console', 'translations'];
     const domPanelEls = ['panelEditor', 'panelCanvas', 'panelConsole', 'panelTranslations'];
 
-    assert.ok(indexHtml.includes('id="btnWindowsMenu"'), 'index.html debe exponer el menú Ventanas (#btnWindowsMenu)');
-    assert.ok(indexHtml.includes('id="hiddenPanelsBar"'), 'index.html debe incluir la barra de restauración de ventanas ocultas');
-    assert.ok(indexHtml.includes('id="btnShowAllPanels"'), 'index.html debe incluir acción para mostrar todas las ventanas');
+    assert.ok(indexHtml.includes('id="btnToolsMenu"'), 'index.html debe exponer el menú Más (#btnToolsMenu)');
+    assert.ok(indexHtml.includes('id="btnToggleTranslations"'), 'index.html debe permitir activar Traducciones desde el menú Más');
+    assert.ok(indexHtml.includes('id="btnToggleDbTab"'), 'index.html debe permitir activar Base de Datos desde el menú Más');
+    assert.ok(indexHtml.includes('id="panelTranslations" class="panel panel-translations hidden"'), 'Traducciones debe iniciar oculta');
+    assert.ok(indexHtml.includes('id="tabDbBtn" type="button" class="tab-btn hidden"'), 'Base de Datos debe iniciar oculta');
 
     for (const pid of panelIds) {
       assert.ok(indexHtml.includes(`data-hide-panel="${pid}"`), `Debe existir botón de ocultar en el encabezado del panel "${pid}"`);
-      assert.ok(indexHtml.includes(`data-toggle-panel="${pid}"`), `Debe existir interruptor en el menú Ventanas para "${pid}"`);
     }
     for (const domId of domPanelEls) {
       assert.ok(indexHtml.includes(`id="${domId}"`), `Debe existir contenedor identificable #${domId}`);
@@ -229,7 +230,7 @@ async function main() {
     assert.ok(appJs.includes('PANELS_STORAGE_KEY'), 'app.js debe persistir la configuración de ventanas visibles');
     assert.ok(appJs.includes('establecerVisibilidadVentana'), 'app.js debe implementar el controlador de visibilidad de ventanas');
 
-    console.log('  ✓ Controles para ocultar y restaurar las 4 ventanas del IDE verificados en HTML, CSS y JS');
+    console.log('  ✓ Vista inicial simple (Editor, Lienzo, Consola) con Traducciones y Base de Datos ocultas verificada');
     passed++;
   }
 

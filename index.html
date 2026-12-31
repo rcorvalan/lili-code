@@ -63,52 +63,35 @@
     <div class="toolbar-actions">
       <button id="btnRun" type="button" class="btn btn-run" title="Ejecutar programa (Ctrl+Enter)">▶ Ejecutar</button>
       <button id="btnStop" type="button" class="btn btn-stop hidden" disabled title="Detener ejecución inmediata">■ Detener</button>
-      <button id="btnCourse" type="button" class="btn btn-primary" title="Abrir el Curso Completo de Programación en Lenguaje Lili (10 módulos + Academia interactiva)">🎓 Curso</button>
       <button id="btnExamples" type="button" class="btn" title="Explorar ejemplos paso a paso y proyectos">★ Ejemplos</button>
+      <button id="btnOpen" type="button" class="btn" title="Abrir un archivo .lili desde tu dispositivo">Abrir</button>
+      <button id="btnSave" type="button" class="btn" title="Descargar tu programa en un archivo .lili">Guardar</button>
 
-      <div class="toolbar-group" role="group" aria-label="Archivo y compartir">
-        <button id="btnSave" type="button" class="btn btn-grouped" title="Descargar tu programa en un archivo .lili">Guardar</button>
-        <button id="btnOpen" type="button" class="btn btn-grouped" title="Abrir un archivo .lili desde tu dispositivo">Abrir</button>
-        <button id="btnShare" type="button" class="btn btn-grouped" title="Compartir tu programa con un enlace directo (Playground)">🔗 Compartir</button>
-      </div>
-
-      <button id="btnDocs" type="button" class="btn" title="Ver guía rápida de instrucciones">? Guía</button>
-
-      <!-- Selector rápido para mostrar u ocultar ventanas del IDE -->
-      <div id="windowsDropdown" class="tools-dropdown">
-        <button id="btnWindowsMenu" type="button" class="btn" aria-haspopup="true" aria-expanded="false" title="Mostrar u ocultar ventanas del entorno">
-          🪟 Ventanas <span id="windowsCountPill" class="count-pill hidden">4/4</span> <span class="caret-icon" aria-hidden="true">▾</span>
-        </button>
-        <div id="windowsDropdownMenu" class="tools-dropdown-menu hidden" role="menu" aria-label="Mostrar u ocultar ventanas">
-          <button type="button" class="dropdown-item window-toggle-item" role="menuitemcheckbox" aria-checked="true" data-toggle-panel="editor">
-            <span>📝 Editor de código</span>
-            <span class="window-toggle-state" data-panel-state="editor">Visible</span>
-          </button>
-          <button type="button" class="dropdown-item window-toggle-item" role="menuitemcheckbox" aria-checked="true" data-toggle-panel="canvas">
-            <span>🐾 Lienzo de Lili</span>
-            <span class="window-toggle-state" data-panel-state="canvas">Visible</span>
-          </button>
-          <button type="button" class="dropdown-item window-toggle-item" role="menuitemcheckbox" aria-checked="true" data-toggle-panel="console">
-            <span>💻 Consola y Base de Datos</span>
-            <span class="window-toggle-state" data-panel-state="console">Visible</span>
-          </button>
-          <button type="button" class="dropdown-item window-toggle-item" role="menuitemcheckbox" aria-checked="true" data-toggle-panel="translations">
-            <span>🔄 Traducciones</span>
-            <span class="window-toggle-state" data-panel-state="translations">Visible</span>
-          </button>
-          <div class="dropdown-divider" role="separator"></div>
-          <button id="btnShowAllPanels" type="button" class="dropdown-item" role="menuitem">
-            <span>↺ Mostrar todas las ventanas</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Menú limpio para herramientas avanzadas y administración (evita abrumar al estudiante) -->
+      <!-- Menú "Más" para curso, guía, vistas opcionales y herramientas -->
       <div id="toolsDropdown" class="tools-dropdown">
-        <button id="btnToolsMenu" type="button" class="btn" aria-haspopup="true" aria-expanded="false" title="Más herramientas y opciones avanzadas">
-          ⚙ Herramientas <span class="caret-icon" aria-hidden="true">▾</span>
+        <button id="btnToolsMenu" type="button" class="btn" aria-haspopup="true" aria-expanded="false" title="Más opciones y herramientas">
+          Más <span class="caret-icon" aria-hidden="true">▾</span>
         </button>
         <div id="toolsDropdownMenu" class="tools-dropdown-menu hidden" role="menu">
+          <button id="btnCourse" type="button" class="dropdown-item" role="menuitem">
+            <span>🎓 Curso de Lili Code</span>
+          </button>
+          <button id="btnDocs" type="button" class="dropdown-item" role="menuitem">
+            <span>? Guía rápida</span>
+          </button>
+          <button id="btnShare" type="button" class="dropdown-item" role="menuitem">
+            <span>🔗 Compartir enlace</span>
+          </button>
+          <div class="dropdown-divider" role="separator"></div>
+          <button id="btnToggleTranslations" type="button" class="dropdown-item window-toggle-item" role="menuitemcheckbox" aria-checked="false" data-toggle-panel="translations">
+            <span>🔄 Ver traducciones</span>
+            <span class="window-toggle-state" data-panel-state="translations">Oculta</span>
+          </button>
+          <button id="btnToggleDbTab" type="button" class="dropdown-item window-toggle-item" role="menuitemcheckbox" aria-checked="false">
+            <span>🗄️ Base de Datos (LiliDB)</span>
+            <span id="dbToggleState" class="window-toggle-state">Oculta</span>
+          </button>
+          <div class="dropdown-divider" role="separator"></div>
           <button id="btnLibs" type="button" class="dropdown-item" role="menuitem">
             <span>📦 Librerías (.lili)</span>
             <span id="libsCountPill" class="count-pill">0</span>
@@ -120,7 +103,6 @@
           <button id="btnExportHtml" type="button" class="dropdown-item" role="menuitem">
             <span>🌐 Ejecutar en HTML</span>
           </button>
-          <div class="dropdown-divider" role="separator"></div>
           <button id="btnInstallPwa" type="button" class="dropdown-item" role="menuitem">
             <span>📲 Instalar aplicación</span>
             <span id="pwaStatusPill" class="count-pill hidden">Lista</span>
@@ -267,7 +249,7 @@
           <div class="panel-header">
             <div class="tabs-bar" role="tablist">
               <button id="tabConsoleBtn" type="button" class="tab-btn active">Consola</button>
-              <button id="tabDbBtn" type="button" class="tab-btn">
+              <button id="tabDbBtn" type="button" class="tab-btn hidden">
                 Base de Datos <span id="dbCountPill" class="count-pill">0</span>
               </button>
             </div>
@@ -314,8 +296,8 @@
         </div>
       </div>
 
-      <!-- Parte inferior: Traducción en vivo a Lenguajes Reales -->
-      <div id="panelTranslations" class="panel panel-translations">
+      <!-- Parte inferior: Traducción en vivo a Lenguajes Reales (oculta hasta que el usuario la pida) -->
+      <div id="panelTranslations" class="panel panel-translations hidden">
         <div class="panel-header">
           <div id="langTabs" class="tabs-bar" role="tablist" aria-label="Lenguajes traducidos">
             <button type="button" class="tab-btn active" data-lang="js">JavaScript</button>
