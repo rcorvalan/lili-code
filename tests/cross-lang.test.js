@@ -369,13 +369,27 @@ function ejecutarTarget(lang, code, stdinText, workDir, cCompiler) {
   throw new Error(`Lenguaje no soportado en test runner: ${lang}`);
 }
 
+function detectarPhp() {
+  try {
+    const r = spawnSync('php', ['-v'], { encoding: 'utf8' });
+    return !r.error && r.status === 0;
+  } catch (_) {
+    return false;
+  }
+}
+
 // Determinar qué generadores están actualmente activos en el compilador
 const muestra = compilar('mostrar "ok"');
 assert.strictEqual(muestra.ok, true);
-const lenguajesActivos = Object.keys(muestra.targets);
+const lenguajesCompilados = Object.keys(muestra.targets);
+const phpDisponible = lenguajesCompilados.includes('php') ? detectarPhp() : false;
+const lenguajesActivos = lenguajesCompilados.filter(l => l !== 'php' || phpDisponible);
 const cCompiler = lenguajesActivos.includes('c') ? detectarCompiladorC() : null;
 
-console.log(`\n=== PRUEBAS CRUZADAS MULTI-LENGUAJE (${lenguajesActivos.map(l => l.toUpperCase()).join(' vs ')}) ===`);
+console.log(`\n=== PRUEBAS CRUZADAS MULTI-LENGUAJE (${lenguajesCompilados.map(l => l.toUpperCase()).join(' vs ')}) ===`);
+if (lenguajesCompilados.includes('php') && !phpDisponible) {
+  console.log('⚠ PHP: omitida (no se encontró el binario "php" en PATH).');
+}
 if (lenguajesActivos.includes('c')) {
   console.log(`Compilador C detectado: ${cCompiler ? cCompiler.kind.toUpperCase() : 'NINGUNO'}\n`);
 } else {
