@@ -14,11 +14,22 @@
 
   /* @VERSION_META_START */
   const VERSION_META = {
-    "version": "1.3.0",
-    "buildNumber": 4,
+    "version": "1.3.1",
+    "buildNumber": 5,
     "channel": "stable",
     "releaseDate": "2026-12-31",
     "releases": [
+      {
+        "version": "1.3.1",
+        "buildNumber": 5,
+        "date": "2026-12-31",
+        "scope": "patch",
+        "title": "Gobernanza Git, Hooks de Calidad y Pipelines CI/CD",
+        "highlights": [
+          "Flujo estructurado de ramas main/develop/feature/hotfix mediante scripts/git-workflow.js, .gitattributes (con driver diff semántico para .lili) y .editorconfig.",
+          "Hooks automáticos sin dependencias en .githooks/ (pre-commit, commit-msg con Conventional Commits y pre-push multi-lenguaje) y pipelines CI/CD para GitHub Actions y GitLab CI."
+        ]
+      },
       {
         "version": "1.3.0",
         "buildNumber": 4,
