@@ -58,6 +58,25 @@ for (const rel of FILES_TO_BUNDLE) {
 
 const outputCode = chunks.join('\n');
 const outPath = path.join(ROOT_DIR, 'lili.js');
+
+function normalizeLf(str) {
+  return String(str || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+}
+
+if (process.argv.includes('--check')) {
+  if (!fs.existsSync(outPath)) {
+    console.error('✖ No existe lili.js. Ejecuta "npm run build" para generarlo.');
+    process.exit(1);
+  }
+  const currentDisk = fs.readFileSync(outPath, 'utf8');
+  if (normalizeLf(currentDisk) !== normalizeLf(outputCode)) {
+    console.error('✖ El paquete lili.js está desactualizado respecto a src/. Ejecuta "npm run build" antes de confirmar el commit.');
+    process.exit(1);
+  }
+  console.log('✓ lili.js está sincronizado byte a byte con el código fuente en src/.');
+  process.exit(0);
+}
+
 fs.writeFileSync(outPath, outputCode, 'utf8');
 
 console.log(`✓ Intérprete web generado en: lili.js (${(Buffer.byteLength(outputCode, 'utf8') / 1024).toFixed(1)} KB)`);

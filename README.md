@@ -286,15 +286,18 @@ Lili Code incluye un sistema de control de versiones educativo integrado directa
 - **Comparador visual de diferencias (`🕒 Versiones`)**: muestra línea por línea qué instrucciones se agregaron (`+`) o eliminaron (`−`) respecto a la versión anterior o respecto al código actual en el editor.
 - **Portabilidad para el aula**: permite descargar cualquier versión histórica como `.lili` o exportar/importar el historial completo en un archivo `.lili-historial.json`.
 
-### B. Versionado Semántico (SemVer) y Ciclo de Releases de Lili Code
-El proyecto gestiona sus entregas bajo **SemVer (`MAJOR.MINOR.PATCH` y pre-releases `alpha`/`beta`/`rc` con `+BUILD`)** sincronizando `package.json`, `src/version.js`, `index.html`, `lili.js`, `CHANGELOG.md` y etiquetas Git:
-- Consultar estado y sincronización: `npm run version:verify`
-- Incrementar versión según alcance:
-  - `npm run release:patch` (correcciones y ajustes menores)
-  - `npm run release:minor` (nuevas funcionalidades retrocompatibles)
-  - `npm run release:major` (cambios incompatibles)
-  - `node scripts/version-manager.js bump minor --channel beta --title "Nueva función" --package --tag`
-- Generar paquete distribuible versionado en `releases/vX.Y.Z/`: `npm run release:package`
+### B. Control de Versiones del Código Fuente de Lili (Git Flow, Hooks y CI/CD)
+El código fuente del proyecto cuenta con gobernanza Git completa (detallada en **[CONTRIBUTING.md](CONTRIBUTING.md)**):
+- **Ramas estructuradas**: `main` (producción estable etiquetada), `develop` (integración), `feature/<nombre>` y `hotfix/<nombre>`.
+- **Hooks automáticos sin dependencias externas (`.githooks/`)**:
+  - Activar entorno local y diff semántico para `.lili`: `npm run git:setup`
+  - Ver panel de estado del repositorio y SemVer: `npm run git:status`
+  - `pre-commit` verifica protección de tags en `main`, ausencia de conflictos/binarios, sincronización exacta de `lili.js` (`npm run build:check`), manifiestos SemVer y pruebas unitarias.
+  - `commit-msg` exige **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, etc.).
+  - `pre-push` ejecuta las pruebas cruzadas en **JS, Python, PHP y C**.
+- **Promoción atómica de releases SemVer (`MAJOR.MINOR.PATCH` + `+BUILD`)**:
+  - `npm run git:promote -- patch --title "Descripción"` (incrementa manifiestos, actualiza `CHANGELOG.md`, regenera `lili.js`, fusiona en `main`, crea el tag `vX.Y.Z`, empaqueta `releases/vX.Y.Z/` y sincroniza `develop`).
+- **CI/CD listo para GitHub Actions y GitLab CI**: incluye `.github/workflows/ci.yml`, `.github/workflows/release.yml` y `.gitlab-ci.yml` para validar los 4 lenguajes en cada push/PR y publicar artefactos automáticamente al subir tags `v*.*.*`.
 
 ---
 

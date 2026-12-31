@@ -1,0 +1,3 @@
+#!/bin/sh
+# Hook Git: pre-commit para Lili Code
+exec node scripts/git-hooks-runner.js pre-commit "$@"
