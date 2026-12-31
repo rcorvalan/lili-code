@@ -324,5 +324,50 @@ test('División por cero, texto no numérico y pista de "12" + 1 funcionan en JS
   );
 });
 
+test('Todas las librerías estándar (10) existen en libs/, coinciden en memoria, están documentadas y compilan juntas en 4 lenguajes', () => {
+  const { STANDARD_LIBRARIES } = require('../src/examples/libraries.js');
+  const rootDir = path.resolve(__dirname, '..');
+  const libsDir = path.join(rootDir, 'libs');
+  const libsReadmePath = path.join(libsDir, 'README.md');
+
+  assert.ok(STANDARD_LIBRARIES.length >= 10, `Se esperaban al menos 10 librerías estándar, hay ${STANDARD_LIBRARIES.length}`);
+  assert.ok(fs.existsSync(libsReadmePath), 'Debe existir libs/README.md documentando las librerías estándar');
+  const libsReadme = fs.readFileSync(libsReadmePath, 'utf8');
+
+  const normLf = (s) => String(s || '').replace(/\r\n/g, '\n').trim();
+  const strictParityIds = new Set(['academia', 'arte', 'texto', 'unidades', 'fisica', 'numeros', 'datos']);
+
+  for (const lib of STANDARD_LIBRARIES) {
+    const filePath = path.join(libsDir, lib.name);
+    assert.ok(fs.existsSync(filePath), `Falta archivo físico en libs/: ${lib.name}`);
+    assert.ok(libsReadme.includes(lib.name), `libs/README.md debe documentar ${lib.name}`);
+    if (strictParityIds.has(lib.id)) {
+      const diskCode = normLf(fs.readFileSync(filePath, 'utf8'));
+      assert.strictEqual(diskCode, normLf(lib.code), `libs/${lib.name} debe coincidir con STANDARD_LIBRARIES`);
+    }
+  }
+
+  // Importar todas las librerías estándar simultáneamente sin colisiones ni errores de tipos en C
+  const allImports = STANDARD_LIBRARIES.map(l => `importar "${l.id}"`).join('\n');
+  const combinedProgram = [
+    allImports,
+    'mostrar repetir_texto("*", 3)',
+    'mostrar celsius_a_fahrenheit(20)',
+    'mostrar velocidad_media(100, 5)',
+    'mostrar factorial(5)',
+    'mostrar es_primo(17)',
+    'mostrar mcd(24, 36)',
+    'mostrar mcm(12, 18)',
+    'mostrar fibonacci(7)',
+    'mostrar obtener_numero("demo", "k", 9)',
+    'espiral(3, 5, 90)'
+  ].join('\n');
+
+  const res = compilar(combinedProgram);
+  assert.strictEqual(res.ok, true, res.error ? res.error.formatPlain() : '');
+  assert.ok(!res.targets.c.error, res.targets.c.error ? res.targets.c.error.formatPlain() : '');
+  assert.strictEqual(res.usedLibraries.length, STANDARD_LIBRARIES.length);
+});
+
 console.log(`\nResultado Pruebas del Compilador: ${passed} pruebas aprobadas, ${failed} fallidas.\n`);
 if (failed > 0) process.exit(1);

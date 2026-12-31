@@ -1,0 +1,103 @@
+// ============================================================================
+// Librería Estándar de Lili Code: numeros.lili
+// Uso: importar "numeros"
+// ============================================================================
+
+función factorial(n)
+  limite = redondear(n * 1)
+  si limite <= 1
+    devolver 1
+  fin
+  resultado = 1
+  i = 2
+  mientras i <= limite
+    resultado = resultado * i
+    i = i + 1
+  fin
+  devolver resultado
+fin
+
+función es_primo(n)
+  num = redondear(n * 1)
+  si num < 2
+    devolver falso
+  fin
+  si num == 2
+    devolver verdadero
+  fin
+  si (num % 2) == 0
+    devolver falso
+  fin
+  divisor = 3
+  mientras (divisor * divisor) <= num
+    si (num % divisor) == 0
+      devolver falso
+    fin
+    divisor = divisor + 2
+  fin
+  devolver verdadero
+fin
+
+función mcd(a, b)
+  num_a = absoluto(redondear(a * 1))
+  num_b = absoluto(redondear(b * 1))
+  mientras num_b != 0
+    resto = num_a % num_b
+    num_a = num_b
+    num_b = resto
+  fin
+  devolver num_a
+fin
+
+función mcm(a, b)
+  num_a = absoluto(redondear(a * 1))
+  num_b = absoluto(redondear(b * 1))
+  si num_a == 0 o num_b == 0
+    devolver 0
+  fin
+  devolver (num_a / mcd(num_a, num_b)) * num_b
+fin
+
+función fibonacci(n)
+  limite = redondear(n * 1)
+  si limite <= 0
+    devolver 0
+  fin
+  si limite == 1
+    devolver 1
+  fin
+  anterior = 0
+  actual = 1
+  i = 2
+  mientras i <= limite
+    siguiente = anterior + actual
+    anterior = actual
+    actual = siguiente
+    i = i + 1
+  fin
+  devolver actual
+fin
+
+función suma_hasta(n)
+  limite = maximo(0, redondear(n * 1))
+  devolver (limite * (limite + 1)) / 2
+fin
+
+función es_divisible(numero, divisor)
+  d = divisor * 1
+  si d == 0
+    devolver falso
+  fin
+  devolver ((numero * 1) % d) == 0
+fin
+
+función signo(numero)
+  v = numero * 1
+  si v > 0
+    devolver 1
+  fin
+  si v < 0
+    devolver -1
+  fin
+  devolver 0
+fin

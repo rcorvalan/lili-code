@@ -1,0 +1,144 @@
+// ============================================================================
+// Librería Estándar de Lili Code: arte.lili
+// Uso: importar "arte"
+// ============================================================================
+
+procedimiento espiral(pasos, incremento, angulo)
+  n = maximo(1, pasos * 1)
+  inc = incremento * 1
+  ang = angulo * 1
+  largo = inc
+  repetir n veces
+    avanzar largo
+    girar_derecha ang
+    largo = largo + inc
+  fin
+fin
+
+procedimiento roseta(petalos, lados, largo)
+  cant = maximo(1, petalos * 1)
+  n_lados = maximo(3, lados * 1)
+  dist = largo * 1
+  giro_poligono = 360 / n_lados
+  giro_petalo = 360 / cant
+  repetir cant veces
+    repetir n_lados veces
+      avanzar dist
+      girar_derecha giro_poligono
+    fin
+    girar_derecha giro_petalo
+  fin
+fin
+
+procedimiento arcoiris_lineas(largo)
+  dist = largo * 1
+  inicio_x = 0 - (dist / 2)
+  grosor_lapiz 6
+
+  color "rojo"
+  levantar_lapiz
+  ir_a(inicio_x, 30)
+  bajar_lapiz
+  ir_a(inicio_x + dist, 30)
+
+  color "naranja"
+  levantar_lapiz
+  ir_a(inicio_x, 18)
+  bajar_lapiz
+  ir_a(inicio_x + dist, 18)
+
+  color "amarillo"
+  levantar_lapiz
+  ir_a(inicio_x, 6)
+  bajar_lapiz
+  ir_a(inicio_x + dist, 6)
+
+  color "verde"
+  levantar_lapiz
+  ir_a(inicio_x, -6)
+  bajar_lapiz
+  ir_a(inicio_x + dist, -6)
+
+  color "azul"
+  levantar_lapiz
+  ir_a(inicio_x, -18)
+  bajar_lapiz
+  ir_a(inicio_x + dist, -18)
+
+  color "morado"
+  levantar_lapiz
+  ir_a(inicio_x, -30)
+  bajar_lapiz
+  ir_a(inicio_x + dist, -30)
+fin
+
+procedimiento cuadricula(pos_x, pos_y, columnas, filas, tamano)
+  ox = pos_x * 1
+  oy = pos_y * 1
+  cols = maximo(1, columnas * 1)
+  fils = maximo(1, filas * 1)
+  celda = maximo(4, tamano * 1)
+  ancho_total = cols * celda
+  alto_total = fils * celda
+
+  i = 0
+  mientras i <= cols
+    x_actual = ox + (i * celda)
+    levantar_lapiz
+    ir_a(x_actual, oy)
+    bajar_lapiz
+    ir_a(x_actual, oy + alto_total)
+    i = i + 1
+  fin
+
+  j = 0
+  mientras j <= fils
+    y_actual = oy + (j * celda)
+    levantar_lapiz
+    ir_a(ox, y_actual)
+    bajar_lapiz
+    ir_a(ox + ancho_total, y_actual)
+    j = j + 1
+  fin
+fin
+
+procedimiento marco_decorativo(ancho, alto, color_borde)
+  mitad_x = (ancho * 1) / 2
+  mitad_y = (alto * 1) / 2
+  color(color_borde + "")
+  levantar_lapiz
+  ir_a(0 - mitad_x, 0 - mitad_y)
+  bajar_lapiz
+  ir_a(mitad_x, 0 - mitad_y)
+  ir_a(mitad_x, mitad_y)
+  ir_a(0 - mitad_x, mitad_y)
+  ir_a(0 - mitad_x, 0 - mitad_y)
+fin
+
+procedimiento casa_simple(tamano)
+  lado = maximo(20, tamano * 1)
+  repetir 4 veces
+    avanzar lado
+    girar_derecha 90
+  fin
+  girar_izquierda 60
+  avanzar lado
+  girar_derecha 120
+  avanzar lado
+  girar_izquierda 60
+fin
+
+procedimiento flor(petalos, tamano)
+  cant = maximo(3, petalos * 1)
+  lado = maximo(10, tamano * 1)
+  giro = 360 / cant
+  repetir cant veces
+    repetir 2 veces
+      avanzar lado
+      girar_derecha 60
+      avanzar lado
+      girar_derecha 120
+    fin
+    girar_derecha giro
+  fin
+fin

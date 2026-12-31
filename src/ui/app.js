@@ -1205,6 +1205,15 @@
           `</tr>`;
       }
 
+      let libRows = '';
+      for (const lib of STANDARD_LIBRARIES) {
+        libRows += `<tr>` +
+          `<td><code>importar "${escaparHtml(lib.id)}"</code></td>` +
+          `<td><strong>${escaparHtml(lib.title)}</strong><br>${escaparHtml(lib.description)}</td>` +
+          `<td><code>${escaparHtml(lib.exportsSummary)}</code></td>` +
+          `</tr>`;
+      }
+
       docsModalBody.innerHTML = `
         <div>
           <h4 class="examples-group-title">Estructuras Fundamentales del Lenguaje</h4>
@@ -1220,6 +1229,13 @@
               <tr><td><code>procedimiento dibujar(lado) ... fin</code></td><td>Crea una instrucción propia que ejecuta acciones (equivale a <code>void</code> en C).</td></tr>
               <tr><td><code>función doble(x) ... devolver x * 2 ... fin</code></td><td>Crea una función propia que calcula y devuelve un resultado.</td></tr>
             </tbody>
+          </table>
+        </div>
+        <div>
+          <h4 class="examples-group-title">Librerías Estándar Incorporadas (${STANDARD_LIBRARIES.length})</h4>
+          <table class="docs-table">
+            <thead><tr><th>Importación</th><th>Descripción</th><th>Procedimientos y funciones</th></tr></thead>
+            <tbody>${libRows}</tbody>
           </table>
         </div>
         <div>

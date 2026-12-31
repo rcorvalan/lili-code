@@ -1,0 +1,55 @@
+// ============================================================================
+// Librería Estándar de Lili Code: datos.lili
+// Uso: importar "datos"
+// ============================================================================
+
+procedimiento guardar_numero(tabla, clave, valor)
+  db_guardar(tabla + "", clave + "", a_texto(valor * 1))
+fin
+
+función obtener_numero(tabla, clave, defecto)
+  t = tabla + ""
+  c = clave + ""
+  si db_existe(t, c)
+    devolver a_numero(db_obtener(t, c))
+  fin
+  devolver defecto * 1
+fin
+
+función incrementar_contador(tabla, clave, paso)
+  t = tabla + ""
+  c = clave + ""
+  actual = obtener_numero(t, c, 0)
+  nuevo = actual + (paso * 1)
+  db_guardar(t, c, a_texto(nuevo))
+  devolver nuevo
+fin
+
+procedimiento reiniciar_contador(tabla, clave)
+  db_guardar(tabla + "", clave + "", "0")
+fin
+
+procedimiento guardar_si_no_existe(tabla, clave, valor)
+  t = tabla + ""
+  c = clave + ""
+  si no db_existe(t, c)
+    db_guardar(t, c, valor + "")
+  fin
+fin
+
+procedimiento dibujar_barra_dato(pos_x, pos_y, valor, escala, color_barra)
+  bx = pos_x * 1
+  by = pos_y * 1
+  altura = maximo(0, (valor * 1) * (escala * 1))
+  ancho_barra = 26
+
+  color(color_barra + "")
+  grosor_lapiz 3
+  levantar_lapiz
+  ir_a(bx, by)
+  bajar_lapiz
+  ir_a(bx + ancho_barra, by)
+  ir_a(bx + ancho_barra, by + altura)
+  ir_a(bx, by + altura)
+  ir_a(bx, by)
+fin

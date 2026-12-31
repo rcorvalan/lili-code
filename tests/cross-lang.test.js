@@ -236,6 +236,39 @@ mostrar "25 C en F: " + celsius_a_fahrenheit(25)
     nombre: '12. Juego Clásico Real: OXO / EDSAC (1952) — Primer Videojuego Gráfico',
     stdin: '5\n2\n4\n7\n9\n',
     codigo: fs.readFileSync(path.join(__dirname, '..', 'ejemplos-historicos', 'juego_oxo_edsac_1952.lili'), 'utf8')
+  },
+  {
+    nombre: '13. Nuevas Librerías Estándar (texto, unidades, fisica, numeros, datos, arte)',
+    stdin: '',
+    verificarSvg: true,
+    codigo: `
+importar "texto"
+importar "unidades"
+importar "fisica"
+importar "numeros"
+importar "datos"
+importar "arte"
+
+titulo_caja("Prueba Librerias")
+mostrar etiqueta_valor("Rep", repetir_texto("Ab", 3))
+mostrar "Correo: " + es_correo_simple("lili@escuela.cl")
+mostrar "25C->F: " + celsius_a_fahrenheit(25)
+mostrar "2h->s: " + horas_a_segundos(2)
+mostrar "Vel: " + velocidad_media(150, 10)
+mostrar "Ec: " + energia_cinetica(2, 10)
+mostrar "5!: " + factorial(5)
+mostrar "Primo 17: " + es_primo(17)
+mostrar "MCD: " + mcd(24, 36)
+mostrar "MCM: " + mcm(12, 18)
+mostrar "Fib(7): " + fibonacci(7)
+mostrar "Gauss(10): " + suma_hasta(10)
+db_limpiar("lib_test")
+c1 = incrementar_contador("lib_test", "visitas", 3)
+c2 = incrementar_contador("lib_test", "visitas", 2)
+mostrar "Contador: " + c1 + " -> " + c2
+dibujar_barra_dato(-20, -40, c2, 10, "azul")
+flor(6, 20)
+`
   }
 ];
 

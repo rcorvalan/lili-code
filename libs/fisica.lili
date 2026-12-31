@@ -1,0 +1,46 @@
+// ============================================================================
+// Librería Estándar de Lili Code: fisica.lili
+// Uso: importar "fisica"
+// ============================================================================
+
+función velocidad_media(distancia, tiempo)
+  t = tiempo * 1
+  si t == 0
+    devolver 0
+  fin
+  devolver (distancia * 1) / t
+fin
+
+función distancia_mru(velocidad, tiempo)
+  devolver (velocidad * 1) * (tiempo * 1)
+fin
+
+función aceleracion(vel_inicial, vel_final, tiempo)
+  t = tiempo * 1
+  si t == 0
+    devolver 0
+  fin
+  devolver ((vel_final * 1) - (vel_inicial * 1)) / t
+fin
+
+función energia_cinetica(masa, velocidad)
+  devolver 0.5 * (masa * 1) * potencia(velocidad * 1, 2)
+fin
+
+función energia_potencial(masa, altura)
+  devolver (masa * 1) * 9.81 * (altura * 1)
+fin
+
+función peso_en_planeta(masa, gravedad)
+  devolver (masa * 1) * (gravedad * 1)
+fin
+
+función fuerza_newton(masa, aceleracion_val)
+  devolver (masa * 1) * (aceleracion_val * 1)
+fin
+
+función distancia_entre_puntos(x1, y1, x2, y2)
+  dx = (x2 * 1) - (x1 * 1)
+  dy = (y2 * 1) - (y1 * 1)
+  devolver raiz(potencia(dx, 2) + potencia(dy, 2))
+fin

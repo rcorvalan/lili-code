@@ -1,0 +1,44 @@
+// ============================================================================
+// Librería Estándar de Lili Code: texto.lili
+// Uso: importar "texto"
+// ============================================================================
+
+función repetir_texto(cadena, cantidad)
+  base = cadena + ""
+  n = maximo(0, cantidad * 1)
+  resultado = ""
+  repetir n veces
+    resultado = resultado + base
+  fin
+  devolver resultado
+fin
+
+procedimiento linea_separadora(caracter, largo)
+  mostrar repetir_texto(caracter + "", largo * 1)
+fin
+
+procedimiento titulo_caja(titulo)
+  texto_limpio = mayusculas(titulo + "")
+  ancho = longitud(texto_limpio) + 6
+  borde = repetir_texto("=", ancho)
+  mostrar borde
+  mostrar "== " + texto_limpio + " =="
+  mostrar borde
+fin
+
+función es_vacio(cadena)
+  devolver longitud(cadena + "") == 0
+fin
+
+función es_correo_simple(correo)
+  c = correo + ""
+  devolver contiene(c, "@") y contiene(c, ".") y longitud(c) >= 5
+fin
+
+función tiene_longitud_minima(cadena, minimo_chars)
+  devolver longitud(cadena + "") >= (minimo_chars * 1)
+fin
+
+función etiqueta_valor(etiqueta, valor)
+  devolver (etiqueta + "") + ": " + (valor + "")
+fin

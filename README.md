@@ -250,7 +250,7 @@ Puedes reutilizar `procedimiento` y `función` entre proyectos de dos maneras:
    mostrar "Promedio: " + promedio(60, 70)
    estrella(100)
    ```
-   *(Librerías estándar ya incluidas: `geometria`, `matematicas`, `juegos` y `academia`, disponibles también en la carpeta `libs/`).*
+   *(Librerías estándar ya incluidas: `geometria`, `matematicas`, `juegos`, `academia`, `arte`, `texto`, `unidades`, `fisica`, `numeros` y `datos`, disponibles en la carpeta `libs/` y documentadas en detalle en **[`libs/README.md`](libs/README.md)**).*
 2. **Adjuntando archivos `.lili`** desde el botón **📦 Librerías** en el traductor, o con el atributo `data-libs="lib1.lili, lib2.lili"` en HTML.
 
 ### C. Plantilla HTML Mínima (3 líneas) para que el estudiante solo edite `.lili`

@@ -1,0 +1,40 @@
+// ============================================================================
+// Librería Estándar de Lili Code: unidades.lili
+// Uso: importar "unidades"
+// ============================================================================
+
+función celsius_a_fahrenheit(celsius)
+  devolver ((celsius * 1) * 9 / 5) + 32
+fin
+
+función fahrenheit_a_celsius(fahrenheit)
+  devolver ((fahrenheit * 1) - 32) * 5 / 9
+fin
+
+función celsius_a_kelvin(celsius)
+  devolver (celsius * 1) + 273.15
+fin
+
+función km_a_millas(kilometros)
+  devolver (kilometros * 1) * 0.621371
+fin
+
+función millas_a_km(millas)
+  devolver (millas * 1) * 1.609344
+fin
+
+función metros_a_pies(metros)
+  devolver (metros * 1) * 3.28084
+fin
+
+función kg_a_libras(kilogramos)
+  devolver (kilogramos * 1) * 2.20462
+fin
+
+función horas_a_segundos(horas)
+  devolver (horas * 1) * 3600
+fin
+
+función minutos_a_segundos(minutos)
+  devolver (minutos * 1) * 60
+fin
