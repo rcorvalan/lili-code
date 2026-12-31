@@ -1,0 +1,86 @@
+// ============================================================================
+// CURSO DE PROGRAMACIÓN EN LENGUAJE LILI — MÓDULO 7
+// Tema: Abstracción Modular — `procedimiento` vs `función` (`devolver`)
+// ============================================================================
+// Objetivos:
+//   1. Dividir un problema grande en bloques pequeños y reutilizables.
+//   2. Distinguir `procedimiento` (hace una acción, sin retorno) de `función`
+//      (calcula y entrega un resultado mediante `devolver`).
+//   3. Comprender parámetros y variables locales.
+
+importar "academia"
+
+// Un PROCEDIMIENTO ejecuta una acción (en C se traduce a `void`)
+procedimiento dibujar_casa(pos_x, pos_y, lado, color_techo)
+  cx = pos_x * 1
+  cy = pos_y * 1
+  l = lado * 1
+
+  // Paredes cuadradas
+  levantar_lapiz
+  ir_a(cx, cy)
+  bajar_lapiz
+  grosor_lapiz 3
+  color "azul"
+  ir_a(cx + l, cy)
+  ir_a(cx + l, cy + l)
+  ir_a(cx, cy + l)
+  ir_a(cx, cy)
+
+  // Techo triangular
+  color(color_techo + "")
+  levantar_lapiz
+  ir_a(cx - 8, cy + l)
+  bajar_lapiz
+  ir_a(cx + (l / 2), cy + l + (l * 0.65))
+  ir_a(cx + l + 8, cy + l)
+  ir_a(cx - 8, cy + l)
+fin
+
+// Una FUNCIÓN calcula y DEVUELVE un resultado reutilizable
+función area_rectangulo(base, altura)
+  devolver (base * 1) * (altura * 1)
+fin
+
+función perimetro_rectangulo(base, altura)
+  devolver 2 * ((base * 1) + (altura * 1))
+fin
+
+mostrar_banner_modulo(7, "Procedimientos y Funciones")
+
+mostrar "1) PROCEDIMIENTO = realiza una acción (dibujar, imprimir, guardar)."
+mostrar "2) FUNCIÓN       = calcula y devuelve un valor con 'devolver'."
+mostrar ""
+
+base_terreno = a_numero(preguntar "Ancho del terreno en metros (ej. 12):")
+alto_terreno = a_numero(preguntar "Largo del terreno en metros (ej. 8):")
+
+area = area_rectangulo(base_terreno, alto_terreno)
+perimetro = perimetro_rectangulo(base_terreno, alto_terreno)
+
+mostrar "Área calculada por función:      " + a_texto(area) + " m2"
+mostrar "Perímetro calculado por función: " + a_texto(perimetro) + " m"
+
+// Reutilizamos el mismo procedimiento 3 veces con distintos parámetros
+limpiar_lienzo
+dibujar_casa(-145, -35, 65, "rojo")
+dibujar_casa(-35, -35, 80, "morado")
+dibujar_casa(85, -35, 55, "naranja")
+levantar_lapiz
+ir_a(0, -80)
+ladrar "¡3 casas con 1 procedimiento!"
+
+mostrar_puente_lenguajes("En JS y PHP ambos usan 'function'; en Python se usa 'def' y 'return'.", "En C la diferencia es explícita: procedimiento -> 'void nombre(...)' y función -> 'double nombre(...)'.")
+
+// 🔧 LABORATORIO PARA EDITAR:
+// 1. Crea una función `area_triangulo(base, altura)` que devuelva (base * altura) / 2.
+// 2. Agrega una cuarta casa en el lienzo llamando a dibujar_casa(...) con color "verde".
+// 3. Mira la pestaña C y observa el tipo `void` de dibujar_casa frente a `double` de area_rectangulo.
+
+// --- AUTOEVALUACIÓN DEL MÓDULO 7 ---
+mostrar "--- Reto de comprobación del Módulo 7 ---"
+pts = evaluar_reto_texto("¿Qué palabra clave se usa dentro de una 'función' para entregar su resultado?", "devolver", "Empieza con 'd' y en JavaScript/Python/C equivale a 'return'.")
+
+registrar_logro_modulo(7, pts)
+mostrar "Puntaje guardado para Módulo 7: " + a_texto(pts) + " / 10"
+dibujar_barra_progreso_curso(contar_modulos_aprobados(10), 10)

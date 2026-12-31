@@ -1,0 +1,66 @@
+// ============================================================================
+// CURSO DE PROGRAMACIÓN EN LENGUAJE LILI — MÓDULO 6
+// Tema: Ciclos Condicionales (`mientras`), Contadores y Acumuladores
+// ============================================================================
+// Objetivos:
+//   1. Usar `mientras` cuando NO sabemos de antemano cuántas repeticiones habrá.
+//   2. Aplicar los patrones clásicos: contador, acumulador y centinela.
+//   3. Validar datos ingresados por el usuario y evitar bucles infinitos.
+
+importar "academia"
+
+mostrar_banner_modulo(6, "Ciclos Mientras, Contadores y Acumuladores")
+
+mostrar "Usamos 'mientras' cuando la repetición depende de una condición."
+mostrar "Regla vital: ¡algo dentro del bloque debe cambiar para que la condición termine!"
+mostrar ""
+
+// Patrón 1: Validación de entrada con 'mientras'
+meta = a_numero(preguntar "¿Hasta qué número positivo quieres sumar? (1 al 20):")
+mientras meta < 1 o meta > 20
+  mostrar "Valor fuera de rango. Intenta con un número entre 1 y 20."
+  meta = a_numero(preguntar "Ingresa un número entre 1 y 20:")
+fin
+
+// Patrón 2: Contador (n) + Acumulador (suma) + Gráfica escalonada en el Lienzo
+limpiar_lienzo
+grosor_lapiz 4
+color "verde"
+
+n = 1
+suma = 0
+mientras n <= meta
+  suma = suma + n
+  mostrar "Paso " + a_texto(n) + " -> Acumulado = " + a_texto(suma)
+
+  // Dibuja una barra vertical proporcional al número actual
+  px = -150 + (n * 14)
+  levantar_lapiz
+  ir_a(px, -60)
+  bajar_lapiz
+  ir_a(px, -60 + (n * 7))
+
+  n = n + 1
+fin
+
+levantar_lapiz
+ir_a(0, 105)
+ladrar "Suma total: " + a_texto(suma)
+
+mostrar ""
+mostrar "La suma de 1 hasta " + a_texto(meta) + " es: " + a_texto(suma)
+
+mostrar_puente_lenguajes("mientras se traduce directamente a 'while (condicion)' en JS/PHP y 'while condicion:' en Python.", "En C es 'while (condicion) { ... }'. Si la condición nunca se vuelve falsa, el programa se congela.")
+
+// 🔧 LABORATORIO PARA EDITAR:
+// 1. Cambia el ciclo para que sume SOLO los números pares (pista: usa si n % 2 == 0).
+// 2. Crea una cuenta regresiva desde 5 hasta 1 usando 'mientras cuenta > 0'.
+// 3. Prueba qué ocurre si validas una clave secreta con 'mientras clave != "lili"'.
+
+// --- AUTOEVALUACIÓN DEL MÓDULO 6 ---
+mostrar "--- Reto de comprobación del Módulo 6 ---"
+pts = evaluar_reto_numero("Si 'suma' parte en 0 y acumulamos 1 + 2 + 3 + 4 con un ciclo mientras, ¿qué valor final tiene 'suma'?", 10, "Suma paso a paso: 0+1=1, 1+2=3, 3+3=6, 6+4=...")
+
+registrar_logro_modulo(6, pts)
+mostrar "Puntaje guardado para Módulo 6: " + a_texto(pts) + " / 10"
+dibujar_barra_progreso_curso(contar_modulos_aprobados(10), 10)

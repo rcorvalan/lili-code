@@ -3,7 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="author" content="Rodrigo Corvalán <rcorvalan@adecua.cl>" />
   <title>Lili Code — Reproductor Directo (.lili)</title>
+  <script>
+    if (/^https?:$/i.test(window.location.protocol)) {
+      var liliManifestLink = document.createElement('link');
+      liliManifestLink.rel = 'manifest';
+      liliManifestLink.href = 'manifest.webmanifest';
+      document.head.appendChild(liliManifestLink);
+    }
+  </script>
+  <link rel="icon" href="icons/lili-icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/lili-192.png" />
 </head>
 <body>
   <script src="lili.js" data-player="true" data-title="Lili Code — Reproductor Directo"></script>

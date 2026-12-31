@@ -370,12 +370,17 @@ function packageReleaseArtifacts(rootDir = ROOT_DIR) {
     'ejecutar.html',
     'styles.css',
     'lili.js',
+    'manifest.webmanifest',
+    'sw.js',
     'README.md',
     'CHANGELOG.md',
     'LICENSE',
     '.htaccess',
+    'icons',
+    'api',
     'src',
     'libs',
+    'curso',
     'plantilla-estudiante',
     'ejemplos-historicos'
   ].filter(p => fs.existsSync(path.join(rootDir, p)));

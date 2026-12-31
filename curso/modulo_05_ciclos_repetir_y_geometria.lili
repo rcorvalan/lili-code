@@ -1,0 +1,69 @@
+// ============================================================================
+// CURSO DE PROGRAMACIÓN EN LENGUAJE LILI — MÓDULO 5
+// Tema: Ciclos Contados (`repetir N veces`) y Geometría en el Lienzo
+// ============================================================================
+// Objetivos:
+//   1. Evitar código repetitivo con `repetir N veces ... fin`.
+//   2. Dominar el plano cartesiano (x, y) y la fórmula del giro exterior: 360 / lados.
+//   3. Combinar ciclos anidados para crear patrones geométricos.
+
+importar "academia"
+
+mostrar_banner_modulo(5, "Ciclos Repetir y Geometría")
+
+mostrar "Teorema del giro total de Lili:"
+mostrar "Para cerrar cualquier polígono regular, Lili debe girar 360 grados en total."
+mostrar "Por eso en cada esquina gira: angulo = 360 / lados."
+mostrar ""
+
+lados = a_numero(preguntar "¿Cuántos lados tendrá tu polígono? (ej. 3, 4, 5, 6 u 8):")
+si lados < 3
+  lados = 3
+  mostrar "Ajustamos a 3 lados (el polígono mínimo es un triángulo)."
+fin
+
+angulo = 360 / lados
+mostrar "Dibujando un patrón rotado con polígonos de " + a_texto(lados) + " lados (giro " + a_texto(redondear(angulo)) + "°)..."
+
+limpiar_lienzo
+grosor_lapiz 2
+levantar_lapiz
+ir_a(0, 20)
+bajar_lapiz
+
+// Ciclo anidado: 6 repeticiones externas x 'lados' repeticiones internas
+paso = 1
+repetir 6 veces
+  si paso % 2 == 1
+    color "azul"
+  sino
+    color "morado"
+  fin
+
+  repetir lados veces
+    avanzar 55
+    girar_derecha angulo
+  fin
+
+  girar_derecha 60
+  paso = paso + 1
+fin
+
+levantar_lapiz
+ir_a(0, -110)
+ladrar "¡Patrón de " + a_texto(lados) + " lados listo!"
+
+mostrar_puente_lenguajes("repetir N veces se traduce a un bucle 'for (let i = 0; i < N; i++)' en JS/PHP y 'for _ in range(N):' en Python.", "En C se genera un bucle 'for (int i = 0; i < N; i++)' con contador entero explícito.")
+
+// 🔧 LABORATORIO PARA EDITAR:
+// 1. Cambia 'repetir 6 veces' por 'repetir 12 veces' y 'girar_derecha 60' por 'girar_derecha 30'.
+// 2. Agrega un tercer color ("turquesa") usando paso % 3.
+// 3. Usa 'saltar 90' para dibujar una segunda figura en otro cuadrante del plano.
+
+// --- AUTOEVALUACIÓN DEL MÓDULO 5 ---
+mostrar "--- Reto de comprobación del Módulo 5 ---"
+pts = evaluar_reto_numero("¿Cuántos grados debe girar Lili en cada esquina para dibujar un hexágono (6 lados)?", 60, "Divide una vuelta completa (360 grados) entre 6 lados.")
+
+registrar_logro_modulo(5, pts)
+mostrar "Puntaje guardado para Módulo 5: " + a_texto(pts) + " / 10"
+dibujar_barra_progreso_curso(contar_modulos_aprobados(10), 10)

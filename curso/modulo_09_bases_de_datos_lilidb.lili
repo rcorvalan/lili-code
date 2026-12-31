@@ -1,0 +1,80 @@
+// ============================================================================
+// CURSO DE PROGRAMACIÓN EN LENGUAJE LILI — MÓDULO 9
+// Tema: Persistencia de Datos y Operaciones CRUD con `LiliDB`
+// ============================================================================
+// Objetivos:
+//   1. Entender por qué las variables se borran al terminar, pero una BD persiste.
+//   2. Practicar las 4 operaciones CRUD (Crear, Leer, Actualizar y Borrar).
+//   3. Observar cómo LiliDB se traduce a SQLite real en Python y PHP.
+
+importar "academia"
+
+procedimiento registrar_libro(codigo, titulo_autor)
+  db_guardar("biblioteca_curso", codigo + "", titulo_autor + "")
+  mostrar "  [+] Guardado: " + (codigo + "") + " -> " + (titulo_autor + "")
+fin
+
+función consultar_libro(codigo)
+  clave = codigo + ""
+  si db_existe("biblioteca_curso", clave)
+    devolver db_obtener("biblioteca_curso", clave)
+  fin
+  devolver "(No encontrado en la biblioteca)"
+fin
+
+mostrar_banner_modulo(9, "Bases de Datos y CRUD con LiliDB")
+
+mostrar "Las variables viven en memoria temporal; LiliDB guarda datos en tablas permanentes."
+mostrar "¡Abre la pestaña 'Base de Datos' a la derecha para ver la tabla en vivo!"
+mostrar ""
+
+// CREATE (Crear registros en una tabla limpia)
+db_limpiar("biblioteca_curso")
+mostrar "1) CREAR registros con db_guardar:"
+registrar_libro("L01", "El Principito — Antoine de Saint-Exupéry")
+registrar_libro("L02", "Introducción a los Algoritmos — Lili Press")
+registrar_libro("L03", "Viaje a la Luna — Julio Verne")
+mostrar "Total en catálogo (db_contar): " + a_texto(db_contar("biblioteca_curso"))
+mostrar ""
+
+// READ (Leer y verificar existencia)
+mostrar "2) LEER con db_existe y db_obtener:"
+mostrar "  Buscando L02 -> " + consultar_libro("L02")
+mostrar "  Buscando L99 -> " + consultar_libro("L99")
+mostrar ""
+
+// UPDATE (Actualizar usando la misma clave)
+mostrar "3) ACTUALIZAR (guardar con una clave que ya existe):"
+nuevo_titulo = preguntar "Escribe el nombre de tu libro favorito para agregarlo como L04:"
+si longitud(nuevo_titulo) == 0
+  nuevo_titulo = "Mi Libro Favorito"
+fin
+registrar_libro("L04", nuevo_titulo)
+
+// DELETE (Borrar un registro por clave)
+mostrar "4) BORRAR L03 con db_borrar:"
+db_borrar("biblioteca_curso", "L03")
+mostrar "Total final en biblioteca: " + a_texto(db_contar("biblioteca_curso"))
+mostrar ""
+db_mostrar("biblioteca_curso")
+
+// Visualización de las 3 fichas activas en el Lienzo
+limpiar_lienzo
+dibujar_caja_variable(-170, 20, 100, "azul", "L01 activo")
+dibujar_caja_variable(-50, 20, 100, "verde", "L02 activo")
+dibujar_caja_variable(70, 20, 100, "dorado", "L04 nuevo")
+
+mostrar_puente_lenguajes("En Python y PHP LiliDB genera SQL real (CREATE TABLE, INSERT OR REPLACE, SELECT, DELETE) sobre SQLite.", "En C genera un motor tabular persistido en lilidb.tsv con gestión explícita de memoria dinámica.")
+
+// 🔧 LABORATORIO PARA EDITAR:
+// 1. Agrega un libro L05 con tu propio nombre de autor.
+// 2. Abre la pestaña 'Python' o 'PHP' y busca las consultas SQL generadas automáticamente.
+// 3. Prueba exportar tu tabla como JSON desde la pestaña 'Base de Datos -> Opciones'.
+
+// --- AUTOEVALUACIÓN DEL MÓDULO 9 ---
+mostrar "--- Reto de comprobación del Módulo 9 ---"
+pts = evaluar_reto_texto("¿Qué función de LiliDB devuelve verdadero o falso para saber si una clave existe en una tabla?", "db_existe", "Empieza con 'db_' y se usó dentro de consultar_libro.")
+
+registrar_logro_modulo(9, pts)
+mostrar "Puntaje guardado para Módulo 9: " + a_texto(pts) + " / 10"
+dibujar_barra_progreso_curso(contar_modulos_aprobados(10), 10)

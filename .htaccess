@@ -5,7 +5,9 @@
 
 AddDefaultCharset UTF-8
 AddType text/plain .lili
-AddCharset UTF-8 .lili .js .html .css .json
+AddType application/manifest+json .webmanifest
+AddType image/svg+xml .svg
+AddCharset UTF-8 .lili .js .html .css .json .webmanifest
 
 <IfModule mod_headers.c>
   <FilesMatch "\.(js|lili|json)$">
@@ -13,3 +15,6 @@ AddCharset UTF-8 .lili .js .html .css .json
     Header set Access-Control-Allow-Methods "GET, OPTIONS"
   </FilesMatch>
 </IfModule>
+
+# Impedir listado de directorios en el servidor
+Options -Indexes

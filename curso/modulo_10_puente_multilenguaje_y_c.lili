@@ -1,0 +1,67 @@
+// ============================================================================
+// CURSO DE PROGRAMACIÓN EN LENGUAJE LILI — MÓDULO 10
+// Tema: El Puente Profesional — De Lili a JavaScript, Python, PHP y C
+// ============================================================================
+// Objetivos:
+//   1. Comparar línea a línea cómo un mismo algoritmo se traduce a 4 lenguajes.
+//   2. Entender la diferencia entre tipado dinámico (JS, Python, PHP) y tipado
+//      estático estricto (C).
+//   3. Preparar programas limpios para exportar y ejecutar fuera del navegador.
+
+importar "matematicas"
+importar "academia"
+
+función clasificar_velocidad(km_h)
+  vel = km_h * 1
+  si vel >= 28000
+    devolver "Velocidad orbital (¡espacio!)"
+  sino si vel >= 900
+    devolver "Avión comercial"
+  sino si vel >= 100
+    devolver "Autopista"
+  sino
+    devolver "Recorrido urbano"
+  fin
+fin
+
+mostrar_banner_modulo(10, "Puente a JS, Python, PHP y C")
+
+// Buenas prácticas de tipado limpio (válido en los 4 lenguajes):
+// Cada variable conserva siempre su mismo tipo en memoria.
+velocidad_num = 120
+velocidad_txt = a_texto(velocidad_num) + " km/h"
+es_rapido = velocidad_num >= 100
+
+mostrar "Variable numérica (double en C): " + a_texto(velocidad_num)
+mostrar "Variable texto (const char* en C): " + velocidad_txt
+mostrar "Variable lógica (bool en C): " + a_texto(es_rapido)
+mostrar "Clasificación: " + clasificar_velocidad(velocidad_num)
+mostrar ""
+
+// ============================================================================
+// 🧪 EXPERIMENTO EN VIVO DE TIPADO ESTÁTICO (PARA PROBAR EN EL EDITOR):
+// Descomenta las 2 líneas siguientes (quita los //), mira la pestaña Python
+// (donde funciona) y luego abre la pestaña C para leer la explicación de Lili:
+//
+// dato_experimento = 100
+// dato_experimento = "cien"
+// ============================================================================
+
+mostrar "Comandos para ejecutar tus archivos exportados fuera del navegador:"
+mostrar "  • JavaScript -> node programa.js"
+mostrar "  • Python     -> python programa.py"
+mostrar "  • PHP        -> php programa.php"
+mostrar "  • C          -> gcc programa.c -o programa -lm"
+
+limpiar_lienzo
+dibujar_insignia_logro(8, 38, "morado", "¡Listo para 4 lenguajes!")
+
+mostrar_puente_lenguajes("En JS, Python y PHP una variable puede cambiar de número a texto sobre la marcha.", "En C cada variable reserva un tamaño exacto en memoria: por eso usamos a_texto() y variables separadas.")
+
+// --- AUTOEVALUACIÓN DEL MÓDULO 10 ---
+mostrar "--- Reto de comprobación del Módulo 10 ---"
+pts = evaluar_reto_texto("Entre JavaScript, Python, PHP y C, ¿cuál de estos 4 lenguajes exige tipado estático estricto?", "c", "Tiene solo una letra y sus tipos son double, const char*, bool y void.")
+
+registrar_logro_modulo(10, pts)
+mostrar "Puntaje guardado para Módulo 10: " + a_texto(pts) + " / 10"
+dibujar_barra_progreso_curso(contar_modulos_aprobados(10), 10)

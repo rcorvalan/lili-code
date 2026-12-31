@@ -137,6 +137,55 @@ test('prepararRestauracion crea respaldo automático si hay cambios sin guardar 
   assert.strictEqual(prep.backupVersion.label, 'v3');
   assert.strictEqual(prep.backupVersion.kind, 'respaldo');
   assert.strictEqual(prep.target.code, 'avanzar 50');
+
+  // Tras restaurar v1, la versión activa es v1 (no debe marcarse como cambio sin guardar frente a v3)
+  assert.strictEqual(store.obtenerVersionActiva('dibujo.lili').label, 'v1');
+  assert.strictEqual(store.tieneCambiosSinGuardar('dibujo.lili', 'avanzar 50'), false);
+  const autoAfterRestore = store.guardarVersion('dibujo.lili', { code: 'avanzar 50', kind: 'auto' });
+  assert.strictEqual(autoAfterRestore.created, false);
+});
+
+test('cargarEjemplo aísla cada ejemplo sin contaminar programa.lili ni crear nuevas versiones al recargar o ejecutar', () => {
+  const storage = new MemoryStorage();
+  const store = new VersionHistoryStore({ storage });
+
+  // 1. El estudiante tiene su programa inicial sin cambios pendientes
+  store.asegurarVersionInicial('programa.lili', 'mostrar "Mi programa"');
+  assert.strictEqual(store.listarVersiones('programa.lili').length, 1);
+
+  // 2. Carga un ejemplo del catálogo: tiene su propio archivo base v1 y programa.lili sigue intacto con 1 sola versión
+  const exCode = 'limpiar_lienzo\navanzar 100';
+  const load1 = store.cargarEjemplo('tortuga-estrella.lili', exCode, '4. Dibujo en el Lienzo con Lili');
+  assert.strictEqual(load1.created, true);
+  assert.strictEqual(load1.version.label, 'v1');
+  assert.strictEqual(load1.version.kind, 'inicial');
+  assert.strictEqual(store.listarVersiones('programa.lili').length, 1);
+  assert.strictEqual(store.listarVersiones('tortuga-estrella.lili').length, 1);
+  assert.strictEqual(store.tieneCambiosSinGuardar('tortuga-estrella.lili', exCode), false);
+
+  // 3. Ejecutar el ejemplo sin modificarlo NO crea una versión v2
+  const runClean = store.guardarVersion('tortuga-estrella.lili', { code: exCode, kind: 'auto' });
+  assert.strictEqual(runClean.created, false);
+  assert.strictEqual(store.listarVersiones('tortuga-estrella.lili').length, 1);
+
+  // 4. Si el estudiante modifica el ejemplo y lo ejecuta, ahí sí se guarda v2
+  const modifiedEx = 'limpiar_lienzo\ncolor "rojo"\navanzar 150';
+  assert.strictEqual(store.tieneCambiosSinGuardar('tortuga-estrella.lili', modifiedEx), true);
+  const v2 = store.guardarVersion('tortuga-estrella.lili', { code: modifiedEx, kind: 'auto' });
+  assert.strictEqual(v2.created, true);
+  assert.strictEqual(v2.version.label, 'v2');
+
+  // 5. Si vuelve a cargar el ejemplo original desde el catálogo, NO crea v3: reactiva v1 limpio
+  const reloadClean = store.cargarEjemplo('tortuga-estrella.lili', exCode, '4. Dibujo en el Lienzo con Lili');
+  assert.strictEqual(reloadClean.created, false);
+  assert.strictEqual(store.listarVersiones('tortuga-estrella.lili').length, 2);
+  assert.strictEqual(store.obtenerVersionActiva('tortuga-estrella.lili').label, 'v1');
+  assert.strictEqual(store.tieneCambiosSinGuardar('tortuga-estrella.lili', exCode), false);
+
+  // Y ejecutarlo recién recargado tampoco crea v3
+  const runReloaded = store.guardarVersion('tortuga-estrella.lili', { code: exCode, kind: 'auto' });
+  assert.strictEqual(runReloaded.created, false);
+  assert.strictEqual(store.listarVersiones('tortuga-estrella.lili').length, 2);
 });
 
 test('Recorte de historial preserva puntos manuales y descarta primero capturas automáticas antiguas', () => {

@@ -1,5 +1,6 @@
 /*!
- * Lili Code Runtime Web Embebible v1.3.1 (build +5)
+ * Lili Code Runtime Web Embebible v1.6.0 (build +8)
+ * Autor: Rodrigo Corvalán <rcorvalan@adecua.cl> | Licencia MIT
  * Intérprete autónomo en JavaScript para ejecutar archivos y etiquetas .lili directo desde HTML.
  *
  * Ejemplo mínimo (3 líneas):
@@ -26,11 +27,48 @@
 
   /* @VERSION_META_START */
   const VERSION_META = {
-    "version": "1.3.1",
-    "buildNumber": 5,
+    "version": "1.6.0",
+    "buildNumber": 8,
     "channel": "stable",
     "releaseDate": "2026-12-31",
     "releases": [
+      {
+        "version": "1.6.0",
+        "buildNumber": 8,
+        "date": "2026-12-31",
+        "scope": "minor",
+        "title": "Academia Lili Code: Curso Completo de Programación en Lenguaje Lili (10 Módulos)",
+        "highlights": [
+          "Nueva librería estándar academia.lili (libs/academia.lili) con visualizaciones didácticas en Lienzo, evaluadores interactivos con pistas y persistencia de progreso en LiliDB.",
+          "Curso completo 100 % en lenguaje Lili en curso/: aplicación tutora academia_lili.lili, 10 cuadernos prácticos editables (Módulos 1 al 10), Proyecto Final de Graduación, lanzador HTML autónomo y guía curricular.",
+          "Integración directa en el IDE (botón Curso en index.html y catálogo), caché PWA offline en sw.js, empaquetado portable y suite automatizada tests/course.test.js validando compilación limpia en JS, Python, PHP y C."
+        ]
+      },
+      {
+        "version": "1.5.0",
+        "buildNumber": 7,
+        "date": "2026-12-31",
+        "scope": "minor",
+        "title": "PWA Instalable, Enlaces Playground por URL y Editor con Resaltado/Autocompletado",
+        "highlights": [
+          "PWA instalable offline-first con manifest.webmanifest, iconos oficiales SVG/PNG (192x192, 512x512 y maskable) y Service Worker sw.js sincronizado automáticamente con SemVer.",
+          "Enlaces compartibles tipo Playground (#lili=z.<deflate-base64url> universal sin servidor y enlaces cortos ?p=<codigo> en SQLite) tanto para el Editor como para el Modo Juego en ejecutar.html.",
+          "Asistente pedagógico en el editor (src/ui/editor-assist.js): resaltado de sintaxis en vivo 1:1, coincidencia de paréntesis, sangría inteligente y autocompletado contextual en español sin interrumpir la tecla Enter."
+        ]
+      },
+      {
+        "version": "1.4.0",
+        "buildNumber": 6,
+        "date": "2026-12-31",
+        "scope": "minor",
+        "title": "Métricas Online, Tablón Comunitario e Interfaz Simplificada",
+        "highlights": [
+          "API ligera cero-configuración en PHP + SQLite automático (api/index.php) con privacidad escolar por diseño (hashes anónimos sin almacenar IPs reales) y respaldo JSON.",
+          "Tablón público amigable para comentarios y reporte de problemas con contador discreto, votos de apoyo, respuestas oficiales y estados de resolución.",
+          "Panel protegido con clave de administrador (HMAC-SHA256) para métricas detalladas de sesiones online, ejecuciones, desglose de descargas, exportación CSV y moderación del tablón.",
+          "Interfaz simplificada para no abrumar al estudiante: barra principal minimalista, atajos plegables y menú Herramientas para funciones avanzadas."
+        ]
+      },
       {
         "version": "1.3.1",
         "buildNumber": 5,
@@ -3863,6 +3901,326 @@
         '  devolver a_numero(db_obtener(tabla_juego, jugador))',
         'fin'
       ].join('\n')
+    },
+    {
+      id: 'academia',
+      name: 'academia.lili',
+      title: 'Academia Lili (Curso y Evaluaciones)',
+      description: 'Motor didáctico del Curso Completo en Lili: banners, pizarra visual en el lienzo, retos evaluados con pistas, progreso en LiliDB y diploma.',
+      exportsSummary: 'mostrar_banner_modulo, mostrar_puente_lenguajes, pausar_clase, dibujar_barra_progreso_curso, dibujar_caja_variable, dibujar_bifurcacion_decision, dibujar_insignia_logro, dibujar_diploma_academia, evaluar_reto_texto, evaluar_reto_numero, registrar_logro_modulo, contar_modulos_aprobados, sumar_puntos_curso',
+      code: [
+        '// ============================================================================',
+        '// Librería Estándar: academia.lili',
+        '// Motor pedagógico, visualizaciones en Lienzo y progreso en LiliDB',
+        '// para el Curso Completo de Programación en Lenguaje Lili.',
+        '// ============================================================================',
+        '',
+        'procedimiento mostrar_banner_modulo(numero_mod, titulo)',
+        '  num = numero_mod * 1',
+        '  texto_titulo = mayusculas(titulo + "")',
+        '  mostrar "========================================================"',
+        '  mostrar "  ACADEMIA LILI CODE — MÓDULO " + a_texto(num) + ": " + texto_titulo',
+        '  mostrar "========================================================"',
+        'fin',
+        '',
+        'procedimiento mostrar_puente_lenguajes(nota_dinamicos, nota_c)',
+        '  mostrar ""',
+        '  mostrar "[Puente JS / Python / PHP]: " + (nota_dinamicos + "")',
+        '  mostrar "[Puente C (tipado estático)]: " + (nota_c + "")',
+        '  mostrar ""',
+        'fin',
+        '',
+        'procedimiento pausar_clase(mensaje)',
+        '  aviso = mensaje + ""',
+        '  si longitud(aviso) == 0',
+        '    aviso = "Presiona Enter para continuar..."',
+        '  fin',
+        '  pausa_tmp = preguntar(aviso)',
+        'fin',
+        '',
+        'procedimiento dibujar_barra_progreso_curso(aprobados, total_modulos)',
+        '  tot = maximo(1, total_modulos * 1)',
+        '  hechos = minimo(tot, maximo(0, aprobados * 1))',
+        '  ancho_bloque = 32',
+        '  inicio_x = -160',
+        '  pos_y = -130',
+        '',
+        '  indice = 0',
+        '  mientras indice < tot',
+        '    bx = inicio_x + (indice * ancho_bloque)',
+        '    levantar_lapiz',
+        '    ir_a(bx, pos_y)',
+        '    bajar_lapiz',
+        '    grosor_lapiz 10',
+        '    si indice < hechos',
+        '      color "verde"',
+        '    sino',
+        '      color "gris"',
+        '    fin',
+        '    ir_a(bx + 24, pos_y)',
+        '    indice = indice + 1',
+        '  fin',
+        '',
+        '  porc = redondear((hechos * 100) / tot)',
+        '  levantar_lapiz',
+        '  ir_a(0, pos_y + 28)',
+        '  ladrar "Avance: " + a_texto(hechos) + "/" + a_texto(tot) + " (" + a_texto(porc) + "%)"',
+        'fin',
+        '',
+        'procedimiento dibujar_caja_variable(pos_x, pos_y, ancho, color_borde, texto_ladrido)',
+        '  cx = pos_x * 1',
+        '  cy = pos_y * 1',
+        '  w = ancho * 1',
+        '  h = 46',
+        '',
+        '  levantar_lapiz',
+        '  ir_a(cx, cy)',
+        '  bajar_lapiz',
+        '  grosor_lapiz 3',
+        '  color(color_borde + "")',
+        '  ir_a(cx + w, cy)',
+        '  ir_a(cx + w, cy + h)',
+        '  ir_a(cx, cy + h)',
+        '  ir_a(cx, cy)',
+        '',
+        '  levantar_lapiz',
+        '  ir_a(cx + (w / 2), cy + (h / 2))',
+        '  ladrar(texto_ladrido + "")',
+        'fin',
+        '',
+        'procedimiento dibujar_bifurcacion_decision(tomo_camino_verdadero)',
+        '  limpiar_lienzo',
+        '  grosor_lapiz 3',
+        '',
+        '  // Rombo superior de condición',
+        '  color "morado"',
+        '  levantar_lapiz',
+        '  ir_a(0, 125)',
+        '  bajar_lapiz',
+        '  ir_a(45, 95)',
+        '  ir_a(0, 65)',
+        '  ir_a(-45, 95)',
+        '  ir_a(0, 125)',
+        '',
+        '  // Rama izquierda (SI - verdadero)',
+        '  si tomo_camino_verdadero',
+        '    color "verde"',
+        '    grosor_lapiz 5',
+        '  sino',
+        '    color "gris"',
+        '    grosor_lapiz 2',
+        '  fin',
+        '  levantar_lapiz',
+        '  ir_a(-45, 95)',
+        '  bajar_lapiz',
+        '  ir_a(-110, 95)',
+        '  ir_a(-110, 20)',
+        '',
+        '  // Rama derecha (SINO - falso)',
+        '  si no tomo_camino_verdadero',
+        '    color "naranja"',
+        '    grosor_lapiz 5',
+        '  sino',
+        '    color "gris"',
+        '    grosor_lapiz 2',
+        '  fin',
+        '  levantar_lapiz',
+        '  ir_a(45, 95)',
+        '  bajar_lapiz',
+        '  ir_a(110, 95)',
+        '  ir_a(110, 20)',
+        '',
+        '  // Posicionar a Lili sobre la rama ejecutada',
+        '  levantar_lapiz',
+        '  si tomo_camino_verdadero',
+        '    ir_a(-110, 0)',
+        '    ladrar "Camino SI (verdadero)"',
+        '  sino',
+        '    ir_a(110, 0)',
+        '    ladrar "Camino SINO (falso)"',
+        '  fin',
+        'fin',
+        '',
+        'procedimiento dibujar_insignia_logro(lados, tamano, color_trazo, lema)',
+        '  n_lados = maximo(3, lados * 1)',
+        '  largo = maximo(20, tamano * 1)',
+        '  angulo = 360 / n_lados',
+        '',
+        '  limpiar_lienzo',
+        '  grosor_lapiz 3',
+        '  color(color_trazo + "")',
+        '  levantar_lapiz',
+        '  ir_a(0, 0)',
+        '  bajar_lapiz',
+        '',
+        '  repetir 12 veces',
+        '    repetir n_lados veces',
+        '      avanzar largo',
+        '      girar_derecha angulo',
+        '    fin',
+        '    girar_derecha 30',
+        '  fin',
+        '',
+        '  levantar_lapiz',
+        '  ir_a(0, -110)',
+        '  ladrar(lema + "")',
+        'fin',
+        '',
+        'procedimiento dibujar_diploma_academia(estudiante, puntos_totales)',
+        '  limpiar_lienzo',
+        '  pts = puntos_totales * 1',
+        '',
+        '  // Marco exterior dorado',
+        '  grosor_lapiz 5',
+        '  color "dorado"',
+        '  levantar_lapiz',
+        '  ir_a(-175, -115)',
+        '  bajar_lapiz',
+        '  ir_a(175, -115)',
+        '  ir_a(175, 115)',
+        '  ir_a(-175, 115)',
+        '  ir_a(-175, -115)',
+        '',
+        '  // Marco interior azul',
+        '  grosor_lapiz 2',
+        '  color "azul"',
+        '  levantar_lapiz',
+        '  ir_a(-162, -102)',
+        '  bajar_lapiz',
+        '  ir_a(162, -102)',
+        '  ir_a(162, 102)',
+        '  ir_a(-162, 102)',
+        '  ir_a(-162, -102)',
+        '',
+        '  // Sello central de graduación',
+        '  grosor_lapiz 3',
+        '  color "morado"',
+        '  levantar_lapiz',
+        '  ir_a(-28, 12)',
+        '  bajar_lapiz',
+        '  repetir 5 veces',
+        '    avanzar 56',
+        '    girar_derecha 144',
+        '  fin',
+        '',
+        '  // Estrellas en las 4 esquinas',
+        '  color "dorado"',
+        '  grosor_lapiz 2',
+        '  levantar_lapiz',
+        '  ir_a(-140, 75)',
+        '  bajar_lapiz',
+        '  repetir 5 veces',
+        '    avanzar 22',
+        '    girar_derecha 144',
+        '  fin',
+        '',
+        '  levantar_lapiz',
+        '  ir_a(118, 75)',
+        '  bajar_lapiz',
+        '  repetir 5 veces',
+        '    avanzar 22',
+        '    girar_derecha 144',
+        '  fin',
+        '',
+        '  levantar_lapiz',
+        '  ir_a(0, -68)',
+        '  ladrar "¡Diploma para " + (estudiante + "") + "! (" + a_texto(pts) + " pts)"',
+        'fin',
+        '',
+        'función evaluar_reto_texto(pregunta, esperada, pista)',
+        '  esperada_norm = minusculas(esperada + "")',
+        '  resp1 = minusculas(preguntar(pregunta + ""))',
+        '  si resp1 == esperada_norm',
+        '    mostrar "¡Excelente! Respuesta correcta (+10 pts)."',
+        '    devolver 10',
+        '  fin',
+        '  mostrar "Pista de Lili: " + (pista + "")',
+        '  resp2 = minusculas(preguntar("Segundo intento -> " + (pregunta + "")))',
+        '  si resp2 == esperada_norm',
+        '    mostrar "¡Bien hecho en el segundo intento! (+5 pts)."',
+        '    devolver 5',
+        '  fin',
+        '  mostrar "La respuesta esperada era: " + (esperada + "")',
+        '  devolver 0',
+        'fin',
+        '',
+        'función evaluar_reto_numero(pregunta, esperado, pista)',
+        '  meta = esperado * 1',
+        '  resp1 = a_numero(preguntar(pregunta + ""))',
+        '  si resp1 == meta',
+        '    mostrar "¡Exacto! Cálculo correcto (+10 pts)."',
+        '    devolver 10',
+        '  fin',
+        '  mostrar "Pista de Lili: " + (pista + "")',
+        '  resp2 = a_numero(preguntar("Segundo intento -> " + (pregunta + "")))',
+        '  si resp2 == meta',
+        '    mostrar "¡Logrado en el segundo intento! (+5 pts)."',
+        '    devolver 5',
+        '  fin',
+        '  mostrar "El resultado correcto era: " + a_texto(meta)',
+        '  devolver 0',
+        'fin',
+        '',
+        'procedimiento guardar_estudiante_academia(nombre)',
+        '  db_guardar("curso_lili_perfil", "estudiante", nombre + "")',
+        'fin',
+        '',
+        'función obtener_estudiante_academia()',
+        '  si db_existe("curso_lili_perfil", "estudiante")',
+        '    devolver db_obtener("curso_lili_perfil", "estudiante")',
+        '  fin',
+        '  devolver ""',
+        'fin',
+        '',
+        'procedimiento registrar_logro_modulo(numero_mod, puntos)',
+        '  clave = "modulo_" + a_texto(numero_mod * 1)',
+        '  nuevos_pts = puntos * 1',
+        '  previo = 0',
+        '  si db_existe("curso_lili_progreso", clave)',
+        '    previo = a_numero(db_obtener("curso_lili_progreso", clave))',
+        '  fin',
+        '  si nuevos_pts >= previo',
+        '    db_guardar("curso_lili_progreso", clave, a_texto(nuevos_pts))',
+        '  fin',
+        'fin',
+        '',
+        'función modulo_esta_aprobado(numero_mod)',
+        '  clave = "modulo_" + a_texto(numero_mod * 1)',
+        '  devolver db_existe("curso_lili_progreso", clave)',
+        'fin',
+        '',
+        'función obtener_puntos_modulo(numero_mod)',
+        '  clave = "modulo_" + a_texto(numero_mod * 1)',
+        '  si db_existe("curso_lili_progreso", clave)',
+        '    devolver a_numero(db_obtener("curso_lili_progreso", clave))',
+        '  fin',
+        '  devolver 0',
+        'fin',
+        '',
+        'función contar_modulos_aprobados(total_modulos)',
+        '  tot = total_modulos * 1',
+        '  i = 1',
+        '  cuenta = 0',
+        '  mientras i <= tot',
+        '    si modulo_esta_aprobado(i)',
+        '      cuenta = cuenta + 1',
+        '    fin',
+        '    i = i + 1',
+        '  fin',
+        '  devolver cuenta',
+        'fin',
+        '',
+        'función sumar_puntos_curso(total_modulos)',
+        '  tot = total_modulos * 1',
+        '  i = 1',
+        '  suma = 0',
+        '  mientras i <= tot',
+        '    suma = suma + obtener_puntos_modulo(i)',
+        '    i = i + 1',
+        '  fin',
+        '  devolver suma',
+        'fin'
+      ].join('\n')
     }
   ];
 
@@ -5521,6 +5879,7 @@ ${opts.workerCode}
         this._state.projects[key] = {
           fileName: displayName,
           nextSeq: 1,
+          activeVersionId: null,
           versions: []
         };
       } else {
@@ -5554,6 +5913,27 @@ ${opts.workerCode}
     }
 
     /**
+     * Obtiene la versión activa (base actual en el editor) para el archivo.
+     * Si el usuario restauró una versión previa o recargó un ejemplo original,
+     * devuelve esa versión activa en lugar de asumir siempre la última cronológica.
+     * @param {string} fileName
+     * @returns {Object|null}
+     */
+    obtenerVersionActiva(fileName) {
+      const { key } = this.normalizarProyecto(fileName);
+      const proj = this._state.projects[key];
+      if (!proj || !Array.isArray(proj.versions) || proj.versions.length === 0) return null;
+      if (proj.activeVersionId === null && typeof proj.cleanBaseCode === 'string') {
+        return null;
+      }
+      if (proj.activeVersionId) {
+        const found = proj.versions.find(v => v.id === proj.activeVersionId || v.label === proj.activeVersionId);
+        if (found) return found;
+      }
+      return proj.versions[proj.versions.length - 1];
+    }
+
+    /**
      * Busca una versión específica por su `id` o etiqueta (`v1`, `v2`...).
      * @param {string} fileName
      * @param {string} idOrLabel
@@ -5582,28 +5962,49 @@ ${opts.workerCode}
     }
 
     /**
-     * Indica si el código actual del editor difiere de la última versión guardada.
+     * Indica si el código actual del editor difiere de la versión base activa.
      * @param {string} fileName
      * @param {string} currentCode
      * @returns {boolean}
      */
     tieneCambiosSinGuardar(fileName, currentCode) {
-      const latest = this.obtenerUltimaVersion(fileName);
-      if (!latest) return normalizarCodigo(currentCode).trim().length > 0;
-      return normalizarCodigo(latest.code) !== normalizarCodigo(currentCode);
+      const { key } = this.normalizarProyecto(fileName);
+      const proj = this._state.projects[key];
+      const normCurrent = normalizarCodigo(currentCode);
+      if (proj && proj.activeVersionId === null && typeof proj.cleanBaseCode === 'string') {
+        return proj.cleanBaseCode !== normCurrent;
+      }
+      const active = this.obtenerVersionActiva(fileName);
+      if (!active) return normCurrent.trim().length > 0;
+      return normalizarCodigo(active.code) !== normCurrent;
     }
 
     /**
-     * Crea la versión base `v1` si el archivo aún no posee historial.
+     * Crea la versión base `v1` si el archivo aún no posee historial, o sincroniza
+     * el puntero activo si el código cargado ya coincide con una versión existente.
      * @param {string} fileName
      * @param {string} code
      * @param {string} [message]
      * @returns {Object|null}
      */
     asegurarVersionInicial(fileName, code, message = 'Versión inicial del programa') {
-      const latest = this.obtenerUltimaVersion(fileName);
-      if (latest) return latest;
-      if (normalizarCodigo(code).trim().length === 0) return null;
+      const normCode = normalizarCodigo(code);
+      const { key } = this.normalizarProyecto(fileName);
+      const proj = this._state.projects[key];
+      if (proj && Array.isArray(proj.versions) && proj.versions.length > 0) {
+        const matching = proj.versions.find(v => v.code === normCode);
+        if (matching) {
+          if (proj.activeVersionId !== matching.id || proj.cleanBaseCode !== undefined) {
+            proj.activeVersionId = matching.id;
+            delete proj.cleanBaseCode;
+            this._save();
+            this._notify();
+          }
+          return matching;
+        }
+        return this.obtenerVersionActiva(fileName) || this.obtenerUltimaVersion(fileName);
+      }
+      if (normCode.trim().length === 0) return null;
       const res = this.guardarVersion(fileName, {
         code,
         message,
@@ -5611,6 +6012,54 @@ ${opts.workerCode}
         compileOk: true
       });
       return res.version;
+    }
+
+    /**
+     * Registra la carga limpia de un ejemplo del catálogo sin tratarlo como una
+     * nueva versión modificada. Si el ejemplo ya tenía su versión base, reutiliza
+     * esa base como versión activa; si nunca se había abierto, establece su base `v1`.
+     *
+     * @param {string} fileName
+     * @param {string} code
+     * @param {string} [title]
+     * @returns {{ created: boolean, version: Object|null, reason: string }}
+     */
+    cargarEjemplo(fileName, code, title = '') {
+      const proj = this._ensureProject(fileName);
+      const normCode = normalizarCodigo(code || '');
+      const baseMsg = title ? `Ejemplo base: ${title}` : 'Ejemplo del catálogo';
+
+      if (proj.versions.length === 0) {
+        if (normCode.trim().length === 0) {
+          return { created: false, version: null, reason: 'empty' };
+        }
+        const res = this.guardarVersion(fileName, {
+          code: normCode,
+          message: baseMsg,
+          kind: 'inicial',
+          compileOk: true
+        });
+        return { created: res.created, version: res.version, reason: 'initial_base' };
+      }
+
+      // Buscar si ya existe la versión base con este mismo código (priorizando kind === 'inicial')
+      const exactInitial = proj.versions.find(v => v.kind === 'inicial' && v.code === normCode);
+      const exactAny = exactInitial || proj.versions.find(v => v.code === normCode);
+
+      if (exactAny) {
+        proj.activeVersionId = exactAny.id;
+        delete proj.cleanBaseCode;
+        this._save();
+        this._notify();
+        return { created: false, version: exactAny, reason: 'reused_base' };
+      }
+
+      // Si el usuario borró manualmente v1 pero recarga el ejemplo limpio, fijamos base limpia sin crear vN+1
+      proj.activeVersionId = null;
+      proj.cleanBaseCode = normCode;
+      this._save();
+      this._notify();
+      return { created: false, version: null, reason: 'clean_base' };
     }
 
     /**
@@ -5636,21 +6085,34 @@ ${opts.workerCode}
       const finalMessage = customMessage || meta.defaultMessage;
 
       const latest = proj.versions.length > 0 ? proj.versions[proj.versions.length - 1] : null;
+      const active = this.obtenerVersionActiva(fileName);
+      const refVersion = active || latest;
 
-      if (latest && latest.code === normCode && !payload.force) {
-        // Si la última captura era automática/inicial y el usuario decide etiquetarla manualmente, la promovemos
-        if (kind === 'manual' && (customMessage.length > 0 || latest.kind !== 'manual')) {
-          latest.kind = 'manual';
-          if (customMessage.length > 0) latest.message = customMessage;
-          latest.createdAt = new Date().toISOString();
-          this._save();
-          this._notify();
-          return { created: false, updated: true, version: latest, reason: 'promoted' };
+      if (proj.activeVersionId === null && typeof proj.cleanBaseCode === 'string' && proj.cleanBaseCode === normCode && !payload.force) {
+        if (kind !== 'manual') {
+          return { created: false, updated: false, version: latest, reason: 'unchanged' };
         }
-        return { created: false, updated: false, version: latest, reason: 'unchanged' };
       }
 
-      const diffStats = calcularDiffLineas(latest ? latest.code : '', normCode).stats;
+      if (refVersion && refVersion.code === normCode && !payload.force) {
+        // Si la captura activa era automática/inicial y el usuario decide etiquetarla manualmente, la promovemos
+        if (kind === 'manual' && (customMessage.length > 0 || refVersion.kind !== 'manual')) {
+          refVersion.kind = 'manual';
+          if (customMessage.length > 0) refVersion.message = customMessage;
+          refVersion.createdAt = new Date().toISOString();
+          proj.activeVersionId = refVersion.id;
+          delete proj.cleanBaseCode;
+          this._save();
+          this._notify();
+          return { created: false, updated: true, version: refVersion, reason: 'promoted' };
+        }
+        return { created: false, updated: false, version: refVersion, reason: 'unchanged' };
+      }
+
+      const diffBaseCode = refVersion
+        ? refVersion.code
+        : (typeof proj.cleanBaseCode === 'string' ? proj.cleanBaseCode : '');
+      const diffStats = calcularDiffLineas(diffBaseCode, normCode).stats;
       const seq = proj.nextSeq++;
       const label = `v${seq}`;
       const nowIso = new Date().toISOString();
@@ -5673,6 +6135,8 @@ ${opts.workerCode}
       };
 
       proj.versions.push(entry);
+      proj.activeVersionId = entry.id;
+      delete proj.cleanBaseCode;
       this._recortarHistorial(proj);
       this._save();
       this._notify();
@@ -5734,14 +6198,14 @@ ${opts.workerCode}
       const target = this.obtenerVersion(fileName, versionId);
       if (!target) return null;
 
+      const proj = this._ensureProject(fileName);
       let backupVersion = null;
       const normCurrent = normalizarCodigo(currentCode || '');
-      const latest = this.obtenerUltimaVersion(fileName);
 
       if (
         normCurrent.trim().length > 0 &&
         normCurrent !== target.code &&
-        (!latest || latest.code !== normCurrent)
+        this.tieneCambiosSinGuardar(fileName, normCurrent)
       ) {
         const res = this.guardarVersion(fileName, {
           code: normCurrent,
@@ -5750,6 +6214,11 @@ ${opts.workerCode}
         });
         if (res.created) backupVersion = res.version;
       }
+
+      proj.activeVersionId = target.id;
+      delete proj.cleanBaseCode;
+      this._save();
+      this._notify();
 
       return {
         target,
@@ -5782,7 +6251,12 @@ ${opts.workerCode}
       if (!proj || !Array.isArray(proj.versions)) return false;
       const idx = proj.versions.findIndex(v => v.id === versionId || v.label === versionId);
       if (idx < 0) return false;
+      const removed = proj.versions[idx];
       proj.versions.splice(idx, 1);
+      if (proj.activeVersionId && (proj.activeVersionId === removed.id || proj.activeVersionId === removed.label)) {
+        const fallback = proj.versions.length > 0 ? proj.versions[proj.versions.length - 1] : null;
+        proj.activeVersionId = fallback ? fallback.id : null;
+      }
       this._save();
       this._notify();
       return true;
@@ -5852,9 +6326,11 @@ ${opts.workerCode}
         });
 
       const maxSeq = cleanVersions.reduce((acc, v) => Math.max(acc, v.seq), 0);
+      const lastImported = cleanVersions.length > 0 ? cleanVersions[cleanVersions.length - 1] : null;
       this._state.projects[key] = {
         fileName: displayName,
         nextSeq: Math.max(Number(parsed.nextSeq) || 1, maxSeq + 1),
+        activeVersionId: lastImported ? lastImported.id : null,
         versions: cleanVersions
       };
 
@@ -5880,6 +6356,337 @@ ${opts.workerCode}
   };
 
   LiliCode.VersionControl = exported;
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = exported;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+
+/* --- [src/runtime/playground-share.js] --- */
+/**
+ * ============================================================================
+ * LILI CODE — Enlaces Compartibles Tipo Playground (`playground-share.js`)
+ * ============================================================================
+ * Permite compartir cualquier programa `.lili` (y sus librerías adjuntas)
+ * mediante un enlace URL listo para enviar por aula virtual, correo o chat:
+ *
+ *  1. Enlace universal autocontenido (`#lili=z.<deflate-base64url>` o `u.<b64>`):
+ *     - No requiere base de datos ni servidor (funciona en cualquier hosting,
+ *       GitHub Pages o red escolar local).
+ *     - Comprime automáticamente el código con Deflate-Raw (RFC 1951) usando
+ *       la API nativa `CompressionStream` del navegador (o `zlib` en Node.js),
+ *       reduciendo programas largos hasta un 75 %.
+ *  2. Enlace corto opcional en hosting PHP (`?p=<codigo>` vía `api/index.php`):
+ *     - Guarda la instantánea en SQLite y genera una URL corta ideal para
+ *       proyectar en el pizarrón de clases o compartir como código breve.
+ *  3. Dos modos de apertura:
+ *     - Modo Editor Playground (`index.html#lili=...` o `index.html?p=...`)
+ *     - Modo Solo Ejecución / Juego (`ejecutar.html#lili=...` o `ejecutar.html?p=...`)
+ * ============================================================================
+ */
+(function (root) {
+  'use strict';
+
+  const LiliCode = root.LiliCode = root.LiliCode || {};
+
+  function bytesToBase64Url(bytes) {
+    let binary = '';
+    const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    for (let i = 0; i < arr.length; i++) {
+      binary += String.fromCharCode(arr[i]);
+    }
+    const b64 = typeof btoa === 'function'
+      ? btoa(binary)
+      : Buffer.from(arr).toString('base64');
+    return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  }
+
+  function base64UrlToBytes(b64url) {
+    const clean = String(b64url || '').trim().replace(/-/g, '+').replace(/_/g, '/');
+    const padLen = (4 - (clean.length % 4)) % 4;
+    const padded = clean + '='.repeat(padLen);
+    if (typeof atob === 'function') {
+      const bin = atob(padded);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        out[i] = bin.charCodeAt(i);
+      }
+      return out;
+    }
+    return new Uint8Array(Buffer.from(padded, 'base64'));
+  }
+
+  function stringToUtf8Bytes(str) {
+    if (typeof TextEncoder !== 'undefined') {
+      return new TextEncoder().encode(String(str));
+    }
+    return new Uint8Array(Buffer.from(String(str), 'utf8'));
+  }
+
+  function utf8BytesToString(bytes) {
+    if (typeof TextDecoder !== 'undefined') {
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+    return Buffer.from(bytes).toString('utf8');
+  }
+
+  async function compressBytesDeflateRaw(inputBytes) {
+    // Node.js (pruebas o CLI)
+    if (typeof process !== 'undefined' && process.versions && process.versions.node) {
+      try {
+        const zlib = require('zlib');
+        return new Uint8Array(zlib.deflateRawSync(Buffer.from(inputBytes)));
+      } catch (_) {}
+    }
+    // Navegador moderno con CompressionStream estándar
+    if (typeof CompressionStream === 'function') {
+      const cs = new CompressionStream('deflate-raw');
+      const writer = cs.writable.getWriter();
+      writer.write(inputBytes);
+      writer.close();
+      const chunks = [];
+      const reader = cs.readable.getReader();
+      let total = 0;
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        total += value.length;
+      }
+      const merged = new Uint8Array(total);
+      let offset = 0;
+      for (const c of chunks) {
+        merged.set(c, offset);
+        offset += c.length;
+      }
+      return merged;
+    }
+    return null;
+  }
+
+  async function decompressBytesDeflateRaw(compressedBytes) {
+    if (typeof process !== 'undefined' && process.versions && process.versions.node) {
+      try {
+        const zlib = require('zlib');
+        return new Uint8Array(zlib.inflateRawSync(Buffer.from(compressedBytes)));
+      } catch (_) {}
+    }
+    if (typeof DecompressionStream === 'function') {
+      const ds = new DecompressionStream('deflate-raw');
+      const writer = ds.writable.getWriter();
+      writer.write(compressedBytes);
+      writer.close();
+      const chunks = [];
+      const reader = ds.readable.getReader();
+      let total = 0;
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        total += value.length;
+      }
+      const merged = new Uint8Array(total);
+      let offset = 0;
+      for (const c of chunks) {
+        merged.set(c, offset);
+        offset += c.length;
+      }
+      return merged;
+    }
+    throw new Error('Este navegador no soporta descompresión de enlaces comprimidos.');
+  }
+
+  function normalizarPayloadCompartido(payload = {}) {
+    const fileName = String(payload.fileName || payload.f || 'programa.lili').trim() || 'programa.lili';
+    const cleanFile = /\.lili$/i.test(fileName) ? fileName : `${fileName}.lili`;
+    const code = String(payload.code !== undefined ? payload.code : (payload.c || ''));
+    const autoRun = Boolean(payload.autoRun || payload.r);
+    const rawLibs = Array.isArray(payload.libraries) ? payload.libraries : (Array.isArray(payload.l) ? payload.l : []);
+    const libraries = rawLibs
+      .filter(lib => lib && typeof lib.code === 'string' && lib.code.trim().length > 0)
+      .slice(0, 6)
+      .map(lib => ({
+        name: /\.lili$/i.test(String(lib.name || 'libreria.lili'))
+          ? String(lib.name)
+          : `${String(lib.name || 'libreria')}.lili`,
+        code: String(lib.code)
+      }));
+
+    return { fileName: cleanFile, code, autoRun, libraries };
+  }
+
+  function serializarCompacto(payload) {
+    const norm = normalizarPayloadCompartido(payload);
+    const compact = {
+      v: 1,
+      f: norm.fileName,
+      c: norm.code
+    };
+    if (norm.autoRun) compact.r = 1;
+    if (norm.libraries.length > 0) {
+      compact.l = norm.libraries.map(x => ({ name: x.name, code: x.code }));
+    }
+    return JSON.stringify(compact);
+  }
+
+  /**
+   * Codifica un programa de forma síncrona (`u.<base64url>`).
+   */
+  function encodePlaygroundPayloadSync(payload) {
+    const json = serializarCompacto(payload);
+    const utf8 = stringToUtf8Bytes(json);
+    return 'u.' + bytesToBase64Url(utf8);
+  }
+
+  /**
+   * Codifica un programa eligiendo automáticamente la representación más corta
+   * entre Deflate-Raw (`z.<base64url>`) y UTF-8 directo (`u.<base64url>`).
+   */
+  async function encodePlaygroundPayload(payload) {
+    const json = serializarCompacto(payload);
+    const utf8 = stringToUtf8Bytes(json);
+    const uncompressedToken = 'u.' + bytesToBase64Url(utf8);
+
+    try {
+      const compressed = await compressBytesDeflateRaw(utf8);
+      if (compressed && compressed.length > 0) {
+        const compressedToken = 'z.' + bytesToBase64Url(compressed);
+        if (compressedToken.length < uncompressedToken.length) {
+          return compressedToken;
+        }
+      }
+    } catch (_) {}
+
+    return uncompressedToken;
+  }
+
+  /**
+   * Decodifica un token `z.<b64>` o `u.<b64>` de vuelta al objeto de proyecto.
+   */
+  async function decodePlaygroundPayload(token) {
+    const raw = String(token || '').trim();
+    if (!raw) throw new Error('Enlace compartido vacío.');
+
+    let jsonStr = '';
+    if (raw.startsWith('z.')) {
+      const bytes = base64UrlToBytes(raw.slice(2));
+      const inflated = await decompressBytesDeflateRaw(bytes);
+      jsonStr = utf8BytesToString(inflated);
+    } else if (raw.startsWith('u.')) {
+      const bytes = base64UrlToBytes(raw.slice(2));
+      jsonStr = utf8BytesToString(bytes);
+    } else {
+      // Compatibilidad con base64url directo sin prefijo
+      const bytes = base64UrlToBytes(raw);
+      jsonStr = utf8BytesToString(bytes);
+    }
+
+    const parsed = JSON.parse(jsonStr);
+    if (!parsed || typeof parsed !== 'object') {
+      throw new Error('Formato de programa compartido inválido.');
+    }
+    return normalizarPayloadCompartido(parsed);
+  }
+
+  /**
+   * Construye la URL completa compartible para el Editor (`index.html`) o para
+   * el Reproductor Limpio (`ejecutar.html`).
+   *
+   * @param {Object} opts
+   * @param {string} [opts.baseUrl] - URL actual (`window.location.href`)
+   * @param {'editor'|'player'} [opts.mode='editor']
+   * @param {string} [opts.token] - Token `#lili=...`
+   * @param {string} [opts.shortSlug] - Código corto `?p=...` del servidor PHP
+   */
+  function buildPlaygroundUrl(opts = {}) {
+    const mode = opts.mode === 'player' ? 'player' : 'editor';
+    const targetFile = mode === 'player' ? 'ejecutar.html' : 'index.html';
+    const rawBase = opts.baseUrl || (typeof window !== 'undefined' ? window.location.href : 'https://tu-hosting.com/index.html');
+
+    try {
+      const u = new URL(rawBase);
+      u.hash = '';
+      u.search = '';
+      const parts = u.pathname.split('/');
+      const last = parts[parts.length - 1];
+      if (!last || /\.html?$/i.test(last)) {
+        parts[parts.length - 1] = targetFile;
+      } else {
+        parts.push(targetFile);
+      }
+      u.pathname = parts.join('/');
+
+      if (opts.shortSlug) {
+        u.searchParams.set('p', String(opts.shortSlug));
+        if (opts.autoRun && mode === 'editor') {
+          u.searchParams.set('run', '1');
+        }
+        return u.toString();
+      }
+
+      if (opts.token) {
+        return `${u.toString()}#lili=${opts.token}`;
+      }
+      return u.toString();
+    } catch (_) {
+      if (opts.shortSlug) {
+        return `${targetFile}?p=${encodeURIComponent(opts.shortSlug)}`;
+      }
+      return `${targetFile}#lili=${opts.token || ''}`;
+    }
+  }
+
+  /**
+   * Extrae parámetros de enlace compartido (`?p=slug` o `#lili=token`) de una URL.
+   * @param {Location|{search?:string, hash?:string}} loc
+   */
+  function extractShareFromLocation(loc) {
+    if (!loc) return null;
+    const search = String(loc.search || '');
+    const hash = String(loc.hash || '');
+
+    if (search) {
+      const sp = new URLSearchParams(search);
+      const shortSlug = sp.get('p');
+      if (shortSlug && /^[a-zA-Z0-9_-]{4,24}$/.test(shortSlug.trim())) {
+        return {
+          type: 'short',
+          slug: shortSlug.trim(),
+          forceAutoRun: sp.get('run') === '1'
+        };
+      }
+      const queryToken = sp.get('lili');
+      if (queryToken) {
+        return { type: 'inline', token: queryToken.trim() };
+      }
+    }
+
+    if (hash && hash.length > 1) {
+      const cleanHash = hash.startsWith('#') ? hash.slice(1) : hash;
+      if (cleanHash.startsWith('lili=')) {
+        const rawVal = cleanHash.slice(5);
+        try {
+          return { type: 'inline', token: decodeURIComponent(rawVal) };
+        } catch (_) {
+          return { type: 'inline', token: rawVal };
+        }
+      }
+    }
+
+    return null;
+  }
+
+  const exported = {
+    encodePlaygroundPayload,
+    encodePlaygroundPayloadSync,
+    decodePlaygroundPayload,
+    buildPlaygroundUrl,
+    extractShareFromLocation,
+    normalizarPayloadCompartido
+  };
+
+  LiliCode.PlaygroundShare = exported;
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = exported;
@@ -6472,6 +7279,7 @@ ${opts.workerCode}
 
       setRunningState(true);
       printLine(`🐾 Ejecutando ${mainFileName}...`, 'sys');
+      notificarUsoReproductorOnline(mainFileName);
 
       runner.run({
         workerCode: compiled.workerCode,
@@ -6684,6 +7492,25 @@ ${opts.workerCode}
   }
 
   /**
+   * Notifica de forma silenciosa y asíncrona una ejecución en el reproductor web
+   * si el servidor dispone de `api/index.php` (sin errores cuando se usa offline).
+   */
+  function notificarUsoReproductorOnline(fileName) {
+    try {
+      if (typeof window === 'undefined' || typeof fetch !== 'function') return;
+      const baseHref = (loaderScriptEl && loaderScriptEl.src) ? loaderScriptEl.src : window.location.href;
+      if (!/^https?:/i.test(baseHref)) return;
+      const apiUrl = new URL('api/index.php?action=track', baseHref).href;
+      fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event: 'player_run', target: String(fileName || 'programa.lili').slice(0, 80) }),
+        keepalive: true
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
+  /**
    * Auto-arranque al cargar una página HTML externa que incluya `lili.js`.
    */
   async function autoIniciarDesdeHTML() {
@@ -6708,9 +7535,11 @@ ${opts.workerCode}
     ].map(s => s.trim()).filter(Boolean);
 
     const liliScripts = Array.from(document.querySelectorAll('script[type="text/lili"], script[type="application/lili"]'));
+    const shareHelper = LiliCode.PlaygroundShare || null;
+    const sharedInfo = shareHelper ? shareHelper.extractShareFromLocation(window.location) : null;
 
-    // Si no hay data-src, ni ?src=, ni etiquetas <script type="text/lili">, ni modo reproductor, salir en silencio
-    if (!targetSrc && liliScripts.length === 0 && !isPlayerPage) {
+    // Si no hay data-src, ni ?src=, ni enlace compartido, ni etiquetas <script type="text/lili">, ni modo reproductor, salir en silencio
+    if (!targetSrc && !sharedInfo && liliScripts.length === 0 && !isPlayerPage) {
       return;
     }
 
@@ -6725,6 +7554,38 @@ ${opts.workerCode}
       consoleSelector,
       fileName: targetSrc ? targetSrc.split('/').pop() : 'programa.lili'
     });
+
+    // 0. Si la URL contiene un programa compartido Playground (`#lili=...` o `?p=<slug>`)
+    if (sharedInfo && shareHelper) {
+      try {
+        let sharedPayload = null;
+        if (sharedInfo.type === 'inline') {
+          sharedPayload = await shareHelper.decodePlaygroundPayload(sharedInfo.token);
+        } else if (sharedInfo.type === 'short' && typeof fetch === 'function') {
+          const baseHref = (loaderScriptEl && loaderScriptEl.src) ? loaderScriptEl.src : window.location.href;
+          const apiUrl = new URL(`api/index.php?action=share_get&id=${encodeURIComponent(sharedInfo.slug)}`, baseHref).href;
+          const res = await fetch(apiUrl);
+          const data = await res.json();
+          if (data && data.ok && data.share) {
+            sharedPayload = data.share;
+          }
+        }
+
+        if (sharedPayload && sharedPayload.code) {
+          if (Array.isArray(sharedPayload.libraries)) {
+            for (const lib of sharedPayload.libraries) {
+              if (lib && lib.name && lib.code) {
+                controller.addLibrary(lib.name, lib.code, true);
+              }
+            }
+          }
+          await cargarDependenciasRemotas(sharedPayload.code, window.location.href, controller.librariesMap);
+          controller.setMainProgram(sharedPayload.fileName || 'compartido.lili', sharedPayload.code);
+          controller.run();
+          return;
+        }
+      } catch (_) {}
+    }
 
     // 1. Cargar librerías declaradas en `data-libs` / `?libs=`
     for (const libUrl of rawLibsList) {

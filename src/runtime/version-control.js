@@ -348,6 +348,7 @@
         this._state.projects[key] = {
           fileName: displayName,
           nextSeq: 1,
+          activeVersionId: null,
           versions: []
         };
       } else {
@@ -381,6 +382,27 @@
     }
 
     /**
+     * Obtiene la versión activa (base actual en el editor) para el archivo.
+     * Si el usuario restauró una versión previa o recargó un ejemplo original,
+     * devuelve esa versión activa en lugar de asumir siempre la última cronológica.
+     * @param {string} fileName
+     * @returns {Object|null}
+     */
+    obtenerVersionActiva(fileName) {
+      const { key } = this.normalizarProyecto(fileName);
+      const proj = this._state.projects[key];
+      if (!proj || !Array.isArray(proj.versions) || proj.versions.length === 0) return null;
+      if (proj.activeVersionId === null && typeof proj.cleanBaseCode === 'string') {
+        return null;
+      }
+      if (proj.activeVersionId) {
+        const found = proj.versions.find(v => v.id === proj.activeVersionId || v.label === proj.activeVersionId);
+        if (found) return found;
+      }
+      return proj.versions[proj.versions.length - 1];
+    }
+
+    /**
      * Busca una versión específica por su `id` o etiqueta (`v1`, `v2`...).
      * @param {string} fileName
      * @param {string} idOrLabel
@@ -409,28 +431,49 @@
     }
 
     /**
-     * Indica si el código actual del editor difiere de la última versión guardada.
+     * Indica si el código actual del editor difiere de la versión base activa.
      * @param {string} fileName
      * @param {string} currentCode
      * @returns {boolean}
      */
     tieneCambiosSinGuardar(fileName, currentCode) {
-      const latest = this.obtenerUltimaVersion(fileName);
-      if (!latest) return normalizarCodigo(currentCode).trim().length > 0;
-      return normalizarCodigo(latest.code) !== normalizarCodigo(currentCode);
+      const { key } = this.normalizarProyecto(fileName);
+      const proj = this._state.projects[key];
+      const normCurrent = normalizarCodigo(currentCode);
+      if (proj && proj.activeVersionId === null && typeof proj.cleanBaseCode === 'string') {
+        return proj.cleanBaseCode !== normCurrent;
+      }
+      const active = this.obtenerVersionActiva(fileName);
+      if (!active) return normCurrent.trim().length > 0;
+      return normalizarCodigo(active.code) !== normCurrent;
     }
 
     /**
-     * Crea la versión base `v1` si el archivo aún no posee historial.
+     * Crea la versión base `v1` si el archivo aún no posee historial, o sincroniza
+     * el puntero activo si el código cargado ya coincide con una versión existente.
      * @param {string} fileName
      * @param {string} code
      * @param {string} [message]
      * @returns {Object|null}
      */
     asegurarVersionInicial(fileName, code, message = 'Versión inicial del programa') {
-      const latest = this.obtenerUltimaVersion(fileName);
-      if (latest) return latest;
-      if (normalizarCodigo(code).trim().length === 0) return null;
+      const normCode = normalizarCodigo(code);
+      const { key } = this.normalizarProyecto(fileName);
+      const proj = this._state.projects[key];
+      if (proj && Array.isArray(proj.versions) && proj.versions.length > 0) {
+        const matching = proj.versions.find(v => v.code === normCode);
+        if (matching) {
+          if (proj.activeVersionId !== matching.id || proj.cleanBaseCode !== undefined) {
+            proj.activeVersionId = matching.id;
+            delete proj.cleanBaseCode;
+            this._save();
+            this._notify();
+          }
+          return matching;
+        }
+        return this.obtenerVersionActiva(fileName) || this.obtenerUltimaVersion(fileName);
+      }
+      if (normCode.trim().length === 0) return null;
       const res = this.guardarVersion(fileName, {
         code,
         message,
@@ -438,6 +481,54 @@
         compileOk: true
       });
       return res.version;
+    }
+
+    /**
+     * Registra la carga limpia de un ejemplo del catálogo sin tratarlo como una
+     * nueva versión modificada. Si el ejemplo ya tenía su versión base, reutiliza
+     * esa base como versión activa; si nunca se había abierto, establece su base `v1`.
+     *
+     * @param {string} fileName
+     * @param {string} code
+     * @param {string} [title]
+     * @returns {{ created: boolean, version: Object|null, reason: string }}
+     */
+    cargarEjemplo(fileName, code, title = '') {
+      const proj = this._ensureProject(fileName);
+      const normCode = normalizarCodigo(code || '');
+      const baseMsg = title ? `Ejemplo base: ${title}` : 'Ejemplo del catálogo';
+
+      if (proj.versions.length === 0) {
+        if (normCode.trim().length === 0) {
+          return { created: false, version: null, reason: 'empty' };
+        }
+        const res = this.guardarVersion(fileName, {
+          code: normCode,
+          message: baseMsg,
+          kind: 'inicial',
+          compileOk: true
+        });
+        return { created: res.created, version: res.version, reason: 'initial_base' };
+      }
+
+      // Buscar si ya existe la versión base con este mismo código (priorizando kind === 'inicial')
+      const exactInitial = proj.versions.find(v => v.kind === 'inicial' && v.code === normCode);
+      const exactAny = exactInitial || proj.versions.find(v => v.code === normCode);
+
+      if (exactAny) {
+        proj.activeVersionId = exactAny.id;
+        delete proj.cleanBaseCode;
+        this._save();
+        this._notify();
+        return { created: false, version: exactAny, reason: 'reused_base' };
+      }
+
+      // Si el usuario borró manualmente v1 pero recarga el ejemplo limpio, fijamos base limpia sin crear vN+1
+      proj.activeVersionId = null;
+      proj.cleanBaseCode = normCode;
+      this._save();
+      this._notify();
+      return { created: false, version: null, reason: 'clean_base' };
     }
 
     /**
@@ -463,21 +554,34 @@
       const finalMessage = customMessage || meta.defaultMessage;
 
       const latest = proj.versions.length > 0 ? proj.versions[proj.versions.length - 1] : null;
+      const active = this.obtenerVersionActiva(fileName);
+      const refVersion = active || latest;
 
-      if (latest && latest.code === normCode && !payload.force) {
-        // Si la última captura era automática/inicial y el usuario decide etiquetarla manualmente, la promovemos
-        if (kind === 'manual' && (customMessage.length > 0 || latest.kind !== 'manual')) {
-          latest.kind = 'manual';
-          if (customMessage.length > 0) latest.message = customMessage;
-          latest.createdAt = new Date().toISOString();
-          this._save();
-          this._notify();
-          return { created: false, updated: true, version: latest, reason: 'promoted' };
+      if (proj.activeVersionId === null && typeof proj.cleanBaseCode === 'string' && proj.cleanBaseCode === normCode && !payload.force) {
+        if (kind !== 'manual') {
+          return { created: false, updated: false, version: latest, reason: 'unchanged' };
         }
-        return { created: false, updated: false, version: latest, reason: 'unchanged' };
       }
 
-      const diffStats = calcularDiffLineas(latest ? latest.code : '', normCode).stats;
+      if (refVersion && refVersion.code === normCode && !payload.force) {
+        // Si la captura activa era automática/inicial y el usuario decide etiquetarla manualmente, la promovemos
+        if (kind === 'manual' && (customMessage.length > 0 || refVersion.kind !== 'manual')) {
+          refVersion.kind = 'manual';
+          if (customMessage.length > 0) refVersion.message = customMessage;
+          refVersion.createdAt = new Date().toISOString();
+          proj.activeVersionId = refVersion.id;
+          delete proj.cleanBaseCode;
+          this._save();
+          this._notify();
+          return { created: false, updated: true, version: refVersion, reason: 'promoted' };
+        }
+        return { created: false, updated: false, version: refVersion, reason: 'unchanged' };
+      }
+
+      const diffBaseCode = refVersion
+        ? refVersion.code
+        : (typeof proj.cleanBaseCode === 'string' ? proj.cleanBaseCode : '');
+      const diffStats = calcularDiffLineas(diffBaseCode, normCode).stats;
       const seq = proj.nextSeq++;
       const label = `v${seq}`;
       const nowIso = new Date().toISOString();
@@ -500,6 +604,8 @@
       };
 
       proj.versions.push(entry);
+      proj.activeVersionId = entry.id;
+      delete proj.cleanBaseCode;
       this._recortarHistorial(proj);
       this._save();
       this._notify();
@@ -561,14 +667,14 @@
       const target = this.obtenerVersion(fileName, versionId);
       if (!target) return null;
 
+      const proj = this._ensureProject(fileName);
       let backupVersion = null;
       const normCurrent = normalizarCodigo(currentCode || '');
-      const latest = this.obtenerUltimaVersion(fileName);
 
       if (
         normCurrent.trim().length > 0 &&
         normCurrent !== target.code &&
-        (!latest || latest.code !== normCurrent)
+        this.tieneCambiosSinGuardar(fileName, normCurrent)
       ) {
         const res = this.guardarVersion(fileName, {
           code: normCurrent,
@@ -577,6 +683,11 @@
         });
         if (res.created) backupVersion = res.version;
       }
+
+      proj.activeVersionId = target.id;
+      delete proj.cleanBaseCode;
+      this._save();
+      this._notify();
 
       return {
         target,
@@ -609,7 +720,12 @@
       if (!proj || !Array.isArray(proj.versions)) return false;
       const idx = proj.versions.findIndex(v => v.id === versionId || v.label === versionId);
       if (idx < 0) return false;
+      const removed = proj.versions[idx];
       proj.versions.splice(idx, 1);
+      if (proj.activeVersionId && (proj.activeVersionId === removed.id || proj.activeVersionId === removed.label)) {
+        const fallback = proj.versions.length > 0 ? proj.versions[proj.versions.length - 1] : null;
+        proj.activeVersionId = fallback ? fallback.id : null;
+      }
       this._save();
       this._notify();
       return true;
@@ -679,9 +795,11 @@
         });
 
       const maxSeq = cleanVersions.reduce((acc, v) => Math.max(acc, v.seq), 0);
+      const lastImported = cleanVersions.length > 0 ? cleanVersions[cleanVersions.length - 1] : null;
       this._state.projects[key] = {
         fileName: displayName,
         nextSeq: Math.max(Number(parsed.nextSeq) || 1, maxSeq + 1),
+        activeVersionId: lastImported ? lastImported.id : null,
         versions: cleanVersions
       };
 

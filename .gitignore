@@ -17,6 +17,9 @@ dibujo.svg
 # Paquetes distribuibles generados por version-manager
 releases/
 
+# Almacenamiento dinámico del portal online (SQLite / llaves locales de hosting)
+api/storage/
+
 # Sistema operativo y editores
 .DS_Store
 Thumbs.db

@@ -1,0 +1,69 @@
+// ============================================================================
+// CURSO DE PROGRAMACIÓN EN LENGUAJE LILI — MÓDULO 3
+// Tema: Matemáticas, Operador Módulo (%), Azar y Manipulación de Texto
+// ============================================================================
+// Objetivos:
+//   1. Aplicar precedencia matemática con paréntesis y resto de división (%).
+//   2. Usar funciones matemáticas: raiz, potencia, redondear, absoluto, minimo, maximo y azar.
+//   3. Procesar textos con longitud, mayusculas, minusculas, unir y contiene.
+
+importar "academia"
+
+mostrar_banner_modulo(3, "Matemáticas, Azar y Texto")
+
+// 1. Precedencia y operador módulo (%)
+sin_parentesis = 2 + 3 * 4
+con_parentesis = (2 + 3) * 4
+resto = 17 % 5
+
+mostrar "Sin paréntesis: 2 + 3 * 4 = " + a_texto(sin_parentesis)
+mostrar "Con paréntesis: (2 + 3) * 4 = " + a_texto(con_parentesis)
+mostrar "Resto de 17 dividido por 5 (17 % 5) = " + a_texto(resto)
+mostrar ""
+
+// 2. Funciones matemáticas y azar
+lado = 5
+hipo = raiz(potencia(3, 2) + potencia(4, 2))
+dado = azar(1, 6)
+
+mostrar "Área de cuadrado de lado 5 (potencia): " + a_texto(potencia(lado, 2))
+mostrar "Hipotenusa de triángulo 3-4 (raiz): " + a_texto(hipo)
+mostrar "Redondear 6.7 -> " + a_texto(redondear(6.7)) + " | Absoluto(-12) -> " + a_texto(absoluto(-12))
+mostrar "Mínimo(15, 9) -> " + a_texto(minimo(15, 9)) + " | Máximo(15, 9) -> " + a_texto(maximo(15, 9))
+mostrar "Lanzamiento de dado al azar(1, 6): " + a_texto(dado)
+mostrar ""
+
+// 3. Funciones de texto
+frase = "Programar en Lili es genial"
+mostrar "Frase original: " + frase
+mostrar "MAYÚSCULAS: " + mayusculas(frase)
+mostrar "minúsculas: " + minusculas(frase)
+mostrar "Cantidad de caracteres (longitud): " + a_texto(longitud(frase))
+mostrar "¿Contiene la palabra 'Lili'?: " + a_texto(contiene(frase, "Lili"))
+
+// Visualización: Lili dibuja un gráfico de barras con el número del dado
+limpiar_lienzo
+grosor_lapiz 14
+color "turquesa"
+levantar_lapiz
+ir_a(-120, -20)
+bajar_lapiz
+avanzar dado * 35
+ladrar "¡Salió un " + a_texto(dado) + "!"
+
+mostrar_puente_lenguajes("En JS usamos Math.sqrt/Math.pow y .toUpperCase(); en Python math.sqrt y .upper().", "En C estas funciones viven en <math.h> (sqrt, pow, fabs) y <string.h> (strlen, strstr).")
+
+// 🔧 LABORATORIO PARA EDITAR:
+// 1. Pide una palabra al usuario y muestra cuántas letras tiene con longitud(...).
+// 2. Simula dos dados con azar(1, 6) y muestra la suma total.
+// 3. Calcula el resto de 25 % 4 y comprueba mentalmente el resultado.
+
+// --- AUTOEVALUACIÓN DEL MÓDULO 3 ---
+mostrar "--- Reto de comprobación del Módulo 3 ---"
+pts1 = evaluar_reto_numero("¿Cuánto da (2 + 4) * 3 en Lili Code?", 18, "Resuelve primero el paréntesis (2 + 4 = 6) y luego multiplica por 3.")
+pts2 = evaluar_reto_numero("¿Cuál es el resultado de 10 % 3 (el resto de dividir 10 entre 3)?", 1, "3 cabe 3 veces en 10 (3 x 3 = 9). ¿Cuánto sobra para llegar a 10?")
+
+promedio_mod = redondear((pts1 + pts2) / 2)
+registrar_logro_modulo(3, promedio_mod)
+mostrar "Puntaje guardado para Módulo 3: " + a_texto(promedio_mod) + " / 10"
+dibujar_barra_progreso_curso(contar_modulos_aprobados(10), 10)

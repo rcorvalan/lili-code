@@ -1,0 +1,311 @@
+// ============================================================================
+// Librería Estándar: academia.lili
+// Motor pedagógico, visualizaciones en Lienzo y progreso en LiliDB
+// para el Curso Completo de Programación en Lenguaje Lili.
+// ============================================================================
+
+procedimiento mostrar_banner_modulo(numero_mod, titulo)
+  num = numero_mod * 1
+  texto_titulo = mayusculas(titulo + "")
+  mostrar "========================================================"
+  mostrar "  ACADEMIA LILI CODE — MÓDULO " + a_texto(num) + ": " + texto_titulo
+  mostrar "========================================================"
+fin
+
+procedimiento mostrar_puente_lenguajes(nota_dinamicos, nota_c)
+  mostrar ""
+  mostrar "[Puente JS / Python / PHP]: " + (nota_dinamicos + "")
+  mostrar "[Puente C (tipado estático)]: " + (nota_c + "")
+  mostrar ""
+fin
+
+procedimiento pausar_clase(mensaje)
+  aviso = mensaje + ""
+  si longitud(aviso) == 0
+    aviso = "Presiona Enter para continuar..."
+  fin
+  pausa_tmp = preguntar(aviso)
+fin
+
+procedimiento dibujar_barra_progreso_curso(aprobados, total_modulos)
+  tot = maximo(1, total_modulos * 1)
+  hechos = minimo(tot, maximo(0, aprobados * 1))
+  ancho_bloque = 32
+  inicio_x = -160
+  pos_y = -130
+
+  indice = 0
+  mientras indice < tot
+    bx = inicio_x + (indice * ancho_bloque)
+    levantar_lapiz
+    ir_a(bx, pos_y)
+    bajar_lapiz
+    grosor_lapiz 10
+    si indice < hechos
+      color "verde"
+    sino
+      color "gris"
+    fin
+    ir_a(bx + 24, pos_y)
+    indice = indice + 1
+  fin
+
+  porc = redondear((hechos * 100) / tot)
+  levantar_lapiz
+  ir_a(0, pos_y + 28)
+  ladrar "Avance: " + a_texto(hechos) + "/" + a_texto(tot) + " (" + a_texto(porc) + "%)"
+fin
+
+procedimiento dibujar_caja_variable(pos_x, pos_y, ancho, color_borde, texto_ladrido)
+  cx = pos_x * 1
+  cy = pos_y * 1
+  w = ancho * 1
+  h = 46
+
+  levantar_lapiz
+  ir_a(cx, cy)
+  bajar_lapiz
+  grosor_lapiz 3
+  color(color_borde + "")
+  ir_a(cx + w, cy)
+  ir_a(cx + w, cy + h)
+  ir_a(cx, cy + h)
+  ir_a(cx, cy)
+
+  levantar_lapiz
+  ir_a(cx + (w / 2), cy + (h / 2))
+  ladrar(texto_ladrido + "")
+fin
+
+procedimiento dibujar_bifurcacion_decision(tomo_camino_verdadero)
+  limpiar_lienzo
+  grosor_lapiz 3
+
+  // Rombo superior de condición
+  color "morado"
+  levantar_lapiz
+  ir_a(0, 125)
+  bajar_lapiz
+  ir_a(45, 95)
+  ir_a(0, 65)
+  ir_a(-45, 95)
+  ir_a(0, 125)
+
+  // Rama izquierda (SI - verdadero)
+  si tomo_camino_verdadero
+    color "verde"
+    grosor_lapiz 5
+  sino
+    color "gris"
+    grosor_lapiz 2
+  fin
+  levantar_lapiz
+  ir_a(-45, 95)
+  bajar_lapiz
+  ir_a(-110, 95)
+  ir_a(-110, 20)
+
+  // Rama derecha (SINO - falso)
+  si no tomo_camino_verdadero
+    color "naranja"
+    grosor_lapiz 5
+  sino
+    color "gris"
+    grosor_lapiz 2
+  fin
+  levantar_lapiz
+  ir_a(45, 95)
+  bajar_lapiz
+  ir_a(110, 95)
+  ir_a(110, 20)
+
+  // Posicionar a Lili sobre la rama ejecutada
+  levantar_lapiz
+  si tomo_camino_verdadero
+    ir_a(-110, 0)
+    ladrar "Camino SI (verdadero)"
+  sino
+    ir_a(110, 0)
+    ladrar "Camino SINO (falso)"
+  fin
+fin
+
+procedimiento dibujar_insignia_logro(lados, tamano, color_trazo, lema)
+  n_lados = maximo(3, lados * 1)
+  largo = maximo(20, tamano * 1)
+  angulo = 360 / n_lados
+
+  limpiar_lienzo
+  grosor_lapiz 3
+  color(color_trazo + "")
+  levantar_lapiz
+  ir_a(0, 0)
+  bajar_lapiz
+
+  repetir 12 veces
+    repetir n_lados veces
+      avanzar largo
+      girar_derecha angulo
+    fin
+    girar_derecha 30
+  fin
+
+  levantar_lapiz
+  ir_a(0, -110)
+  ladrar(lema + "")
+fin
+
+procedimiento dibujar_diploma_academia(estudiante, puntos_totales)
+  limpiar_lienzo
+  pts = puntos_totales * 1
+
+  // Marco exterior dorado
+  grosor_lapiz 5
+  color "dorado"
+  levantar_lapiz
+  ir_a(-175, -115)
+  bajar_lapiz
+  ir_a(175, -115)
+  ir_a(175, 115)
+  ir_a(-175, 115)
+  ir_a(-175, -115)
+
+  // Marco interior azul
+  grosor_lapiz 2
+  color "azul"
+  levantar_lapiz
+  ir_a(-162, -102)
+  bajar_lapiz
+  ir_a(162, -102)
+  ir_a(162, 102)
+  ir_a(-162, 102)
+  ir_a(-162, -102)
+
+  // Sello central de graduación
+  grosor_lapiz 3
+  color "morado"
+  levantar_lapiz
+  ir_a(-28, 12)
+  bajar_lapiz
+  repetir 5 veces
+    avanzar 56
+    girar_derecha 144
+  fin
+
+  // Estrellas en las 4 esquinas
+  color "dorado"
+  grosor_lapiz 2
+  levantar_lapiz
+  ir_a(-140, 75)
+  bajar_lapiz
+  repetir 5 veces
+    avanzar 22
+    girar_derecha 144
+  fin
+
+  levantar_lapiz
+  ir_a(118, 75)
+  bajar_lapiz
+  repetir 5 veces
+    avanzar 22
+    girar_derecha 144
+  fin
+
+  levantar_lapiz
+  ir_a(0, -68)
+  ladrar "¡Diploma para " + (estudiante + "") + "! (" + a_texto(pts) + " pts)"
+fin
+
+función evaluar_reto_texto(pregunta, esperada, pista)
+  esperada_norm = minusculas(esperada + "")
+  resp1 = minusculas(preguntar(pregunta + ""))
+  si resp1 == esperada_norm
+    mostrar "¡Excelente! Respuesta correcta (+10 pts)."
+    devolver 10
+  fin
+  mostrar "Pista de Lili: " + (pista + "")
+  resp2 = minusculas(preguntar("Segundo intento -> " + (pregunta + "")))
+  si resp2 == esperada_norm
+    mostrar "¡Bien hecho en el segundo intento! (+5 pts)."
+    devolver 5
+  fin
+  mostrar "La respuesta esperada era: " + (esperada + "")
+  devolver 0
+fin
+
+función evaluar_reto_numero(pregunta, esperado, pista)
+  meta = esperado * 1
+  resp1 = a_numero(preguntar(pregunta + ""))
+  si resp1 == meta
+    mostrar "¡Exacto! Cálculo correcto (+10 pts)."
+    devolver 10
+  fin
+  mostrar "Pista de Lili: " + (pista + "")
+  resp2 = a_numero(preguntar("Segundo intento -> " + (pregunta + "")))
+  si resp2 == meta
+    mostrar "¡Logrado en el segundo intento! (+5 pts)."
+    devolver 5
+  fin
+  mostrar "El resultado correcto era: " + a_texto(meta)
+  devolver 0
+fin
+
+procedimiento guardar_estudiante_academia(nombre)
+  db_guardar("curso_lili_perfil", "estudiante", nombre + "")
+fin
+
+función obtener_estudiante_academia()
+  si db_existe("curso_lili_perfil", "estudiante")
+    devolver db_obtener("curso_lili_perfil", "estudiante")
+  fin
+  devolver ""
+fin
+
+procedimiento registrar_logro_modulo(numero_mod, puntos)
+  clave = "modulo_" + a_texto(numero_mod * 1)
+  nuevos_pts = puntos * 1
+  previo = 0
+  si db_existe("curso_lili_progreso", clave)
+    previo = a_numero(db_obtener("curso_lili_progreso", clave))
+  fin
+  si nuevos_pts >= previo
+    db_guardar("curso_lili_progreso", clave, a_texto(nuevos_pts))
+  fin
+fin
+
+función modulo_esta_aprobado(numero_mod)
+  clave = "modulo_" + a_texto(numero_mod * 1)
+  devolver db_existe("curso_lili_progreso", clave)
+fin
+
+función obtener_puntos_modulo(numero_mod)
+  clave = "modulo_" + a_texto(numero_mod * 1)
+  si db_existe("curso_lili_progreso", clave)
+    devolver a_numero(db_obtener("curso_lili_progreso", clave))
+  fin
+  devolver 0
+fin
+
+función contar_modulos_aprobados(total_modulos)
+  tot = total_modulos * 1
+  i = 1
+  cuenta = 0
+  mientras i <= tot
+    si modulo_esta_aprobado(i)
+      cuenta = cuenta + 1
+    fin
+    i = i + 1
+  fin
+  devolver cuenta
+fin
+
+función sumar_puntos_curso(total_modulos)
+  tot = total_modulos * 1
+  i = 1
+  suma = 0
+  mientras i <= tot
+    suma = suma + obtener_puntos_modulo(i)
+    i = i + 1
+  fin
+  devolver suma
+fin

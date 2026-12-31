@@ -1,0 +1,475 @@
+// ============================================================================
+// ACADEMIA LILI CODE — CURSO COMPLETO E INTERACTIVO EN LENGUAJE LILI
+// ============================================================================
+// Programa tutor 100 % escrito en lenguaje Lili (.lili).
+// Incluye 10 módulos progresivos con demostraciones gráficas en el Lienzo,
+// retos evaluados con pistas, progreso persistente en LiliDB, Sala de Trofeos
+// y Examen Final con Diploma de Graduación.
+//
+// Compatible con JavaScript, Python, PHP y C (tipado estático estricto).
+// ============================================================================
+
+importar "geometria"
+importar "matematicas"
+importar "juegos"
+importar "academia"
+
+función etiqueta_estado_modulo(numero_mod)
+  num = numero_mod * 1
+  si modulo_esta_aprobado(num)
+    devolver "[✓ " + a_texto(obtener_puntos_modulo(num)) + "/10]"
+  fin
+  devolver "[  pendiente ]"
+fin
+
+procedimiento mostrar_menu_academia(estudiante)
+  est = estudiante + ""
+  hechos = contar_modulos_aprobados(10)
+  puntos = sumar_puntos_curso(10)
+
+  limpiar_lienzo
+  dibujar_barra_progreso_curso(hechos, 10)
+
+  mostrar ""
+  mostrar "========================================================"
+  mostrar "  🐾 ACADEMIA LILI CODE — CURSO DE PROGRAMACIÓN EN LILI"
+  mostrar "========================================================"
+  mostrar "  Estudiante: " + est + " | Avance: " + a_texto(hechos) + "/10 módulos | Puntos: " + a_texto(puntos)
+  mostrar "--------------------------------------------------------"
+  mostrar "   1. " + etiqueta_estado_modulo(1) + " Algoritmos, secuencia y primeros pasos"
+  mostrar "   2. " + etiqueta_estado_modulo(2) + " Variables, tipos de datos y preguntar"
+  mostrar "   3. " + etiqueta_estado_modulo(3) + " Matemáticas, módulo (%), azar y texto"
+  mostrar "   4. " + etiqueta_estado_modulo(4) + " Lógica booleana y decisiones (si/sino)"
+  mostrar "   5. " + etiqueta_estado_modulo(5) + " Ciclos repetir y geometría cartesiana"
+  mostrar "   6. " + etiqueta_estado_modulo(6) + " Ciclos mientras, contadores y validación"
+  mostrar "   7. " + etiqueta_estado_modulo(7) + " Procedimientos vs Funciones (devolver)"
+  mostrar "   8. " + etiqueta_estado_modulo(8) + " Librerías modulares (.lili e importar)"
+  mostrar "   9. " + etiqueta_estado_modulo(9) + " Bases de datos y CRUD con LiliDB"
+  mostrar "  10. " + etiqueta_estado_modulo(10) + " Puente profesional a JS, Python, PHP y C"
+  mostrar "--------------------------------------------------------"
+  mostrar "  11. 🎓 Examen Final Integrador y Diploma de Graduación"
+  mostrar "  12. 🏆 Mi Libreta de Calificaciones y Sala de Trofeos"
+  mostrar "  13. ⚙ Cambiar nombre o reiniciar progreso"
+  mostrar "   0. Salir de la Academia (tu avance queda en LiliDB)"
+  mostrar "========================================================"
+fin
+
+procedimiento clase_modulo_01()
+  mostrar_banner_modulo(1, "Algoritmos, Secuencia y Primeros Pasos")
+  mostrar "Un algoritmo es una lista ordenada de instrucciones precisas."
+  mostrar "En Lili usamos 'mostrar' para la consola y órdenes de movimiento para el Lienzo."
+  mostrar ""
+
+  limpiar_lienzo
+  grosor_lapiz 4
+  color "azul"
+  avanzar 70
+  girar_izquierda 90
+  avanzar 50
+  color "verde"
+  girar_derecha 90
+  avanzar 70
+  ladrar "¡Secuencia ejecutada!"
+
+  mostrar_puente_lenguajes("mostrar -> console.log() en JS, print() en Python, echo en PHP.", "mostrar -> printf() en C, donde cada línea termina con punto y coma ';'.")
+
+  pts = evaluar_reto_texto("Reto 1: ¿Qué instrucción de Lili muestra un mensaje en la consola?", "mostrar", "Empieza con 'm' y se usa para imprimir texto o números.")
+  registrar_logro_modulo(1, pts)
+  si pts > 0
+    dibujar_insignia_logro(4, 34, "azul", "¡Módulo 1 superado!")
+  fin
+fin
+
+procedimiento clase_modulo_02()
+  mostrar_banner_modulo(2, "Variables, Tipos de Datos y Entrada")
+  mostrar "Una variable es una caja con nombre donde guardas un número, texto o valor lógico."
+  mostrar "Como 'preguntar' siempre entrega texto, usamos a_numero(...) antes de sumar."
+  mostrar ""
+
+  color_fav = preguntar "Mini-lab: Escribe tu color favorito (ej. azul, rojo, morado):"
+  si longitud(color_fav) == 0
+    color_fav = "azul"
+  fin
+  numero_fav = a_numero(preguntar "Mini-lab: Escribe un número entero pequeño (ej. 7):")
+  mostrar "Guardamos en memoria: color_fav = '" + color_fav + "' y doble = " + a_texto(numero_fav * 2)
+
+  limpiar_lienzo
+  dibujar_caja_variable(-160, 20, 120, color_fav, "color: " + color_fav)
+  dibujar_caja_variable(20, 20, 120, "verde", "doble: " + a_texto(numero_fav * 2))
+
+  mostrar_puente_lenguajes("En JS/Python/PHP el tipo de la variable se detecta automáticamente.", "En C cada variable declara su tipo fijo: double, const char* o bool.")
+
+  pts = evaluar_reto_texto("Reto 2: ¿Qué función convierte un texto leído con 'preguntar' en número?", "a_numero", "Se escribe con guion bajo: a_...")
+  registrar_logro_modulo(2, pts)
+  si pts > 0
+    dibujar_insignia_logro(5, 32, "verde", "¡Módulo 2 superado!")
+  fin
+fin
+
+procedimiento clase_modulo_03()
+  mostrar_banner_modulo(3, "Matemáticas, Resto (%) y Texto")
+  mostrar "Lili respeta la precedencia matemática: primero paréntesis, luego * / %, luego + -."
+  mostrar "También incluye raiz, potencia, redondear, azar, longitud, mayusculas y contiene."
+  mostrar ""
+  mostrar "Ejemplo vivo: (3 + 5) * 2 = " + a_texto((3 + 5) * 2) + " | 14 % 4 = " + a_texto(14 % 4)
+  mostrar "Raíz de 64 = " + a_texto(raiz(64)) + " | longitud(\"Lili\") = " + a_texto(longitud("Lili"))
+
+  dado_demo = lanzar_dado(6)
+  limpiar_lienzo
+  grosor_lapiz 12
+  color "turquesa"
+  levantar_lapiz
+  ir_a(-110, 0)
+  bajar_lapiz
+  avanzar dado_demo * 34
+  ladrar "Dado al azar: " + a_texto(dado_demo)
+
+  mostrar_puente_lenguajes("Math.sqrt / math.sqrt y métodos de cadena (.length, len()).", "<math.h> (sqrt, pow, fmod) y <string.h> (strlen, strstr).")
+
+  pts = evaluar_reto_numero("Reto 3: ¿Cuál es el resultado de 15 % 4 (el resto de dividir 15 entre 4)?", 3, "4 x 3 = 12. ¿Cuánto falta desde 12 para llegar a 15?")
+  registrar_logro_modulo(3, pts)
+  si pts > 0
+    dibujar_insignia_logro(6, 30, "turquesa", "¡Módulo 3 superado!")
+  fin
+fin
+
+procedimiento clase_modulo_04()
+  mostrar_banner_modulo(4, "Lógica Booleana y Decisiones")
+  mostrar "Con 'si ... sino si ... sino ... fin' el programa elige qué camino ejecutar."
+  mostrar "Recuerda: '=' guarda en una variable; '==' compara si dos valores son iguales."
+  mostrar ""
+
+  temp = a_numero(preguntar "Mini-lab: Ingresa una temperatura en °C (ej. 24 o 8):")
+  si temp >= 18
+    mostrar "Temperatura agradable (" + a_texto(temp) + "°C) -> Lili toma el camino SI."
+    dibujar_bifurcacion_decision(verdadero)
+  sino
+    mostrar "Día fresco (" + a_texto(temp) + "°C) -> Lili toma el camino SINO."
+    dibujar_bifurcacion_decision(falso)
+  fin
+
+  mostrar_puente_lenguajes("JS/PHP usan &&, ||, !; Python usa and, or, not y elif.", "C usa if/else if/else con &&, ||, ! y exige comparar tipos iguales.")
+
+  pts = evaluar_reto_texto("Reto 4: ¿Qué operador de dos caracteres compara si dos valores son iguales?", "==", "Es el signo igual escrito dos veces seguidas.")
+  registrar_logro_modulo(4, pts)
+  si pts > 0
+    dibujar_insignia_logro(3, 42, "naranja", "¡Módulo 4 superado!")
+  fin
+fin
+
+procedimiento clase_modulo_05()
+  mostrar_banner_modulo(5, "Ciclos Repetir y Geometría Cartesiana")
+  mostrar "Cuando sabes exactamente cuántas veces repetir algo, usa 'repetir N veces ... fin'."
+  mostrar "Para dibujar un polígono regular de N lados, Lili gira (360 / N) grados en cada esquina."
+  mostrar ""
+
+  n_lados = a_numero(preguntar "Mini-lab: ¿De cuántos lados dibujamos la flor geométrica? (3 a 8):")
+  n_lados = limitar(n_lados, 3, 8)
+
+  limpiar_lienzo
+  grosor_lapiz 2
+  color "morado"
+  repetir 6 veces
+    poligono(n_lados, 45)
+    girar_derecha 60
+  fin
+  levantar_lapiz
+  ir_a(0, -110)
+  ladrar "Polígono de " + a_texto(n_lados) + " lados"
+
+  mostrar_puente_lenguajes("Se compila a 'for (let i = 0; i < N; i++)' en JS/PHP y 'for _ in range(N):' en Python.", "En C se traduce a un bucle 'for (int i = 0; i < N; i++)'.")
+
+  pts = evaluar_reto_numero("Reto 5: ¿Cuántos grados gira Lili en cada esquina para dibujar un cuadrado (4 lados)?", 90, "Divide 360 grados entre 4 esquinas iguales.")
+  registrar_logro_modulo(5, pts)
+  si pts > 0
+    dibujar_insignia_logro(5, 34, "morado", "¡Módulo 5 superado!")
+  fin
+fin
+
+procedimiento clase_modulo_06()
+  mostrar_banner_modulo(6, "Ciclos Mientras, Contadores y Validación")
+  mostrar "El ciclo 'mientras condicion ... fin' repite mientras la condición siga siendo verdadera."
+  mostrar "Es ideal para validar entradas, esperar eventos o sumar hasta alcanzar una meta."
+  mostrar ""
+
+  paso = 1
+  total_demo = 0
+  mientras paso <= 5
+    total_demo = total_demo + paso
+    mostrar "  Iteración " + a_texto(paso) + " -> acumulador = " + a_texto(total_demo)
+    paso = paso + 1
+  fin
+
+  limpiar_lienzo
+  color "verde"
+  grosor_lapiz 5
+  barra = 1
+  mientras barra <= 5
+    bx = -100 + (barra * 35)
+    levantar_lapiz
+    ir_a(bx, -50)
+    bajar_lapiz
+    ir_a(bx, -50 + (barra * 22))
+    barra = barra + 1
+  fin
+  levantar_lapiz
+  ir_a(0, 95)
+  ladrar "Acumulador final: " + a_texto(total_demo)
+
+  mostrar_puente_lenguajes("Equivale directamente a 'while' en JavaScript, Python y PHP.", "En C es 'while (condicion) { ... }'. Siempre actualiza la variable de control.")
+
+  pts = evaluar_reto_numero("Reto 6: Si contador inicia en 3 y en cada vuelta restamos 1 'mientras contador > 0', ¿cuántas vueltas da?", 3, "Cuenta los valores que toma antes de llegar a 0: 3, 2 y 1.")
+  registrar_logro_modulo(6, pts)
+  si pts > 0
+    dibujar_insignia_logro(6, 32, "verde", "¡Módulo 6 superado!")
+  fin
+fin
+
+procedimiento clase_modulo_07()
+  mostrar_banner_modulo(7, "Procedimientos vs Funciones")
+  mostrar "Dividir un programa en subrutinas hace tu código limpio y reutilizable:"
+  mostrar "  • procedimiento nombre(datos) -> ejecuta acciones (no devuelve valor)."
+  mostrar "  • función nombre(datos)       -> calcula y entrega un dato con 'devolver'."
+  mostrar ""
+  mostrar "Ejemplo: promedio(60, 80) es una FUNCIÓN -> devuelve " + a_texto(promedio(60, 80))
+  mostrar "Ejemplo: estrella(80) es un PROCEDIMIENTO -> dibuja directamente en el lienzo."
+
+  limpiar_lienzo
+  grosor_lapiz 3
+  color "dorado"
+  levantar_lapiz
+  ir_a(-45, 15)
+  bajar_lapiz
+  estrella(90)
+  levantar_lapiz
+  ir_a(0, -85)
+  ladrar "estrella(90) ejecutada"
+
+  mostrar_puente_lenguajes("JS/PHP usan function; Python usa def + return.", "C distingue claramente 'void' (procedimiento) de tipos de retorno como 'double' (función).")
+
+  pts = evaluar_reto_texto("Reto 7: ¿Qué palabra clave usa una 'función' para entregar su resultado al programa?", "devolver", "En inglés equivale a 'return'; en español empieza con 'dev...'.")
+  registrar_logro_modulo(7, pts)
+  si pts > 0
+    dibujar_insignia_logro(7, 28, "dorado", "¡Módulo 7 superado!")
+  fin
+fin
+
+procedimiento clase_modulo_08()
+  mostrar_banner_modulo(8, "Librerías Modulares (.lili e importar)")
+  mostrar "Esta misma Academia funciona gracias a 4 librerías importadas arriba del archivo:"
+  mostrar "  importar \"geometria\", \"matematicas\", \"juegos\" y \"academia\""
+  mostrar ""
+  mostrar "Prueba en vivo -> hipotenusa(3, 4) = " + a_texto(hipotenusa(3, 4))
+  mostrar "Prueba en vivo -> lanzar_moneda()  = " + lanzar_moneda()
+
+  limpiar_lienzo
+  grosor_lapiz 3
+  color "azul"
+  levantar_lapiz
+  ir_a(-110, 0)
+  bajar_lapiz
+  cuadrado(60)
+  color "rojo"
+  levantar_lapiz
+  ir_a(35, 30)
+  bajar_lapiz
+  circulo(35)
+  levantar_lapiz
+  ir_a(0, -90)
+  ladrar "importar ahorra código"
+
+  mostrar_puente_lenguajes("Equivale a import en JS/Python y require_once en PHP.", "Equivale a #include en C; Lili enlaza todas las librerías en el AST antes de compilar.")
+
+  pts = evaluar_reto_texto("Reto 8: ¿Qué instrucción se coloca al inicio de un archivo .lili para cargar una librería?", "importar", "La usamos en las líneas 12 a 15 de este mismo programa.")
+  registrar_logro_modulo(8, pts)
+  si pts > 0
+    dibujar_insignia_logro(8, 28, "azul", "¡Módulo 8 superado!")
+  fin
+fin
+
+procedimiento clase_modulo_09()
+  mostrar_banner_modulo(9, "Bases de Datos y CRUD con LiliDB")
+  mostrar "LiliDB almacena datos en tablas permanentes (clave -> valor):"
+  mostrar "  db_guardar, db_obtener, db_existe, db_contar, db_borrar, db_limpiar, db_mostrar."
+  mostrar ""
+
+  db_guardar("demo_curso_bd", "lenguaje", "Lili Code")
+  db_guardar("demo_curso_bd", "version", "1.6.0")
+  mostrar "Registros guardados en tabla demo_curso_bd: " + a_texto(db_contar("demo_curso_bd"))
+  db_mostrar("demo_curso_bd")
+
+  limpiar_lienzo
+  dibujar_caja_variable(-150, 20, 125, "azul", "lenguaje -> Lili")
+  dibujar_caja_variable(20, 20, 125, "verde", "version -> 1.6")
+
+  mostrar_puente_lenguajes("En Python y PHP LiliDB genera SQL real (SELECT, INSERT OR REPLACE, DELETE) en SQLite.", "En C utiliza un motor tabular persistido en lilidb.tsv con manejo de memoria.")
+
+  pts = evaluar_reto_texto("Reto 9: ¿Qué procedimiento de LiliDB sirve para guardar o actualizar un registro en una tabla?", "db_guardar", "Empieza con 'db_' seguido de la acción de guardar.")
+  registrar_logro_modulo(9, pts)
+  si pts > 0
+    dibujar_insignia_logro(6, 34, "celeste", "¡Módulo 9 superado!")
+  fin
+fin
+
+procedimiento clase_modulo_10()
+  mostrar_banner_modulo(10, "Puente Profesional a JS, Python, PHP y C")
+  mostrar "Todo lo que aprendiste en Lili ya existe en los lenguajes profesionales:"
+  mostrar "  • Tipado dinámico (JS, Python, PHP): las variables pueden cambiar de tipo."
+  mostrar "  • Tipado estático (C): cada variable tiene tipo fijo (double, const char*, bool)."
+  mostrar ""
+  mostrar "Haz clic en cualquier línea de este curso dentro del IDE para ver su traducción exacta."
+
+  limpiar_lienzo
+  dibujar_insignia_logro(8, 36, "morado", "Lili -> JS, Py, PHP, C")
+
+  mostrar_puente_lenguajes("Puedes exportar tu código a .js, .py o .php y ejecutarlo directo en tu computador.", "Al exportar a .c compílalo con: gcc programa.c -o programa -lm")
+
+  pts = evaluar_reto_texto("Reto 10: ¿Cuál de los 4 lenguajes destino (JS, Python, PHP o C) exige tipado estático estricto?", "c", "Es el lenguaje de una sola letra con tipos double, const char* y void.")
+  registrar_logro_modulo(10, pts)
+  si pts > 0
+    dibujar_insignia_logro(10, 26, "morado", "¡Módulo 10 superado!")
+  fin
+fin
+
+procedimiento examen_final_graduacion(estudiante)
+  est = estudiante + ""
+  mostrar ""
+  mostrar "========================================================"
+  mostrar "  🎓 EXAMEN FINAL INTEGRADOR — ACADEMIA LILI CODE"
+  mostrar "========================================================"
+  mostrar "Responde estos 5 desafíos para obtener tu Diploma Oficial."
+  mostrar ""
+
+  nota_examen = 0
+  nota_examen = nota_examen + evaluar_reto_texto("1/5) ¿Qué función convierte texto ingresado por teclado en número?", "a_numero", "Se usa junto a preguntar: a_numero(preguntar ...)")
+  nota_examen = nota_examen + evaluar_reto_numero("2/5) ¿Cuánto vale (10 + 5) * 2?", 30, "Primero 10 + 5 = 15, luego 15 * 2.")
+  nota_examen = nota_examen + evaluar_reto_texto("3/5) ¿Con qué palabra clave se cierran los bloques si, repetir, mientras y función?", "fin", "Es una palabra de 3 letras.")
+  nota_examen = nota_examen + evaluar_reto_texto("4/5) ¿Cómo se llama una subrutina que SÍ devuelve un valor usando 'devolver'?", "funcion", "Se opone a 'procedimiento'.")
+  nota_examen = nota_examen + evaluar_reto_texto("5/5) ¿Qué instrucción carga una librería como \"geometria\" o \"academia\"?", "importar", "Va al comienzo del archivo .lili.")
+
+  mostrar ""
+  mostrar "Resultado del Examen Final: " + a_texto(nota_examen) + " / 50 puntos."
+  db_guardar("curso_lili_perfil", "examen_final", a_texto(nota_examen))
+
+  total_global = sumar_puntos_curso(10) + nota_examen
+  si nota_examen >= 30
+    db_guardar("curso_lili_perfil", "estado_graduacion", "Graduado/a con honores")
+    mostrar "¡FELICIDADES, " + mayusculas(est) + "! ¡HAS APROBADO LA ACADEMIA LILI CODE!"
+    dibujar_diploma_academia(est, total_global)
+  sino
+    mostrar "Aún puedes repasar los módulos y volver a rendir el examen cuando quieras."
+    dibujar_barra_progreso_curso(contar_modulos_aprobados(10), 10)
+  fin
+fin
+
+procedimiento mostrar_sala_trofeos(estudiante)
+  est = estudiante + ""
+  hechos = contar_modulos_aprobados(10)
+  puntos = sumar_puntos_curso(10)
+
+  mostrar ""
+  mostrar "========================================================"
+  mostrar "  🏆 LIBRETA DE CALIFICACIONES — " + mayusculas(est)
+  mostrar "========================================================"
+  mostrar "  Módulos completados: " + a_texto(hechos) + " / 10"
+  mostrar "  Puntaje acumulado:   " + a_texto(puntos) + " / 100"
+  si db_existe("curso_lili_perfil", "examen_final")
+    mostrar "  Examen Final:        " + db_obtener("curso_lili_perfil", "examen_final") + " / 50"
+  fin
+  mostrar ""
+  db_mostrar("curso_lili_progreso")
+
+  limpiar_lienzo
+  grosor_lapiz 2
+  idx = 1
+  mientras idx <= 10
+    col_x = -150 + (((idx - 1) % 5) * 72)
+    fila_y = 55
+    si idx > 5
+      fila_y = -25
+    fin
+    levantar_lapiz
+    ir_a(col_x, fila_y)
+    bajar_lapiz
+    si modulo_esta_aprobado(idx)
+      color "dorado"
+    sino
+      color "gris"
+    fin
+    estrella(28)
+    idx = idx + 1
+  fin
+
+  dibujar_barra_progreso_curso(hechos, 10)
+fin
+
+// ============================================================================
+// PROGRAMA PRINCIPAL DE LA ACADEMIA INTERACTIVA
+// ============================================================================
+estudiante_actual = obtener_estudiante_academia()
+si longitud(estudiante_actual) == 0
+  mostrar "¡Bienvenido/a a la Academia Lili Code!"
+  estudiante_actual = preguntar "¿Cuál es tu nombre para personalizar tu curso y diploma?"
+  si longitud(estudiante_actual) == 0
+    estudiante_actual = "Estudiante Lili"
+  fin
+  guardar_estudiante_academia(estudiante_actual)
+fin
+
+academia_activa = verdadero
+mientras academia_activa
+  mostrar_menu_academia(estudiante_actual)
+  opcion = a_numero(preguntar "Elige una opción (1-10 módulo, 11 examen, 12 libreta, 13 ajustes, 0 salir):")
+
+  si opcion == 0
+    academia_activa = falso
+  sino si opcion == 1
+    clase_modulo_01()
+  sino si opcion == 2
+    clase_modulo_02()
+  sino si opcion == 3
+    clase_modulo_03()
+  sino si opcion == 4
+    clase_modulo_04()
+  sino si opcion == 5
+    clase_modulo_05()
+  sino si opcion == 6
+    clase_modulo_06()
+  sino si opcion == 7
+    clase_modulo_07()
+  sino si opcion == 8
+    clase_modulo_08()
+  sino si opcion == 9
+    clase_modulo_09()
+  sino si opcion == 10
+    clase_modulo_10()
+  sino si opcion == 11
+    examen_final_graduacion(estudiante_actual)
+  sino si opcion == 12
+    mostrar_sala_trofeos(estudiante_actual)
+  sino si opcion == 13
+    conf = minusculas(preguntar "Escribe 'nombre' para cambiar tu nombre o 'reiniciar' para borrar tu avance:")
+    si conf == "nombre"
+      nuevo_nom = preguntar "Escribe tu nuevo nombre:"
+      si longitud(nuevo_nom) > 0
+        estudiante_actual = nuevo_nom
+        guardar_estudiante_academia(estudiante_actual)
+        mostrar "Nombre actualizado a: " + estudiante_actual
+      fin
+    sino si conf == "reiniciar"
+      db_limpiar("curso_lili_progreso")
+      mostrar "Tu progreso de módulos fue reiniciado en LiliDB."
+    sino
+      mostrar "No se realizaron cambios."
+    fin
+  sino
+    mostrar "Opción no reconocida. Ingresa un número entre 0 y 13."
+  fin
+fin
+
+mostrar ""
+mostrar "¡Hasta pronto, " + estudiante_actual + "! Tu progreso quedó guardado en LiliDB."
+mostrar "Módulos aprobados: " + a_texto(contar_modulos_aprobados(10)) + " / 10 | Puntos: " + a_texto(sumar_puntos_curso(10))
+levantar_lapiz
+ir_a(0, 0)
+ladrar "¡Sigue programando!"

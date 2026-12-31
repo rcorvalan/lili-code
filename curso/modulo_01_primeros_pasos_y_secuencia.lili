@@ -1,0 +1,51 @@
+// ============================================================================
+// CURSO DE PROGRAMACIÓN EN LENGUAJE LILI — MÓDULO 1
+// Tema: Pensar en Algoritmos, Consola y Primeros Pasos con Lili
+// ============================================================================
+// Objetivos:
+//   1. Entender que un algoritmo es una secuencia ordenada de pasos.
+//   2. Usar comentarios (//) y mostrar mensajes con `mostrar`.
+//   3. Guiar a Lili en el lienzo con `avanzar`, `girar_derecha`, `color` y `ladrar`.
+//
+// Consejo: Haz clic en cualquier línea y mira las pestañas JavaScript, Python,
+// PHP y C para ver cómo esta misma idea se escribe en lenguajes profesionales.
+
+importar "academia"
+
+mostrar_banner_modulo(1, "Algoritmos, Secuencia y Primeros Pasos")
+
+mostrar "1) Un programa se ejecuta paso a paso, de arriba hacia abajo."
+mostrar "2) Las líneas que empiezan con // son comentarios para humanos."
+mostrar "3) Con la instrucción 'mostrar' escribimos resultados en la consola."
+mostrar ""
+
+// Demostración visual: Lili dibuja una escalera de 2 peldaños
+limpiar_lienzo
+grosor_lapiz 4
+color "azul"
+
+mostrar "Mira el Lienzo: Lili seguirá 6 órdenes en secuencia exacta..."
+avanzar 60
+girar_izquierda 90
+avanzar 50
+girar_derecha 90
+color "verde"
+avanzar 60
+girar_izquierda 90
+avanzar 50
+ladrar "¡Subí 2 peldaños!"
+
+mostrar_puente_lenguajes("mostrar se traduce a console.log() en JS, print() en Python y echo en PHP.", "En C se traduce a printf(...) y requiere punto y coma ';' al final de cada orden.")
+
+// 🔧 LABORATORIO PARA EDITAR:
+// 1. Cambia el color "verde" por "morado" o "naranja".
+// 2. Agrega un tercer peldaño debajo de 'avanzar 50' usando girar_derecha 90 y avanzar 60.
+// 3. Cambia el saludo dentro de ladrar "..." por tu propio mensaje.
+
+// --- AUTOEVALUACIÓN DEL MÓDULO 1 ---
+mostrar "--- Reto de comprobación del Módulo 1 ---"
+pts = evaluar_reto_texto("¿Qué palabra clave de Lili sirve para escribir un mensaje en la consola?", "mostrar", "Mira la línea 17 de este programa: empieza con la letra 'm'.")
+
+registrar_logro_modulo(1, pts)
+mostrar "Puntaje guardado para Módulo 1: " + a_texto(pts) + " / 10"
+dibujar_barra_progreso_curso(contar_modulos_aprobados(10), 10)

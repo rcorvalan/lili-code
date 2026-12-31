@@ -14,11 +14,48 @@
 
   /* @VERSION_META_START */
   const VERSION_META = {
-    "version": "1.3.1",
-    "buildNumber": 5,
+    "version": "1.6.0",
+    "buildNumber": 8,
     "channel": "stable",
     "releaseDate": "2026-12-31",
     "releases": [
+      {
+        "version": "1.6.0",
+        "buildNumber": 8,
+        "date": "2026-12-31",
+        "scope": "minor",
+        "title": "Academia Lili Code: Curso Completo de Programación en Lenguaje Lili (10 Módulos)",
+        "highlights": [
+          "Nueva librería estándar academia.lili (libs/academia.lili) con visualizaciones didácticas en Lienzo, evaluadores interactivos con pistas y persistencia de progreso en LiliDB.",
+          "Curso completo 100 % en lenguaje Lili en curso/: aplicación tutora academia_lili.lili, 10 cuadernos prácticos editables (Módulos 1 al 10), Proyecto Final de Graduación, lanzador HTML autónomo y guía curricular.",
+          "Integración directa en el IDE (botón Curso en index.html y catálogo), caché PWA offline en sw.js, empaquetado portable y suite automatizada tests/course.test.js validando compilación limpia en JS, Python, PHP y C."
+        ]
+      },
+      {
+        "version": "1.5.0",
+        "buildNumber": 7,
+        "date": "2026-12-31",
+        "scope": "minor",
+        "title": "PWA Instalable, Enlaces Playground por URL y Editor con Resaltado/Autocompletado",
+        "highlights": [
+          "PWA instalable offline-first con manifest.webmanifest, iconos oficiales SVG/PNG (192x192, 512x512 y maskable) y Service Worker sw.js sincronizado automáticamente con SemVer.",
+          "Enlaces compartibles tipo Playground (#lili=z.<deflate-base64url> universal sin servidor y enlaces cortos ?p=<codigo> en SQLite) tanto para el Editor como para el Modo Juego en ejecutar.html.",
+          "Asistente pedagógico en el editor (src/ui/editor-assist.js): resaltado de sintaxis en vivo 1:1, coincidencia de paréntesis, sangría inteligente y autocompletado contextual en español sin interrumpir la tecla Enter."
+        ]
+      },
+      {
+        "version": "1.4.0",
+        "buildNumber": 6,
+        "date": "2026-12-31",
+        "scope": "minor",
+        "title": "Métricas Online, Tablón Comunitario e Interfaz Simplificada",
+        "highlights": [
+          "API ligera cero-configuración en PHP + SQLite automático (api/index.php) con privacidad escolar por diseño (hashes anónimos sin almacenar IPs reales) y respaldo JSON.",
+          "Tablón público amigable para comentarios y reporte de problemas con contador discreto, votos de apoyo, respuestas oficiales y estados de resolución.",
+          "Panel protegido con clave de administrador (HMAC-SHA256) para métricas detalladas de sesiones online, ejecuciones, desglose de descargas, exportación CSV y moderación del tablón.",
+          "Interfaz simplificada para no abrumar al estudiante: barra principal minimalista, atajos plegables y menú Herramientas para funciones avanzadas."
+        ]
+      },
       {
         "version": "1.3.1",
         "buildNumber": 5,

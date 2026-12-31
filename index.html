@@ -3,7 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="author" content="Rodrigo Corvalán <rcorvalan@adecua.cl>" />
+  <meta name="description" content="Aprende a programar en español con Lili y descubre JavaScript, Python, PHP y C. Funciona con y sin internet." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Lili Code" />
   <title>Lili Code — Lenguaje Educativo en Español</title>
+  <script>
+    if (/^https?:$/i.test(window.location.protocol)) {
+      var liliManifestLink = document.createElement('link');
+      liliManifestLink.rel = 'manifest';
+      liliManifestLink.href = 'manifest.webmanifest';
+      document.head.appendChild(liliManifestLink);
+    }
+  </script>
+  <link rel="icon" href="icons/lili-icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/lili-192.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -11,7 +27,7 @@
   <!-- Barra superior de herramientas -->
   <header class="topbar">
     <div class="brand">
-      <div id="liliBrandMascot" class="brand-logo lili-mascot" data-mood="happy" title="Lili — Tu compañera de programación">
+      <div id="liliBrandMascot" class="brand-logo lili-mascot" data-mood="happy" role="button" tabindex="0" title="Acerca de Lili Code — Créditos y Licencia" aria-label="Acerca de Lili Code — Créditos y Licencia">
         <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
           <!-- Orejas caídas cálidas -->
           <ellipse cx="10" cy="24" rx="5.5" ry="10.5" transform="rotate(14 10 24)" fill="#b45309" />
@@ -37,27 +53,94 @@
       <div>
         <div class="brand-title-row">
           <h1 class="brand-title">Lili Code</h1>
-          <button id="btnProjectVersion" type="button" class="version-pill" title="Ver versión actual e historial de cambios de Lili Code">v1.3.1</button>
+          <button id="btnProjectVersion" type="button" class="version-pill" title="Ver versión actual e historial de cambios de Lili Code">v1.6.0</button>
           <span id="liliMoodPill" class="lili-mood-pill" data-mood="happy">🐾 Lili lista</span>
         </div>
-        <p class="brand-subtitle">Aprende a programar con Lili • Puente a JavaScript, Python, PHP y C</p>
+        <p class="brand-subtitle">Escribe en español y descubre JavaScript, Python, PHP y C</p>
       </div>
     </div>
 
     <div class="toolbar-actions">
       <button id="btnRun" type="button" class="btn btn-run" title="Ejecutar programa (Ctrl+Enter)">▶ Ejecutar</button>
-      <button id="btnStop" type="button" class="btn btn-stop" disabled title="Detener ejecución inmediata">■ Detener</button>
-      <button id="btnExamples" type="button" class="btn btn-primary">★ Ejemplos y Proyectos</button>
-      <button id="btnLibs" type="button" class="btn" title="Adjuntar o administrar librerías .lili">
-        📦 Librerías <span id="libsCountPill" class="count-pill">0</span>
+      <button id="btnStop" type="button" class="btn btn-stop hidden" disabled title="Detener ejecución inmediata">■ Detener</button>
+      <button id="btnCourse" type="button" class="btn btn-primary" title="Abrir el Curso Completo de Programación en Lenguaje Lili (10 módulos + Academia interactiva)">🎓 Curso</button>
+      <button id="btnExamples" type="button" class="btn" title="Explorar ejemplos paso a paso y proyectos">★ Ejemplos</button>
+
+      <div class="toolbar-group" role="group" aria-label="Archivo y compartir">
+        <button id="btnSave" type="button" class="btn btn-grouped" title="Descargar tu programa en un archivo .lili">Guardar</button>
+        <button id="btnOpen" type="button" class="btn btn-grouped" title="Abrir un archivo .lili desde tu dispositivo">Abrir</button>
+        <button id="btnShare" type="button" class="btn btn-grouped" title="Compartir tu programa con un enlace directo (Playground)">🔗 Compartir</button>
+      </div>
+
+      <button id="btnDocs" type="button" class="btn" title="Ver guía rápida de instrucciones">? Guía</button>
+      <button id="btnBoard" type="button" class="btn btn-board" title="Dejar un comentario, idea o reportar un problema">
+        💬 Tablón <span id="boardCountPill" class="count-pill hidden">0</span>
       </button>
-      <button id="btnExportHtml" type="button" class="btn" title="Ejecutar desde HTML, descargar plantilla mínima o App HTML">🌐 Ejecutar en HTML</button>
-      <button id="btnHistory" type="button" class="btn" title="Control de cambios, historial de versiones y comparador de diferencias (diff)">
-        🕒 Versiones <span id="versionsCountPill" class="count-pill">1</span>
-      </button>
-      <button id="btnDocs" type="button" class="btn">? Guía</button>
-      <button id="btnSave" type="button" class="btn" title="Descargar tu programa en un archivo .lili">Guardar .lili</button>
-      <button id="btnOpen" type="button" class="btn" title="Cargar un archivo .lili desde tu dispositivo">Abrir .lili</button>
+
+      <!-- Selector rápido para mostrar u ocultar ventanas del IDE -->
+      <div id="windowsDropdown" class="tools-dropdown">
+        <button id="btnWindowsMenu" type="button" class="btn" aria-haspopup="true" aria-expanded="false" title="Mostrar u ocultar ventanas del entorno">
+          🪟 Ventanas <span id="windowsCountPill" class="count-pill hidden">4/4</span> <span class="caret-icon" aria-hidden="true">▾</span>
+        </button>
+        <div id="windowsDropdownMenu" class="tools-dropdown-menu hidden" role="menu" aria-label="Mostrar u ocultar ventanas">
+          <button type="button" class="dropdown-item window-toggle-item" role="menuitemcheckbox" aria-checked="true" data-toggle-panel="editor">
+            <span>📝 Editor de código</span>
+            <span class="window-toggle-state" data-panel-state="editor">Visible</span>
+          </button>
+          <button type="button" class="dropdown-item window-toggle-item" role="menuitemcheckbox" aria-checked="true" data-toggle-panel="canvas">
+            <span>🐾 Lienzo de Lili</span>
+            <span class="window-toggle-state" data-panel-state="canvas">Visible</span>
+          </button>
+          <button type="button" class="dropdown-item window-toggle-item" role="menuitemcheckbox" aria-checked="true" data-toggle-panel="console">
+            <span>💻 Consola y Base de Datos</span>
+            <span class="window-toggle-state" data-panel-state="console">Visible</span>
+          </button>
+          <button type="button" class="dropdown-item window-toggle-item" role="menuitemcheckbox" aria-checked="true" data-toggle-panel="translations">
+            <span>🔄 Traducciones</span>
+            <span class="window-toggle-state" data-panel-state="translations">Visible</span>
+          </button>
+          <div class="dropdown-divider" role="separator"></div>
+          <button id="btnShowAllPanels" type="button" class="dropdown-item" role="menuitem">
+            <span>↺ Mostrar todas las ventanas</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Menú limpio para herramientas avanzadas y administración (evita abrumar al estudiante) -->
+      <div id="toolsDropdown" class="tools-dropdown">
+        <button id="btnToolsMenu" type="button" class="btn" aria-haspopup="true" aria-expanded="false" title="Más herramientas y opciones avanzadas">
+          ⚙ Herramientas <span class="caret-icon" aria-hidden="true">▾</span>
+        </button>
+        <div id="toolsDropdownMenu" class="tools-dropdown-menu hidden" role="menu">
+          <button id="btnLibs" type="button" class="dropdown-item" role="menuitem">
+            <span>📦 Librerías (.lili)</span>
+            <span id="libsCountPill" class="count-pill">0</span>
+          </button>
+          <button id="btnHistory" type="button" class="dropdown-item" role="menuitem">
+            <span>🕒 Historial de versiones</span>
+            <span id="versionsCountPill" class="count-pill">1</span>
+          </button>
+          <button id="btnExportHtml" type="button" class="dropdown-item" role="menuitem">
+            <span>🌐 Ejecutar en HTML</span>
+          </button>
+          <div class="dropdown-divider" role="separator"></div>
+          <button id="btnInstallPwa" type="button" class="dropdown-item" role="menuitem">
+            <span>📲 Instalar aplicación</span>
+            <span id="pwaStatusPill" class="count-pill hidden">Lista</span>
+          </button>
+          <button id="btnDownloadRuntime" type="button" class="dropdown-item" role="menuitem">
+            <span>⬇ Descargar intérprete (lili.js)</span>
+          </button>
+          <button id="btnAdminMetrics" type="button" class="dropdown-item dropdown-item-muted" role="menuitem">
+            <span>📊 Métricas y Moderación</span>
+          </button>
+          <div class="dropdown-divider" role="separator"></div>
+          <button id="btnAbout" type="button" class="dropdown-item" role="menuitem">
+            <span>🐾 Acerca de Lili Code</span>
+          </button>
+        </div>
+      </div>
+
       <input id="fileOpenInput" type="file" accept=".lili,.txt" hidden />
       <input id="libFileOpenInput" type="file" accept=".lili,.txt" multiple hidden />
       <input id="historyImportInput" type="file" accept=".json" hidden />
@@ -71,12 +154,19 @@
     <button type="button" class="mobile-nav-btn" data-mview="traduccion">3. Traducciones</button>
   </nav>
 
+  <!-- Barra rápida de restauración (aparece únicamente cuando hay ventanas ocultas) -->
+  <div id="hiddenPanelsBar" class="hidden-panels-bar hidden" role="region" aria-label="Ventanas ocultas">
+    <span class="hidden-panels-label">Ventanas ocultas:</span>
+    <div id="hiddenPanelsChips" class="hidden-panels-chips"></div>
+    <button id="btnRestoreAllBar" type="button" class="btn btn-sm btn-restore-all" title="Volver a mostrar todas las ventanas">↺ Mostrar todas</button>
+  </div>
+
   <!-- Área de trabajo principal -->
   <main id="workspace" class="workspace" data-mobile-view="editor">
 
     <!-- COLUMNA IZQUIERDA: Editor en español + Mensajes pedagógicos -->
-    <section class="col-editor" aria-label="Editor de Lili Code">
-      <div class="panel panel-editor">
+    <section id="colEditor" class="col-editor" aria-label="Editor de Lili Code">
+      <div id="panelEditor" class="panel panel-editor">
         <div class="panel-header">
           <div class="panel-title">
             <span id="currentFileLabel">programa.lili</span>
@@ -84,29 +174,35 @@
             <button id="editorVersionStatus" type="button" class="vc-status-pill" data-dirty="false" title="Abrir historial de versiones de este archivo">v1 • Guardado</button>
           </div>
           <div class="editor-header-right">
-            <button id="btnQuickSnapshot" type="button" class="btn btn-sm" title="Guardar un punto de versión ahora (Ctrl+S)">📌 Guardar versión</button>
-            <span class="editor-syntax-hint">Bloques cerrados con <strong>fin</strong></span>
+            <div class="editor-undo-group" role="group" aria-label="Deshacer y rehacer cambios">
+              <button id="btnUndo" type="button" class="btn btn-sm btn-undo-redo" disabled title="Deshacer último cambio (Ctrl+Z)" aria-label="Deshacer">↶ Deshacer</button>
+              <button id="btnRedo" type="button" class="btn btn-sm btn-undo-redo" disabled title="Rehacer cambio (Ctrl+Y / Ctrl+Shift+Z)" aria-label="Rehacer">↷ Rehacer</button>
+            </div>
+            <button id="btnQuickSnapshot" type="button" class="btn btn-sm btn-ghost" title="Guardar un punto de versión ahora (Ctrl+S)">📌 Guardar versión</button>
+            <button type="button" class="btn btn-sm btn-panel-hide" data-hide-panel="editor" title="Ocultar ventana Editor de código" aria-label="Ocultar ventana Editor de código">−</button>
           </div>
         </div>
 
-        <!-- Atajos didácticos para insertar estructuras -->
+        <!-- Atajos didácticos simples (los bloques avanzados quedan plegados hasta pedirlos) -->
         <div id="quickSnippets" class="quick-snippets" aria-label="Insertar bloque rápido">
-          <button type="button" class="snippet-chip" data-snippet='importar "geometria"'>importar</button>
           <button type="button" class="snippet-chip" data-snippet='mostrar "Hola"'>mostrar</button>
           <button type="button" class="snippet-chip" data-snippet='si condicion\n  \nfin'>si...fin</button>
           <button type="button" class="snippet-chip" data-snippet='repetir 4 veces\n  \nfin'>repetir...fin</button>
-          <button type="button" class="snippet-chip" data-snippet='mientras condicion\n  \nfin'>mientras...fin</button>
-          <button type="button" class="snippet-chip" data-snippet='procedimiento mi_accion()\n  \nfin'>procedimiento</button>
-          <button type="button" class="snippet-chip" data-snippet='función calcular(x)\n  devolver x * 2\nfin'>función</button>
           <button type="button" class="snippet-chip" data-snippet='avanzar 80\ngirar_derecha 90'>avanzar/girar</button>
           <button type="button" class="snippet-chip" data-snippet='ladrar "¡Hola!"'>ladrar</button>
-          <button type="button" class="snippet-chip" data-snippet='db_guardar("tabla", "clave", "valor")'>db_guardar</button>
+          <button type="button" class="snippet-chip snippet-advanced hidden" data-snippet='mientras condicion\n  \nfin'>mientras...fin</button>
+          <button type="button" class="snippet-chip snippet-advanced hidden" data-snippet='procedimiento mi_accion()\n  \nfin'>procedimiento</button>
+          <button type="button" class="snippet-chip snippet-advanced hidden" data-snippet='función calcular(x)\n  devolver x * 2\nfin'>función</button>
+          <button type="button" class="snippet-chip snippet-advanced hidden" data-snippet='db_guardar("tabla", "clave", "valor")'>db_guardar</button>
+          <button type="button" class="snippet-chip snippet-advanced hidden" data-snippet='importar "geometria"'>importar</button>
+          <button id="btnToggleSnippets" type="button" class="snippet-more-btn" aria-expanded="false">+ Más bloques</button>
         </div>
 
         <div class="editor-container">
           <div id="editorGutter" class="editor-gutter" aria-hidden="true"></div>
           <div class="editor-backdrop-wrap">
             <div id="editorHighlights" class="editor-highlights" aria-hidden="true"></div>
+            <pre id="editorSyntaxLayer" class="editor-syntax-layer" aria-hidden="true"></pre>
             <textarea
               id="codeEditor"
               class="code-textarea"
@@ -116,6 +212,7 @@
               autocorrect="off"
               aria-label="Editor de código en español"
             ></textarea>
+            <div id="editorAutocomplete" class="editor-autocomplete hidden" role="listbox" aria-label="Sugerencias de código"></div>
           </div>
         </div>
 
@@ -145,23 +242,28 @@
           <div id="errorSnippet" class="error-code-snippet hidden"></div>
           <div id="errorSuggestion" class="error-suggestion"></div>
           <div id="errorTip" class="error-tip hidden"></div>
+          <div class="error-report-row">
+            <span>¿Crees que encontraste un fallo en Lili Code?</span>
+            <button id="btnReportFromError" type="button" class="link-btn">Avísanos en el tablón</button>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- COLUMNA DERECHA: Lienzo + Consola/Base de Datos + Pestañas de Traducción -->
-    <section class="col-right">
+    <section id="colRight" class="col-right">
 
       <!-- Parte superior: Lienzo Tortuga y Consola / Base de Datos -->
-      <div class="stage-top">
+      <div id="stageTop" class="stage-top">
 
         <!-- Panel Lienzo -->
-        <div class="panel">
+        <div id="panelCanvas" class="panel">
           <div class="panel-header">
             <div class="panel-title">🐾 Lienzo de Lili</div>
-            <div style="display: flex; gap: 5px;">
+            <div class="panel-header-actions">
               <button id="btnToggleGrid" type="button" class="btn btn-sm">Cuadrícula: Sí</button>
               <button id="btnClearCanvas" type="button" class="btn btn-sm">Limpiar</button>
+              <button type="button" class="btn btn-sm btn-panel-hide" data-hide-panel="canvas" title="Ocultar ventana Lienzo de Lili" aria-label="Ocultar ventana Lienzo de Lili">−</button>
             </div>
           </div>
           <div class="canvas-wrapper">
@@ -171,7 +273,7 @@
         </div>
 
         <!-- Panel Consola Interactiva y Base de Datos LiliDB -->
-        <div class="panel">
+        <div id="panelConsole" class="panel">
           <div class="panel-header">
             <div class="tabs-bar" role="tablist">
               <button id="tabConsoleBtn" type="button" class="tab-btn active">Consola</button>
@@ -179,7 +281,10 @@
                 Base de Datos <span id="dbCountPill" class="count-pill">0</span>
               </button>
             </div>
-            <button id="btnClearConsole" type="button" class="btn btn-sm">Borrar consola</button>
+            <div class="panel-header-actions">
+              <button id="btnClearConsole" type="button" class="btn btn-sm">Borrar consola</button>
+              <button type="button" class="btn btn-sm btn-panel-hide" data-hide-panel="console" title="Ocultar ventana Consola y Base de Datos" aria-label="Ocultar ventana Consola y Base de Datos">−</button>
+            </div>
           </div>
 
           <!-- Vista Consola -->
@@ -196,13 +301,16 @@
           <div id="dbView" class="db-view hidden">
             <div class="db-toolbar">
               <select id="dbTableSelect" class="db-select" aria-label="Tabla activa"></select>
-              <div style="display: flex; gap: 4px; flex-wrap: wrap;">
-                <button id="btnDbNewTable" type="button" class="btn btn-sm">+ Tabla</button>
-                <button id="btnDbExport" type="button" class="btn btn-sm" title="Descargar base de datos como JSON">Exportar</button>
-                <button id="btnDbImport" type="button" class="btn btn-sm" title="Cargar base de datos JSON">Importar</button>
-                <button id="btnDbClearAll" type="button" class="btn btn-sm">Vaciar</button>
-                <input id="dbImportInput" type="file" accept=".json" hidden />
-              </div>
+              <details class="subtle-menu">
+                <summary class="btn btn-sm">Opciones ▾</summary>
+                <div class="subtle-menu-popover">
+                  <button id="btnDbNewTable" type="button" class="dropdown-item btn-sm">+ Nueva tabla</button>
+                  <button id="btnDbExport" type="button" class="dropdown-item btn-sm" title="Descargar base de datos como JSON">⬇ Exportar JSON</button>
+                  <button id="btnDbImport" type="button" class="dropdown-item btn-sm" title="Cargar base de datos JSON">📂 Importar JSON</button>
+                  <button id="btnDbClearAll" type="button" class="dropdown-item dropdown-item-danger btn-sm">🗑 Vaciar todo</button>
+                </div>
+              </details>
+              <input id="dbImportInput" type="file" accept=".json" hidden />
             </div>
 
             <div class="db-add-form">
@@ -217,7 +325,7 @@
       </div>
 
       <!-- Parte inferior: Traducción en vivo a Lenguajes Reales -->
-      <div class="panel panel-translations">
+      <div id="panelTranslations" class="panel panel-translations">
         <div class="panel-header">
           <div id="langTabs" class="tabs-bar" role="tablist" aria-label="Lenguajes traducidos">
             <button type="button" class="tab-btn active" data-lang="js">JavaScript</button>
@@ -225,9 +333,10 @@
             <button type="button" class="tab-btn" data-lang="php">PHP</button>
             <button type="button" class="tab-btn" data-lang="c">C</button>
           </div>
-          <div style="display: flex; gap: 6px;">
+          <div class="panel-header-actions">
             <button id="btnCopyTarget" type="button" class="btn btn-sm">Copiar</button>
             <button id="btnDownloadTarget" type="button" class="btn btn-sm">Exportar código</button>
+            <button type="button" class="btn btn-sm btn-panel-hide" data-hide-panel="translations" title="Ocultar ventana Traducciones" aria-label="Ocultar ventana Traducciones">−</button>
           </div>
         </div>
 
@@ -406,6 +515,148 @@
     </div>
   </div>
 
+  <!-- Modal: Acerca de Lili Code (Créditos y Licencia) -->
+  <div id="aboutModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="aboutModalTitle" class="modal-title">🐾 Acerca de Lili Code</h3>
+        <button id="btnCloseAbout" type="button" class="btn btn-sm">✕ Cerrar</button>
+      </div>
+      <div id="aboutModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Tablón Amigable de Comentarios y Reporte de Errores -->
+  <div id="boardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="boardModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 id="boardModalTitle" class="modal-title">💬 Tablón de Comentarios y Ayuda</h3>
+          <span id="boardPublicStatsPill" class="public-stats-pill" title="Actividad acumulada en Lili Code">✨ 0 ejecuciones • 0 descargas</span>
+        </div>
+        <button id="btnCloseBoard" type="button" class="btn btn-sm">✕ Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <div id="boardOfflineBanner" class="board-offline-banner hidden">
+          Estás usando Lili Code sin conexión a un servidor PHP. Tus mensajes se guardan en este equipo; al subir la carpeta a tu hosting web, el tablón será compartido para todos.
+        </div>
+
+        <!-- Formulario simple y acogedor (sin pedir correo ni datos sensibles) -->
+        <form id="boardPostForm" class="board-form-card" novalidate>
+          <div class="board-kind-switch" role="radiogroup" aria-label="Tipo de mensaje">
+            <button type="button" class="board-kind-btn active" data-post-kind="comentario">💬 Dejar comentario o idea</button>
+            <button type="button" class="board-kind-btn" data-post-kind="error">🐞 Reportar un problema</button>
+          </div>
+
+          <div class="board-author-row">
+            <input
+              id="boardAuthorInput"
+              type="text"
+              class="db-input"
+              maxlength="45"
+              placeholder="Tu nombre o apodo (opcional)"
+              aria-label="Tu nombre o apodo"
+            />
+            <select id="boardRoleSelect" class="db-select" aria-label="Tu perfil">
+              <option value="estudiante">Soy estudiante</option>
+              <option value="docente">Soy docente</option>
+              <option value="visitante">Visitante</option>
+            </select>
+            <!-- Honeypot anti-bots invisible -->
+            <input id="boardHoneypotInput" type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          </div>
+
+          <textarea
+            id="boardMessageInput"
+            class="board-textarea"
+            rows="3"
+            maxlength="1500"
+            placeholder="Cuéntanos qué creaste con Lili, qué te gustaría mejorar o qué duda tuviste..."
+            aria-label="Mensaje para el tablón"
+            required
+          ></textarea>
+
+          <label id="boardAttachCtxWrap" class="board-ctx-check hidden">
+            <input id="boardAttachCtxCheck" type="checkbox" checked />
+            <span>Adjuntar versión y aviso actual del editor para ayudar a resolver el problema</span>
+          </label>
+
+          <div class="board-form-footer">
+            <span id="boardFormStatus" class="board-form-status" aria-live="polite"></span>
+            <button id="btnSubmitBoardPost" type="submit" class="btn btn-primary">Publicar en el tablón</button>
+          </div>
+        </form>
+
+        <!-- Barra de filtro limpio + acceso discreto a moderación -->
+        <div class="board-feed-toolbar">
+          <div id="boardFilterTabs" class="tabs-bar" role="tablist" aria-label="Filtrar tablón">
+            <button type="button" class="tab-btn active" data-board-filter="all">Todos</button>
+            <button type="button" class="tab-btn" data-board-filter="comentario">💬 Comentarios</button>
+            <button type="button" class="tab-btn" data-board-filter="error">🐞 Problemas</button>
+          </div>
+          <button id="btnOpenAdminFromBoard" type="button" class="link-btn link-btn-muted">🔒 Moderación y métricas</button>
+        </div>
+
+        <div id="boardPostsList" class="board-posts-list" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Compartir Programa por URL (Playground Online) -->
+  <div id="shareModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-box" style="max-width:620px;">
+      <div class="modal-header">
+        <h3 id="shareModalTitle" class="modal-title">🔗 Compartir Programa por Enlace</h3>
+        <button id="btnCloseShare" type="button" class="btn btn-sm">✕ Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;font-size:0.84rem;color:var(--text-muted);line-height:1.45;">
+          Envía este enlace a tu docente, compañeros o amigos. Al abrirlo verán una copia lista para probar (sin borrar el trabajo que ellos tuvieran en su navegador).
+        </p>
+
+        <div class="board-kind-switch" role="radiogroup" aria-label="Modo del enlace compartido">
+          <button type="button" class="board-kind-btn active" data-share-mode="editor">✏️ Abrir en el Editor (Playground)</button>
+          <button type="button" class="board-kind-btn" data-share-mode="player">▶ Abrir en Modo Juego (pantalla limpia)</button>
+        </div>
+
+        <label class="board-ctx-check">
+          <input id="shareAutoRunCheck" type="checkbox" checked />
+          <span>Ejecutar el programa automáticamente apenas se abra el enlace</span>
+        </label>
+
+        <div class="share-url-box">
+          <input
+            id="shareUrlOutput"
+            type="text"
+            class="db-input share-url-input"
+            readonly
+            aria-label="Enlace para compartir"
+          />
+          <button id="btnCopyShareUrl" type="button" class="btn btn-primary">📋 Copiar enlace</button>
+        </div>
+
+        <div class="share-actions-footer">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button id="btnMakeShortUrl" type="button" class="btn btn-sm">✨ Crear enlace corto (?p=...)</button>
+            <button id="btnOpenSharePreview" type="button" class="btn btn-sm">↗ Abrir vista previa</button>
+          </div>
+          <span id="shareStatusMsg" class="board-form-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Panel Protegido de Métricas de Uso Online, Descargas y Moderación -->
+  <div id="adminMetricsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="adminMetricsModalTitle">
+    <div class="modal-box modal-box-wide">
+      <div class="modal-header">
+        <h3 id="adminMetricsModalTitle" class="modal-title">📊 Métricas Online, Descargas y Moderación</h3>
+        <button id="btnCloseAdminMetrics" type="button" class="btn btn-sm">✕ Cerrar</button>
+      </div>
+      <div id="adminMetricsModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
   <!-- Carga modular 100% local (compatible con doble clic en index.html sin servidor) -->
   <script src="src/version.js"></script>
   <script src="src/compiler/errors.js"></script>
@@ -426,7 +677,10 @@
   <script src="src/runtime/turtle-canvas.js"></script>
   <script src="src/runtime/worker-runner.js"></script>
   <script src="src/runtime/version-control.js"></script>
+  <script src="src/runtime/community-client.js"></script>
+  <script src="src/runtime/playground-share.js"></script>
   <script src="src/examples/catalog.js"></script>
+  <script src="src/ui/editor-assist.js"></script>
   <script src="src/ui/app.js"></script>
 </body>
 </html>

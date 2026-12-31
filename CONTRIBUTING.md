@@ -108,3 +108,9 @@ git push -u origin main develop --tags
 ```
 
 Cada vez que envíes una etiqueta `v*.*.*` (`git push origin --tags`), el pipeline de **Release** compilará, verificará los 4 lenguajes y publicará automáticamente el paquete ZIP y `lili-runtime-vX.Y.Z.js` en la pestaña **Releases**.
+
+---
+
+## 7. Autor y Contacto
+
+- **Autor y mantenedor:** Rodrigo Corvalán ([rcorvalan@adecua.cl](mailto:rcorvalan@adecua.cl))

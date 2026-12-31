@@ -1,0 +1,144 @@
+// ============================================================================
+// PROYECTO FINAL DE GRADUACIÓN — CURSO COMPLETO EN LENGUAJE LILI
+// "Misión Estelar Lili-1: Control de Vuelo, Simulación y Diploma"
+// ============================================================================
+// Integra los 10 módulos del curso en una sola aplicación real:
+//   • Módulos 1-3: Secuencia, variables, entrada interactiva, matemáticas y texto.
+//   • Módulos 4-6: Lógica booleana, decisiones, ciclos `repetir` y `mientras`.
+//   • Módulos 7-8: Procedimientos, funciones propias y 4 librerías (`importar`).
+//   • Módulos 9-10: Persistencia CRUD en `LiliDB` y tipado limpio compatible con C.
+
+importar "geometria"
+importar "matematicas"
+importar "juegos"
+importar "academia"
+
+procedimiento dibujar_panel_mision(altura_actual, combustible_actual, paso_num)
+  alt = altura_actual * 1
+  comb = combustible_actual * 1
+  paso = paso_num * 1
+
+  limpiar_lienzo
+
+  // Superficie del planeta (base verde)
+  grosor_lapiz 5
+  color "verde"
+  levantar_lapiz
+  ir_a(-180, -100)
+  bajar_lapiz
+  ir_a(180, -100)
+
+  // Estrella guía en el cielo
+  grosor_lapiz 2
+  color "dorado"
+  levantar_lapiz
+  ir_a(-145, 95)
+  bajar_lapiz
+  estrella(28)
+
+  // Barra lateral izquierda de combustible
+  grosor_lapiz 10
+  si comb > 30
+    color "celeste"
+  sino
+    color "rojo"
+  fin
+  levantar_lapiz
+  ir_a(-155, -80)
+  bajar_lapiz
+  ir_a(-155, -80 + limitar(comb * 1.4, 0, 140))
+
+  // Nave Lili en su altura proporcional
+  nave_y = -85 + limitar(alt * 1.7, 0, 175)
+  grosor_lapiz 3
+  color "azul"
+  levantar_lapiz
+  ir_a(-18, nave_y)
+  bajar_lapiz
+  ir_a(18, nave_y)
+  ir_a(0, nave_y + 34)
+  ir_a(-18, nave_y)
+
+  levantar_lapiz
+  ir_a(0, nave_y - 18)
+  ladrar "T+" + a_texto(paso) + "s | Alt:" + a_texto(redondear(alt)) + "m | Comb:" + a_texto(redondear(comb))
+fin
+
+función calcular_impulso_valido(empuje_pedido, combustible_disponible)
+  pedido = limitar(empuje_pedido * 1, 0, 25)
+  disp = maximo(0, combustible_disponible * 1)
+  devolver minimo(pedido, disp)
+fin
+
+mostrar "========================================================"
+mostrar "  PROYECTO FINAL — MISIÓN ESTELAR LILI-1 (GRADUACIÓN)"
+mostrar "========================================================"
+
+piloto = obtener_estudiante_academia()
+si longitud(piloto) == 0
+  piloto = preguntar "Nombre del comandante de misión:"
+  si longitud(piloto) == 0
+    piloto = "Comandante Lili"
+  fin
+  guardar_estudiante_academia(piloto)
+fin
+
+mostrar "¡Bienvenido/a a bordo, " + piloto + "!"
+mostrar "Objetivo: Aterriza suavemente (altura = 0 con velocidad de caída <= 12 m/s)."
+mostrar ""
+
+altura = 100
+velocidad = 14
+combustible = 90
+segundo = 0
+
+mientras altura > 0
+  dibujar_panel_mision(altura, combustible, segundo)
+  mostrar "T+" + a_texto(segundo) + "s -> Altura: " + a_texto(redondear(altura)) + " m | Caída: " + a_texto(redondear(velocidad)) + " m/s | Combustible: " + a_texto(redondear(combustible))
+
+  si combustible > 0
+    pedido = a_numero(preguntar "¿Cuánto empuje de frenado aplicas (0 a 25)?")
+  sino
+    mostrar "¡Sin combustible! Descenso en caída libre..."
+    pedido = 0
+  fin
+
+  empuje = calcular_impulso_valido(pedido, combustible)
+  combustible = combustible - empuje
+
+  // Física discreta: gravedad lunar/planeta ligero (6 m/s^2) menos empuje
+  velocidad = velocidad + 6 - (empuje * 0.8)
+  si velocidad < -5
+    velocidad = -5
+  fin
+  altura = altura - velocidad
+  si altura < 0
+    altura = 0
+  fin
+  segundo = segundo + 1
+fin
+
+dibujar_panel_mision(0, combustible, segundo)
+mostrar ""
+
+puntaje_mision = 0
+si velocidad <= 12
+  puntaje_mision = redondear(60 + (combustible * 0.5))
+  mostrar "¡ATERRIZAJE PERFECTO, " + mayusculas(piloto) + "!"
+  mostrar "Velocidad de contacto: " + a_texto(redondear(velocidad)) + " m/s | Puntaje: " + a_texto(puntaje_mision)
+sino
+  puntaje_mision = 30
+  mostrar "Aterrizaje brusco a " + a_texto(redondear(velocidad)) + " m/s. ¡La nave resistió pero puedes mejorar!"
+fin
+
+guardar_record("mision_graduacion_lili", piloto, puntaje_mision)
+db_guardar("curso_lili_perfil", "proyecto_final", a_texto(puntaje_mision) + " pts")
+
+mostrar ""
+mostrar "Récord histórico de " + piloto + ": " + a_texto(obtener_record("mision_graduacion_lili", piloto)) + " pts"
+db_mostrar("mision_graduacion_lili")
+
+total_academia = sumar_puntos_curso(10) + puntaje_mision
+dibujar_diploma_academia(piloto, total_academia)
+mostrar ""
+mostrar "¡Felicidades por completar el Proyecto Final del Curso de Programación en Lili!"

@@ -1,0 +1,53 @@
+// ============================================================================
+// CURSO DE PROGRAMACIÓN EN LENGUAJE LILI — MÓDULO 4
+// Tema: Lógica Booleana y Toma de Decisiones (`si`, `sino si`, `sino`)
+// ============================================================================
+// Objetivos:
+//   1. Diferenciar claramente asignar (=) de comparar (==).
+//   2. Combinar condiciones usando los operadores lógicos `y`, `o`, `no`.
+//   3. Controlar el flujo del programa con `si ... sino si ... sino ... fin`.
+
+importar "academia"
+
+mostrar_banner_modulo(4, "Lógica Booleana y Decisiones")
+
+mostrar "Regla de oro:"
+mostrar "  • Un solo '=' GUARDA un valor:       nota = 65"
+mostrar "  • Doble '==' COMPARA dos valores:    si nota == 65"
+mostrar ""
+
+puntaje = a_numero(preguntar "Ingresa un puntaje de prueba (0 a 100):")
+tiene_bono = verdadero
+
+si puntaje >= 90 y tiene_bono
+  mostrar "Resultado: ¡Nivel ORO con honores!"
+  dibujar_bifurcacion_decision(verdadero)
+sino si puntaje >= 60
+  mostrar "Resultado: ¡Aprobado! Seguiste el camino positivo."
+  dibujar_bifurcacion_decision(verdadero)
+sino
+  mostrar "Resultado: En progreso. ¡Practiquemos un poco más!"
+  dibujar_bifurcacion_decision(falso)
+fin
+
+// Tabla rápida de lógica booleana
+mostrar ""
+mostrar "Lógica booleana en acción:"
+mostrar "  verdadero y falso  -> " + a_texto(verdadero y falso)
+mostrar "  verdadero o falso  -> " + a_texto(verdadero o falso)
+mostrar "  no falso           -> " + a_texto(no falso)
+
+mostrar_puente_lenguajes("En JS y PHP 'y/o/no' son &&, ||, !; en Python se escriben and, or, not y 'sino si' es elif.", "En C también se usa if / else if / else con &&, ||, ! y llaves { ... } en vez de fin.")
+
+// 🔧 LABORATORIO PARA EDITAR:
+// 1. Cambia tiene_bono = falso y vuelve a probar con puntaje 95.
+// 2. Agrega un caso 'sino si puntaje < 0 o puntaje > 100' para avisar "Puntaje fuera de rango".
+// 3. Prueba qué pasa en la pestaña C si comparas un número con un texto.
+
+// --- AUTOEVALUACIÓN DEL MÓDULO 4 ---
+mostrar "--- Reto de comprobación del Módulo 4 ---"
+pts = evaluar_reto_texto("¿Qué operador de dos símbolos se usa en Lili para preguntar si dos valores son iguales?", "==", "Un solo '=' sirve para guardar. Para comparar se repite el mismo símbolo dos veces.")
+
+registrar_logro_modulo(4, pts)
+mostrar "Puntaje guardado para Módulo 4: " + a_texto(pts) + " / 10"
+dibujar_barra_progreso_curso(contar_modulos_aprobados(10), 10)

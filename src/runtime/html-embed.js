@@ -582,6 +582,7 @@
 
       setRunningState(true);
       printLine(`🐾 Ejecutando ${mainFileName}...`, 'sys');
+      notificarUsoReproductorOnline(mainFileName);
 
       runner.run({
         workerCode: compiled.workerCode,
@@ -794,6 +795,25 @@
   }
 
   /**
+   * Notifica de forma silenciosa y asíncrona una ejecución en el reproductor web
+   * si el servidor dispone de `api/index.php` (sin errores cuando se usa offline).
+   */
+  function notificarUsoReproductorOnline(fileName) {
+    try {
+      if (typeof window === 'undefined' || typeof fetch !== 'function') return;
+      const baseHref = (loaderScriptEl && loaderScriptEl.src) ? loaderScriptEl.src : window.location.href;
+      if (!/^https?:/i.test(baseHref)) return;
+      const apiUrl = new URL('api/index.php?action=track', baseHref).href;
+      fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event: 'player_run', target: String(fileName || 'programa.lili').slice(0, 80) }),
+        keepalive: true
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
+  /**
    * Auto-arranque al cargar una página HTML externa que incluya `lili.js`.
    */
   async function autoIniciarDesdeHTML() {
@@ -818,9 +838,11 @@
     ].map(s => s.trim()).filter(Boolean);
 
     const liliScripts = Array.from(document.querySelectorAll('script[type="text/lili"], script[type="application/lili"]'));
+    const shareHelper = LiliCode.PlaygroundShare || null;
+    const sharedInfo = shareHelper ? shareHelper.extractShareFromLocation(window.location) : null;
 
-    // Si no hay data-src, ni ?src=, ni etiquetas <script type="text/lili">, ni modo reproductor, salir en silencio
-    if (!targetSrc && liliScripts.length === 0 && !isPlayerPage) {
+    // Si no hay data-src, ni ?src=, ni enlace compartido, ni etiquetas <script type="text/lili">, ni modo reproductor, salir en silencio
+    if (!targetSrc && !sharedInfo && liliScripts.length === 0 && !isPlayerPage) {
       return;
     }
 
@@ -835,6 +857,38 @@
       consoleSelector,
       fileName: targetSrc ? targetSrc.split('/').pop() : 'programa.lili'
     });
+
+    // 0. Si la URL contiene un programa compartido Playground (`#lili=...` o `?p=<slug>`)
+    if (sharedInfo && shareHelper) {
+      try {
+        let sharedPayload = null;
+        if (sharedInfo.type === 'inline') {
+          sharedPayload = await shareHelper.decodePlaygroundPayload(sharedInfo.token);
+        } else if (sharedInfo.type === 'short' && typeof fetch === 'function') {
+          const baseHref = (loaderScriptEl && loaderScriptEl.src) ? loaderScriptEl.src : window.location.href;
+          const apiUrl = new URL(`api/index.php?action=share_get&id=${encodeURIComponent(sharedInfo.slug)}`, baseHref).href;
+          const res = await fetch(apiUrl);
+          const data = await res.json();
+          if (data && data.ok && data.share) {
+            sharedPayload = data.share;
+          }
+        }
+
+        if (sharedPayload && sharedPayload.code) {
+          if (Array.isArray(sharedPayload.libraries)) {
+            for (const lib of sharedPayload.libraries) {
+              if (lib && lib.name && lib.code) {
+                controller.addLibrary(lib.name, lib.code, true);
+              }
+            }
+          }
+          await cargarDependenciasRemotas(sharedPayload.code, window.location.href, controller.librariesMap);
+          controller.setMainProgram(sharedPayload.fileName || 'compartido.lili', sharedPayload.code);
+          controller.run();
+          return;
+        }
+      } catch (_) {}
+    }
 
     // 1. Cargar librerías declaradas en `data-libs` / `?libs=`
     for (const libUrl of rawLibsList) {

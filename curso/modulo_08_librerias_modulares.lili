@@ -1,0 +1,77 @@
+// ============================================================================
+// CURSO DE PROGRAMACIÓN EN LENGUAJE LILI — MÓDULO 8
+// Tema: Reutilización de Código y Librerías Modulares (`.lili` e `importar`)
+// ============================================================================
+// Objetivos:
+//   1. Combinar librerías estándar usando `importar` al inicio del archivo.
+//   2. Usar `geometria`, `matematicas`, `juegos` y `academia` en un solo proyecto.
+//   3. Aprender a crear y adjuntar tus propias librerías `.lili`.
+
+importar "geometria"
+importar "matematicas"
+importar "juegos"
+importar "academia"
+
+mostrar_banner_modulo(8, "Librerías Modulares (.lili)")
+
+mostrar "Con 'importar' no necesitas reescribir funciones que ya funcionan."
+mostrar "Lili Code incluye 4 librerías estándar:"
+mostrar "  • geometria   -> cuadrado, triangulo, poligono, estrella, circulo"
+mostrar "  • matematicas -> promedio, es_par, es_impar, limitar, hipotenusa, porcentaje"
+mostrar "  • juegos      -> lanzar_dado, lanzar_moneda, guardar_record, obtener_record"
+mostrar "  • academia    -> banners, pizarra visual, evaluadores y progreso en LiliDB"
+mostrar ""
+
+// Usamos funciones de 'juegos' y 'matematicas'
+dado_a = lanzar_dado(6)
+dado_b = lanzar_dado(6)
+suma_dados = dado_a + dado_b
+media_dados = promedio(dado_a, dado_b)
+moneda = lanzar_moneda()
+
+mostrar "Dados lanzados: " + a_texto(dado_a) + " y " + a_texto(dado_b)
+mostrar "Suma: " + a_texto(suma_dados) + " | Promedio: " + a_texto(media_dados)
+mostrar "¿Suma par?: " + a_texto(es_par(suma_dados)) + " | Moneda: " + moneda
+mostrar "Hipotenusa de catetos 6 y 8: " + a_texto(hipotenusa(6, 8))
+mostrar "Porcentaje (18 de 20): " + a_texto(porcentaje(18, 20)) + "%"
+
+// Usamos procedimientos de 'geometria' para componer una escena
+limpiar_lienzo
+grosor_lapiz 3
+
+levantar_lapiz
+ir_a(-145, 25)
+bajar_lapiz
+color "azul"
+estrella(85)
+
+levantar_lapiz
+ir_a(-15, 35)
+bajar_lapiz
+color "morado"
+poligono(6, 42)
+
+levantar_lapiz
+ir_a(105, 55)
+bajar_lapiz
+color "turquesa"
+circulo(35)
+
+levantar_lapiz
+ir_a(0, -85)
+ladrar "¡4 librerías trabajando juntas!"
+
+mostrar_puente_lenguajes("Equivale a 'import' en JS/Python y 'require_once' en PHP.", "En C equivale a '#include \"libreria.h\"'; Lili enlaza el AST completo antes de generar C.")
+
+// 🔧 LABORATORIO PARA EDITAR:
+// 1. Abre el menú '⚙ Herramientas -> 📦 Librerías (.lili)' y crea una librería propia.
+// 2. Agrega en este dibujo un triangulo(70) de color "rojo" usando la librería geometria.
+// 3. Usa guardar_record("mini_torneo", "TuNombre", suma_dados) y mira la pestaña Base de Datos.
+
+// --- AUTOEVALUACIÓN DEL MÓDULO 8 ---
+mostrar "--- Reto de comprobación del Módulo 8 ---"
+pts = evaluar_reto_texto("¿Qué instrucción se escribe arriba del todo en Lili para cargar una librería?", "importar", "Mira las primeras 4 líneas de este archivo.")
+
+registrar_logro_modulo(8, pts)
+mostrar "Puntaje guardado para Módulo 8: " + a_texto(pts) + " / 10"
+dibujar_barra_progreso_curso(contar_modulos_aprobados(10), 10)

@@ -14,8 +14,17 @@
   'use strict';
 
   const DRAFT_STORAGE_KEY = 'lilicode_draft_code_v1';
+  const DRAFT_FILE_STORAGE_KEY = 'lilicode_draft_file_v1';
   const LIBS_STORAGE_KEY = 'lilicode_attached_libs_v1';
   const CDN_URL_STORAGE_KEY = 'lilicode_cdn_url_v1';
+  const PANELS_STORAGE_KEY = 'lilicode_visible_panels_v1';
+
+  const PANELS_META = [
+    { id: 'editor', title: 'Editor de código', label: '📝 Editor de código', shortLabel: '📝 Editor', mview: 'editor' },
+    { id: 'canvas', title: 'Lienzo de Lili', label: '🐾 Lienzo de Lili', shortLabel: '🐾 Lienzo de Lili', mview: 'ejecucion' },
+    { id: 'console', title: 'Consola y Base de Datos', label: '💻 Consola y Base de Datos', shortLabel: '💻 Consola / BD', mview: 'ejecucion' },
+    { id: 'translations', title: 'Traducciones', label: '🔄 Traducciones', shortLabel: '🔄 Traducciones', mview: 'traduccion' }
+  ];
 
   const LANG_META = {
     js: {
@@ -58,6 +67,19 @@
       formatearFechaVersion,
       describirTipoVersion
     } = root.LiliCode.VersionControl;
+    const {
+      CommunityClient,
+      formatearFechaCorta
+    } = root.LiliCode.Community || {};
+    const {
+      encodePlaygroundPayload,
+      decodePlaygroundPayload,
+      buildPlaygroundUrl,
+      extractShareFromLocation
+    } = root.LiliCode.PlaygroundShare || {};
+    const {
+      EditorAssistController
+    } = root.LiliCode.EditorAssist || {};
     const projectVersionMeta = root.LiliCode.Version || {
       VERSION: '1.2.0',
       BUILD_NUMBER: 3,
@@ -68,13 +90,32 @@
 
     // --- Elementos DOM ---
     const workspaceEl = document.getElementById('workspace');
+    const colEditorEl = document.getElementById('colEditor');
+    const colRightEl = document.getElementById('colRight');
+    const stageTopEl = document.getElementById('stageTop');
+    const panelEditorEl = document.getElementById('panelEditor');
+    const panelCanvasEl = document.getElementById('panelCanvas');
+    const panelConsoleEl = document.getElementById('panelConsole');
+    const panelTranslationsEl = document.getElementById('panelTranslations');
+    const windowsDropdown = document.getElementById('windowsDropdown');
+    const btnWindowsMenu = document.getElementById('btnWindowsMenu');
+    const windowsDropdownMenu = document.getElementById('windowsDropdownMenu');
+    const windowsCountPill = document.getElementById('windowsCountPill');
+    const btnShowAllPanels = document.getElementById('btnShowAllPanels');
+    const hiddenPanelsBar = document.getElementById('hiddenPanelsBar');
+    const hiddenPanelsChips = document.getElementById('hiddenPanelsChips');
+    const btnRestoreAllBar = document.getElementById('btnRestoreAllBar');
     const liliBrandMascot = document.getElementById('liliBrandMascot');
     const liliMoodPill = document.getElementById('liliMoodPill');
     const btnProjectVersion = document.getElementById('btnProjectVersion');
     const currentFileLabel = document.getElementById('currentFileLabel');
     const editorVersionStatus = document.getElementById('editorVersionStatus');
+    const btnUndo = document.getElementById('btnUndo');
+    const btnRedo = document.getElementById('btnRedo');
     const btnQuickSnapshot = document.getElementById('btnQuickSnapshot');
     const editorEl = document.getElementById('codeEditor');
+    const syntaxLayerEl = document.getElementById('editorSyntaxLayer');
+    const autocompleteEl = document.getElementById('editorAutocomplete');
     const gutterEl = document.getElementById('editorGutter');
     const highlightsEl = document.getElementById('editorHighlights');
     const cursorPosBadge = document.getElementById('cursorPosBadge');
@@ -89,6 +130,7 @@
 
     const btnRun = document.getElementById('btnRun');
     const btnStop = document.getElementById('btnStop');
+    const btnCourse = document.getElementById('btnCourse');
     const btnExamples = document.getElementById('btnExamples');
     const btnLibs = document.getElementById('btnLibs');
     const libsCountPill = document.getElementById('libsCountPill');
@@ -181,11 +223,67 @@
     const btnCloseProjectVersion = document.getElementById('btnCloseProjectVersion');
     const projectVersionModalBody = document.getElementById('projectVersionModalBody');
 
+    const btnAbout = document.getElementById('btnAbout');
+    const aboutModal = document.getElementById('aboutModal');
+    const btnCloseAbout = document.getElementById('btnCloseAbout');
+    const aboutModalBody = document.getElementById('aboutModalBody');
+
+    // --- Elementos de Interfaz Simplificada, Tablón y Métricas ---
+    const toolsDropdown = document.getElementById('toolsDropdown');
+    const btnToolsMenu = document.getElementById('btnToolsMenu');
+    const toolsDropdownMenu = document.getElementById('toolsDropdownMenu');
+    const btnDownloadRuntime = document.getElementById('btnDownloadRuntime');
+    const btnAdminMetrics = document.getElementById('btnAdminMetrics');
+    const btnToggleSnippets = document.getElementById('btnToggleSnippets');
+    const btnReportFromError = document.getElementById('btnReportFromError');
+
+    const btnBoard = document.getElementById('btnBoard');
+    const boardCountPill = document.getElementById('boardCountPill');
+    const boardModal = document.getElementById('boardModal');
+    const btnCloseBoard = document.getElementById('btnCloseBoard');
+    const boardPublicStatsPill = document.getElementById('boardPublicStatsPill');
+    const boardOfflineBanner = document.getElementById('boardOfflineBanner');
+    const boardPostForm = document.getElementById('boardPostForm');
+    const boardAuthorInput = document.getElementById('boardAuthorInput');
+    const boardRoleSelect = document.getElementById('boardRoleSelect');
+    const boardHoneypotInput = document.getElementById('boardHoneypotInput');
+    const boardMessageInput = document.getElementById('boardMessageInput');
+    const boardAttachCtxWrap = document.getElementById('boardAttachCtxWrap');
+    const boardAttachCtxCheck = document.getElementById('boardAttachCtxCheck');
+    const boardFormStatus = document.getElementById('boardFormStatus');
+    const btnSubmitBoardPost = document.getElementById('btnSubmitBoardPost');
+    const boardFilterTabs = document.getElementById('boardFilterTabs');
+    const btnOpenAdminFromBoard = document.getElementById('btnOpenAdminFromBoard');
+    const boardPostsList = document.getElementById('boardPostsList');
+
+    const adminMetricsModal = document.getElementById('adminMetricsModal');
+    const btnCloseAdminMetrics = document.getElementById('btnCloseAdminMetrics');
+    const adminMetricsModalBody = document.getElementById('adminMetricsModalBody');
+
+    // --- Elementos de Enlaces Compartibles (Playground) y PWA ---
+    const btnShare = document.getElementById('btnShare');
+    const shareModal = document.getElementById('shareModal');
+    const btnCloseShare = document.getElementById('btnCloseShare');
+    const shareAutoRunCheck = document.getElementById('shareAutoRunCheck');
+    const shareUrlOutput = document.getElementById('shareUrlOutput');
+    const btnCopyShareUrl = document.getElementById('btnCopyShareUrl');
+    const btnMakeShortUrl = document.getElementById('btnMakeShortUrl');
+    const btnOpenSharePreview = document.getElementById('btnOpenSharePreview');
+    const shareStatusMsg = document.getElementById('shareStatusMsg');
+
+    const btnInstallPwa = document.getElementById('btnInstallPwa');
+    const pwaStatusPill = document.getElementById('pwaStatusPill');
+
     // --- Instancias de motor ---
     const db = new LiliDBEngine();
     const turtle = new TurtleCanvas(canvasEl);
     const runner = new WorkerRunner();
     const versionStore = new VersionHistoryStore();
+    const community = CommunityClient ? new CommunityClient() : null;
+    let editorAssist = null;
+    let activeShareMode = 'editor';
+    let currentShortSlug = '';
+    let deferredInstallPrompt = null;
 
     // --- Estado de la UI ---
     let activeLang = 'js';
@@ -196,6 +294,186 @@
     let currentFileName = 'programa.lili';
     let selectedVersionId = null;
     let activeDiffMode = 'prev'; // 'prev' | 'current'
+    let activeBoardKind = 'comentario';
+    let activeBoardFilter = 'all';
+    let replyingPostId = null;
+    let panelsVisibility = {
+      editor: true,
+      canvas: true,
+      console: true,
+      translations: true
+    };
+
+    function contarVentanasVisibles() {
+      let total = 0;
+      for (const m of PANELS_META) {
+        if (panelsVisibility[m.id]) total++;
+      }
+      return total;
+    }
+
+    function cargarEstadoVentanas() {
+      try {
+        const raw = localStorage.getItem(PANELS_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          const next = {
+            editor: parsed.editor !== false,
+            canvas: parsed.canvas !== false,
+            console: parsed.console !== false,
+            translations: parsed.translations !== false
+          };
+          if (next.editor || next.canvas || next.console || next.translations) {
+            panelsVisibility = next;
+          }
+        }
+      } catch (_) {}
+    }
+
+    function guardarEstadoVentanas() {
+      try {
+        localStorage.setItem(PANELS_STORAGE_KEY, JSON.stringify(panelsVisibility));
+      } catch (_) {}
+    }
+
+    function aplicarVisibilidadVentanasUI() {
+      const visibleCount = contarVentanasVisibles();
+      const rightVisibleCount =
+        (panelsVisibility.canvas ? 1 : 0) +
+        (panelsVisibility.console ? 1 : 0) +
+        (panelsVisibility.translations ? 1 : 0);
+      const stageTopVisibleCount =
+        (panelsVisibility.canvas ? 1 : 0) +
+        (panelsVisibility.console ? 1 : 0);
+
+      if (panelEditorEl) panelEditorEl.classList.toggle('hidden', !panelsVisibility.editor);
+      if (colEditorEl) colEditorEl.classList.toggle('hidden', !panelsVisibility.editor);
+
+      if (panelCanvasEl) panelCanvasEl.classList.toggle('hidden', !panelsVisibility.canvas);
+      if (panelConsoleEl) panelConsoleEl.classList.toggle('hidden', !panelsVisibility.console);
+      if (panelTranslationsEl) panelTranslationsEl.classList.toggle('hidden', !panelsVisibility.translations);
+
+      if (stageTopEl) {
+        stageTopEl.classList.toggle('hidden', stageTopVisibleCount === 0);
+        stageTopEl.classList.toggle('stage-top-single', stageTopVisibleCount === 1);
+      }
+      if (colRightEl) {
+        colRightEl.classList.toggle('hidden', rightVisibleCount === 0);
+      }
+      if (workspaceEl) {
+        workspaceEl.classList.toggle('workspace-single-col', !panelsVisibility.editor || rightVisibleCount === 0);
+      }
+
+      // Actualizar botones directos "−" en los encabezados de cada ventana
+      document.querySelectorAll('[data-hide-panel]').forEach(btn => {
+        const pid = btn.getAttribute('data-hide-panel');
+        const meta = PANELS_META.find(m => m.id === pid);
+        const isOnlyOne = Boolean(panelsVisibility[pid] && visibleCount <= 1);
+        btn.disabled = isOnlyOne;
+        btn.title = isOnlyOne
+          ? 'Debe permanecer al menos una ventana visible'
+          : `Ocultar ventana ${meta ? meta.title : ''}`.trim();
+      });
+
+      // Actualizar menú desplegable "Ventanas" en la barra superior
+      if (windowsCountPill) {
+        windowsCountPill.textContent = `${visibleCount}/${PANELS_META.length}`;
+        windowsCountPill.classList.toggle('hidden', visibleCount === PANELS_META.length);
+      }
+
+      if (windowsDropdownMenu) {
+        windowsDropdownMenu.querySelectorAll('[data-toggle-panel]').forEach(item => {
+          const pid = item.getAttribute('data-toggle-panel');
+          const isVis = Boolean(panelsVisibility[pid]);
+          const isOnlyOne = isVis && visibleCount <= 1;
+          item.setAttribute('aria-checked', isVis ? 'true' : 'false');
+          item.disabled = isOnlyOne;
+          const badge = item.querySelector('[data-panel-state]');
+          if (badge) {
+            badge.textContent = isVis ? 'Visible' : 'Oculta';
+          }
+        });
+      }
+
+      if (btnShowAllPanels) {
+        btnShowAllPanels.disabled = visibleCount === PANELS_META.length;
+      }
+
+      // Actualizar barra rápida de restauración cuando hay ventanas ocultas
+      if (hiddenPanelsBar && hiddenPanelsChips) {
+        const hiddenList = PANELS_META.filter(m => !panelsVisibility[m.id]);
+        if (hiddenList.length === 0) {
+          hiddenPanelsBar.classList.add('hidden');
+          hiddenPanelsChips.innerHTML = '';
+        } else {
+          hiddenPanelsChips.innerHTML = hiddenList.map(m =>
+            `<button type="button" class="hidden-panel-chip" data-restore-panel="${escaparAtributo(m.id)}" title="Mostrar ventana ${escaparAtributo(m.title)}">` +
+            `+ ${escaparHtml(m.shortLabel)}` +
+            `</button>`
+          ).join('');
+          hiddenPanelsBar.classList.remove('hidden');
+        }
+      }
+
+      // Sincronizar pestañas de vista móvil para no dejar una vista vacía
+      const mobileAvailability = {
+        editor: Boolean(panelsVisibility.editor),
+        ejecucion: Boolean(panelsVisibility.canvas || panelsVisibility.console),
+        traduccion: Boolean(panelsVisibility.translations)
+      };
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const mv = btn.getAttribute('data-mview');
+        if (mv && Object.prototype.hasOwnProperty.call(mobileAvailability, mv)) {
+          btn.classList.toggle('hidden', !mobileAvailability[mv]);
+        }
+      });
+      if (workspaceEl) {
+        const curMobile = workspaceEl.getAttribute('data-mobile-view') || 'editor';
+        if (!mobileAvailability[curMobile]) {
+          const fallbackView = ['editor', 'ejecucion', 'traduccion'].find(v => mobileAvailability[v]) || 'editor';
+          cambiarVistaMovil(fallbackView);
+        }
+      }
+
+      if (panelsVisibility.canvas) {
+        setTimeout(() => turtle.resizeToContainer(), 25);
+      }
+    }
+
+    function establecerVisibilidadVentana(panelId, visible) {
+      if (!Object.prototype.hasOwnProperty.call(panelsVisibility, panelId)) return false;
+      const nextVis = Boolean(visible);
+      if (!nextVis && panelsVisibility[panelId] && contarVentanasVisibles() <= 1) {
+        return false;
+      }
+      panelsVisibility[panelId] = nextVis;
+      guardarEstadoVentanas();
+      aplicarVisibilidadVentanasUI();
+      if (nextVis) {
+        const meta = PANELS_META.find(m => m.id === panelId);
+        if (meta && meta.mview) {
+          cambiarVistaMovil(meta.mview);
+        }
+      }
+      return true;
+    }
+
+    function alternarVisibilidadVentana(panelId) {
+      if (!Object.prototype.hasOwnProperty.call(panelsVisibility, panelId)) return false;
+      return establecerVisibilidadVentana(panelId, !panelsVisibility[panelId]);
+    }
+
+    function mostrarTodasLasVentanas() {
+      panelsVisibility = {
+        editor: true,
+        canvas: true,
+        console: true,
+        translations: true
+      };
+      guardarEstadoVentanas();
+      aplicarVisibilidadVentanasUI();
+    }
 
     /**
      * Estado de librerías adjuntas:
@@ -259,6 +537,13 @@
       try {
         const saved = localStorage.getItem(DRAFT_STORAGE_KEY);
         if (saved && saved.trim().length > 0) {
+          const savedFile = localStorage.getItem(DRAFT_FILE_STORAGE_KEY);
+          if (savedFile && savedFile.trim().length > 0) {
+            currentFileName = /\.lili$/i.test(savedFile.trim())
+              ? savedFile.trim()
+              : `${savedFile.trim()}.lili`;
+            if (currentFileLabel) currentFileLabel.textContent = currentFileName;
+          }
           editorEl.value = saved;
           return;
         }
@@ -269,7 +554,50 @@
     function guardarBorrador() {
       try {
         localStorage.setItem(DRAFT_STORAGE_KEY, editorEl.value);
+        localStorage.setItem(DRAFT_FILE_STORAGE_KEY, currentFileName);
       } catch (_) {}
+    }
+
+    function actualizarBotonesUndoRedo(snapshot) {
+      const canU = snapshot ? Boolean(snapshot.canUndo) : Boolean(editorAssist && editorAssist.canUndo());
+      const canR = snapshot ? Boolean(snapshot.canRedo) : Boolean(editorAssist && editorAssist.canRedo());
+      if (btnUndo) btnUndo.disabled = !canU;
+      if (btnRedo) btnRedo.disabled = !canR;
+    }
+
+    function reiniciarHistorialEdicion(codigo = editorEl.value) {
+      if (editorAssist) {
+        editorAssist.resetHistory(codigo, 0, 0);
+      }
+      actualizarBotonesUndoRedo();
+    }
+
+    function aplicarEdicionProgramatica(nuevoCodigo, selStart, selEnd = selStart) {
+      if (editorAssist) {
+        editorAssist.applyEdit(nuevoCodigo, selStart, selEnd, { atomic: true });
+      } else {
+        editorEl.value = nuevoCodigo;
+        editorEl.setSelectionRange(selStart, selEnd);
+      }
+      activeLiliLine = obtenerLineaDelCursor();
+      recompilarEnVivo();
+      actualizarBotonesUndoRedo();
+    }
+
+    function ejecutarDeshacer() {
+      if (!editorAssist || !editorAssist.undo()) return false;
+      activeLiliLine = obtenerLineaDelCursor();
+      recompilarEnVivo();
+      actualizarBotonesUndoRedo();
+      return true;
+    }
+
+    function ejecutarRehacer() {
+      if (!editorAssist || !editorAssist.redo()) return false;
+      activeLiliLine = obtenerLineaDelCursor();
+      recompilarEnVivo();
+      actualizarBotonesUndoRedo();
+      return true;
     }
 
     function obtenerLineaDelCursor() {
@@ -318,6 +646,9 @@
     }
 
     function irALineaEditor(lineNum) {
+      if (!panelsVisibility.editor) {
+        establecerVisibilidadVentana('editor', true);
+      }
       const lines = editorEl.value.split('\n');
       const target = Math.max(1, Math.min(lines.length, Number(lineNum) || 1));
       let charIndex = 0;
@@ -359,6 +690,7 @@
       renderizarPestanasLenguajes();
       renderizarCodigoTraducido();
       renderizarGutterYHighlights();
+      if (editorAssist) editorAssist.refreshSyntax();
       actualizarIndicadoresVersionUI();
     }
 
@@ -542,6 +874,7 @@
     function actualizarEstadoEjecucion(corriendo) {
       btnRun.disabled = corriendo;
       btnStop.disabled = !corriendo;
+      btnStop.classList.toggle('hidden', !corriendo);
       if (!corriendo) {
         askBar.classList.add('hidden');
       }
@@ -571,6 +904,7 @@
       escribirConsola('🐾 Lili está ejecutando tu programa...', 'sys-msg');
       actualizarEstadoEjecucion(true);
       actualizarHumorLili('running', '🐾 Lili en acción...');
+      if (community) community.track('program_run', currentFileName);
 
       runner.run({
         workerCode: lastCompilation.workerCode,
@@ -594,6 +928,9 @@
           else if (mut.op === 'limpiar') db.limpiarTabla(mut.tabla);
         },
         onAsk(promptText) {
+          if (!panelsVisibility.console) {
+            establecerVisibilidadVentana('console', true);
+          }
           activarSubTabDerecha('consola');
           askPromptLabel.textContent = promptText || 'Respuesta:';
           askInput.value = '';
@@ -777,6 +1114,26 @@
     // 5. GUARDAR / ABRIR ARCHIVOS .LILI, EXPORTAR TRADUCCIONES Y MODALES
     // ========================================================================
 
+    function clasificarDescargaMetrica(filename) {
+      const lower = String(filename || '').toLowerCase();
+      if (lower.endsWith('.lili-historial.json')) {
+        return { event: 'download_history', target: filename };
+      }
+      if (lower === 'lilidb_datos.json' || lower.endsWith('.json')) {
+        return { event: 'download_db', target: filename };
+      }
+      if (lower.endsWith('.html') || lower.endsWith('.htm')) {
+        return { event: 'download_html', target: filename };
+      }
+      if (lower.endsWith('.lili')) {
+        return { event: 'download_lili', target: filename };
+      }
+      if (/\.(js|py|php|c)$/i.test(lower)) {
+        return { event: 'download_target', target: activeLang || lower.split('.').pop() };
+      }
+      return { event: 'download_lili', target: filename };
+    }
+
     function descargarArchivoTexto(filename, content, mime = 'text/plain;charset=utf-8') {
       const blob = new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
@@ -787,6 +1144,11 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      if (community) {
+        const meta = clasificarDescargaMetrica(filename);
+        community.track(meta.event, meta.target);
+      }
     }
 
     btnSave.addEventListener('click', () => {
@@ -814,6 +1176,7 @@
         activeLiliLine = 1;
         versionStore.asegurarVersionInicial(currentFileName, editorEl.value, `Archivo cargado (${currentFileName})`);
         selectedVersionId = null;
+        reiniciarHistorialEdicion(editorEl.value);
         recompilarEnVivo();
       };
       reader.readAsText(file, 'UTF-8');
@@ -850,7 +1213,8 @@
 
       let html = '';
       for (const [gName, items] of Object.entries(grupos)) {
-        html += `<div><h4 class="examples-group-title">${escaparHtml(gName)}</h4><div class="examples-grid">`;
+        const groupAttr = gName.toLowerCase().includes('curso') ? ' data-examples-group="curso"' : '';
+        html += `<div${groupAttr}><h4 class="examples-group-title">${escaparHtml(gName)}</h4><div class="examples-grid">`;
         for (const item of items) {
           html += `<button type="button" class="example-card" data-example-id="${escaparAtributo(item.id)}">` +
             `<span class="badge">${escaparHtml(item.badge)}</span>` +
@@ -878,9 +1242,16 @@
             message: `Respaldo antes de abrir ejemplo "${found.title}"`
           });
         }
+        const targetExampleFile = found.fileName || `${found.id}.lili`;
+        currentFileName = /\.lili$/i.test(targetExampleFile) ? targetExampleFile : `${targetExampleFile}.lili`;
+        if (currentFileLabel) currentFileLabel.textContent = currentFileName;
         editorEl.value = found.code;
         activeLiliLine = 1;
+        selectedVersionId = null;
+        versionStore.cargarEjemplo(currentFileName, found.code, found.title);
+        reiniciarHistorialEdicion(editorEl.value);
         examplesModal.classList.add('hidden');
+        if (community) community.track('example_open', found.id);
         recompilarEnVivo();
         cambiarVistaMovil('editor');
       }
@@ -957,9 +1328,25 @@
     langTabsContainer.addEventListener('click', (ev) => {
       const btn = ev.target.closest('[data-lang]');
       if (!btn) return;
-      activeLang = btn.getAttribute('data-lang');
+      const nextLang = btn.getAttribute('data-lang');
+      if (nextLang !== activeLang && community) {
+        community.track('target_view', nextLang);
+      }
+      activeLang = nextLang;
       recompilarEnVivo();
     });
+
+    if (btnToggleSnippets) {
+      btnToggleSnippets.addEventListener('click', () => {
+        const expanded = btnToggleSnippets.getAttribute('aria-expanded') === 'true';
+        const next = !expanded;
+        btnToggleSnippets.setAttribute('aria-expanded', next ? 'true' : 'false');
+        btnToggleSnippets.textContent = next ? '− Menos bloques' : '+ Más bloques';
+        document.querySelectorAll('.snippet-advanced').forEach(el => {
+          el.classList.toggle('hidden', !next);
+        });
+      });
+    }
 
     // Barra rápida de inserción de plantillas
     document.getElementById('quickSnippets').addEventListener('click', (ev) => {
@@ -971,12 +1358,10 @@
       const before = editorEl.value.slice(0, start);
       const after = editorEl.value.slice(end);
       const prefix = (before.length > 0 && !before.endsWith('\n') && snippet.includes('\n')) ? '\n' : '';
-      editorEl.value = before + prefix + snippet + after;
+      const nextVal = before + prefix + snippet + after;
       const newPos = start + prefix.length + snippet.length;
       editorEl.focus();
-      editorEl.setSelectionRange(newPos, newPos);
-      activeLiliLine = obtenerLineaDelCursor();
-      recompilarEnVivo();
+      aplicarEdicionProgramatica(nextVal, newPos, newPos);
     });
 
     // Eventos del editor
@@ -1013,16 +1398,26 @@
         guardarPuntoVersionRapido();
         return;
       }
-      // Tab inserta 2 espacios amigables
+      // Delegar autocompletado, sangría inteligente y cierre de paréntesis al asistente
+      if (editorAssist && editorAssist.handleKeyDown(ev)) {
+        return;
+      }
+      // Tab inserta 2 espacios amigables cuando no hay autocompletado abierto
       if (ev.key === 'Tab') {
         ev.preventDefault();
         const s = editorEl.selectionStart;
         const e = editorEl.selectionEnd;
-        editorEl.value = editorEl.value.slice(0, s) + '  ' + editorEl.value.slice(e);
-        editorEl.selectionStart = editorEl.selectionEnd = s + 2;
-        recompilarEnVivo();
+        const nextVal = editorEl.value.slice(0, s) + '  ' + editorEl.value.slice(e);
+        aplicarEdicionProgramatica(nextVal, s + 2, s + 2);
       }
     });
+
+    if (btnUndo) {
+      btnUndo.addEventListener('click', () => ejecutarDeshacer());
+    }
+    if (btnRedo) {
+      btnRedo.addEventListener('click', () => ejecutarRehacer());
+    }
 
     btnRun.addEventListener('click', ejecutarPrograma);
     btnStop.addEventListener('click', detenerPrograma);
@@ -1046,13 +1441,25 @@
       actualizarCoordenadasUI();
     });
 
+    if (btnCourse) {
+      btnCourse.addEventListener('click', () => {
+        examplesModal.classList.remove('hidden');
+        const cursoSection = examplesModalBody.querySelector('[data-examples-group="curso"]');
+        if (cursoSection && typeof cursoSection.scrollIntoView === 'function') {
+          setTimeout(() => cursoSection.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+        }
+      });
+    }
     btnExamples.addEventListener('click', () => examplesModal.classList.remove('hidden'));
     btnCloseExamples.addEventListener('click', () => examplesModal.classList.add('hidden'));
     examplesModal.addEventListener('click', (ev) => {
       if (ev.target === examplesModal) examplesModal.classList.add('hidden');
     });
 
-    btnDocs.addEventListener('click', () => docsModal.classList.remove('hidden'));
+    btnDocs.addEventListener('click', () => {
+      if (community) community.track('docs_open');
+      docsModal.classList.remove('hidden');
+    });
     btnCloseDocs.addEventListener('click', () => docsModal.classList.add('hidden'));
     docsModal.addEventListener('click', (ev) => {
       if (ev.target === docsModal) docsModal.classList.add('hidden');
@@ -1068,9 +1475,8 @@
       if (editorEl.value.includes(lineaImport) || editorEl.value.includes(`importar "${libName}"`)) {
         return;
       }
-      editorEl.value = `${lineaImport}\n${editorEl.value}`;
-      activeLiliLine = 1;
-      recompilarEnVivo();
+      const nextVal = `${lineaImport}\n${editorEl.value}`;
+      aplicarEdicionProgramatica(nextVal, 0, lineaImport.length);
     }
 
     function renderizarModalLibrerias() {
@@ -1356,15 +1762,21 @@
       }
 
       if (editorVersionStatus) {
-        const latest = versionStore.obtenerUltimaVersion(currentFileName);
+        const activeVer = versionStore.obtenerVersionActiva
+          ? versionStore.obtenerVersionActiva(currentFileName)
+          : versionStore.obtenerUltimaVersion(currentFileName);
         const dirty = versionStore.tieneCambiosSinGuardar(currentFileName, editorEl.value);
         editorVersionStatus.setAttribute('data-dirty', dirty ? 'true' : 'false');
-        if (!latest) {
-          editorVersionStatus.textContent = dirty ? '● Sin versión aún' : 'v0';
+        if (!activeVer) {
+          if (!dirty && versiones.length > 0) {
+            editorVersionStatus.textContent = 'Base • Guardado';
+          } else {
+            editorVersionStatus.textContent = dirty ? '● Sin versión aún' : 'v0';
+          }
         } else if (dirty) {
-          editorVersionStatus.textContent = `${latest.label}* • Sin guardar`;
+          editorVersionStatus.textContent = `${activeVer.label}* • Sin guardar`;
         } else {
-          editorVersionStatus.textContent = `${latest.label} • Guardado`;
+          editorVersionStatus.textContent = `${activeVer.label} • Guardado`;
         }
       }
 
@@ -1594,9 +2006,7 @@
           detenerPrograma();
           const prep = versionStore.prepararRestauracion(currentFileName, sel.id, editorEl.value);
           if (!prep) return;
-          editorEl.value = prep.target.code;
-          activeLiliLine = 1;
-          recompilarEnVivo();
+          aplicarEdicionProgramatica(prep.target.code, 0, 0);
           const msgBackup = prep.backupCreated && prep.backupVersion
             ? ` (tu código anterior se guardó automáticamente en ${prep.backupVersion.label})`
             : '';
@@ -1648,12 +2058,33 @@
       });
     }
 
-    // Atajo global Ctrl+S fuera del textarea para evitar el diálogo "Guardar página web" del navegador
+    // Atajos globales fuera del textarea (Ctrl+S guarda versión; Ctrl+Z / Ctrl+Y deshace o rehace en el editor si no hay otro campo activo)
     window.addEventListener('keydown', (ev) => {
-      if ((ev.ctrlKey || ev.metaKey) && (ev.key === 's' || ev.key === 'S')) {
-        ev.preventDefault();
-        if (document.activeElement !== editorEl) {
-          guardarPuntoVersionRapido();
+      if ((ev.ctrlKey || ev.metaKey) && !ev.altKey) {
+        const keyLower = String(ev.key || '').toLowerCase();
+        if (keyLower === 's') {
+          ev.preventDefault();
+          if (document.activeElement !== editorEl) {
+            guardarPuntoVersionRapido();
+          }
+          return;
+        }
+        const activeTag = document.activeElement && document.activeElement.tagName
+          ? document.activeElement.tagName.toLowerCase()
+          : '';
+        const isOtherEditable =
+          document.activeElement !== editorEl &&
+          (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select' || (document.activeElement && document.activeElement.isContentEditable));
+        const anyModalOpen = Boolean(document.querySelector('.modal-backdrop:not(.hidden)'));
+
+        if (document.activeElement !== editorEl && !isOtherEditable && !anyModalOpen) {
+          if (keyLower === 'z' && !ev.shiftKey) {
+            ev.preventDefault();
+            ejecutarDeshacer();
+          } else if ((keyLower === 'z' && ev.shiftKey) || (keyLower === 'y' && !ev.shiftKey)) {
+            ev.preventDefault();
+            ejecutarRehacer();
+          }
         }
       }
     });
@@ -1695,11 +2126,22 @@
           (compilación <code>+${escaparHtml(String(projectVersionMeta.BUILD_NUMBER || 1))}</code> • canal <code>${escaparHtml(projectVersionMeta.CHANNEL || 'stable')}</code>).<br>
           Lili Code sigue <strong>Versionado Semántico (SemVer: MAJOR.MINOR.PATCH)</strong>:
           <code>MAJOR</code> para cambios mayores incompatibles, <code>MINOR</code> para nuevas herramientas educativas retrocompatibles y <code>PATCH</code> para mejoras o correcciones puntuales.
+          <div style="margin-top:8px;">
+            <button id="btnOpenAboutFromVersion" type="button" class="btn btn-sm">🐾 Ver Acerca de, Créditos y Licencia</button>
+          </div>
         </div>
         <div class="releases-timeline">
           ${relHtml}
         </div>
       `;
+
+      const btnOpenAboutFromVersion = document.getElementById('btnOpenAboutFromVersion');
+      if (btnOpenAboutFromVersion) {
+        btnOpenAboutFromVersion.addEventListener('click', () => {
+          projectVersionModal.classList.add('hidden');
+          abrirModalAcercaDe();
+        });
+      }
     }
 
     if (btnProjectVersion && projectVersionModal) {
@@ -1713,16 +2155,1143 @@
       });
     }
 
+    // --- Modal: Acerca de Lili Code (Créditos y Licencia MIT) ---
+    const LILI_MIT_LICENSE_TEXT = [
+      'MIT License',
+      '',
+      'Copyright (c) 2026 Rodrigo Corvalán <rcorvalan@adecua.cl>',
+      '',
+      'Permission is hereby granted, free of charge, to any person obtaining a copy',
+      'of this software and associated documentation files (the "Software"), to deal',
+      'in the Software without restriction, including without limitation the rights',
+      'to use, copy, modify, merge, publish, distribute, sublicense, and/or sell',
+      'copies of the Software, and to permit persons to whom the Software is',
+      'furnished to do so, subject to the following conditions:',
+      '',
+      'The above copyright notice and this permission notice shall be included in all',
+      'copies or substantial portions of the Software.',
+      '',
+      'THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR',
+      'IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,',
+      'FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE',
+      'AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER',
+      'LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,',
+      'OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE',
+      'SOFTWARE.'
+    ].join('\n');
+
+    function poblarModalAcercaDe() {
+      if (!aboutModalBody) return;
+      const ver = escaparHtml(projectVersionMeta.VERSION || '1.0.0');
+      const build = escaparHtml(String(projectVersionMeta.BUILD_NUMBER || 1));
+      const releaseDate = escaparHtml(projectVersionMeta.RELEASE_DATE || '2026');
+
+      aboutModalBody.innerHTML = `
+        <div class="about-hero">
+          <div class="about-hero-icon" aria-hidden="true">
+            <img src="icons/lili-icon.svg" alt="" width="56" height="56" />
+          </div>
+          <div class="about-hero-info">
+            <div class="about-hero-title-row">
+              <h4 class="about-hero-title">Lili Code</h4>
+              <span class="vc-ver-tag">v${ver}</span>
+              <span class="release-build-tag">build +${build}</span>
+              <span class="badge">${releaseDate}</span>
+            </div>
+            <p class="about-hero-acronym"><strong>L.I.L.I.</strong> — <em>Lenguaje Instructivo de Lógica Interactiva</em></p>
+            <p class="about-hero-desc">
+              Lenguaje de programación educativo en español diseñado para acompañar el salto desde los bloques hacia
+              <strong>JavaScript, Python, PHP y C</strong>. Funciona 100 % local y sin internet, sin dependencias externas.
+            </p>
+            <div class="about-hero-actions">
+              <button id="btnOpenVersionFromAbout" type="button" class="btn btn-sm">🏷️ Historial de novedades</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-story-card">
+          <strong>🐾 ¿Por qué se llama Lili?</strong>
+          <p>
+            El proyecto debe su nombre e identidad a <strong>Lili</strong>, la perra de su creador. Además de formar el
+            acrónimo <strong>L.I.L.I.</strong>, es la compañera protagonista que recorre, salta, dibuja y ladra en el
+            lienzo interactivo, y quien entrega pistas amigables en español cada vez que hay algo por corregir.
+          </p>
+        </div>
+
+        <section class="about-section" aria-label="Créditos">
+          <h4 class="examples-group-title" style="margin:0 0 8px 0;">Créditos</h4>
+          <div class="about-credits-grid">
+            <div class="about-credit-card">
+              <div class="about-credit-label">Autoría y diseño</div>
+              <div class="about-credit-value"><strong>Rodrigo Corvalán</strong></div>
+              <div class="about-credit-meta">
+                <a href="mailto:rcorvalan@adecua.cl" class="about-link">rcorvalan@adecua.cl</a>
+              </div>
+            </div>
+
+            <div class="about-credit-card">
+              <div class="about-credit-label">Arquitectura y tecnología</div>
+              <div class="about-credit-value">Estándares Web Abiertos</div>
+              <div class="about-credit-meta">
+                Compilador propio en JavaScript (Lexer, Parser, AST, TypeChecker y 4 generadores), Canvas 2D,
+                Web Workers, LiliDB, PWA offline y respaldo opcional PHP/SQLite. Cero dependencias externas en el navegador.
+              </div>
+            </div>
+
+            <div class="about-credit-card about-credit-card-wide">
+              <div class="about-credit-label">Inspiración pedagógica e histórica</div>
+              <div class="about-credit-meta">
+                Inspirado en el espíritu construccionista de <strong>Logo</strong> (Seymour Papert, Wally Feurzeig y Cynthia Solomon)
+                y la accesibilidad de <strong>Scratch</strong> (MIT Media Lab). Los ejemplos históricos rinden homenaje a pioneras y pioneros
+                de la computación como <strong>Katherine Johnson</strong> (NASA Mercury, 1962), <strong>Margaret Hamilton</strong>
+                (Apolo 11 AGC, 1969), <strong>Alexander S. Douglas</strong> (OXO / EDSAC, 1952) y <strong>Edward Condon</strong> (Nimatron, 1940).
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="about-section" aria-label="Licencia">
+          <div class="about-license-head">
+            <h4 class="examples-group-title" style="margin:0;">Licencia</h4>
+            <span class="badge">Software Libre • Licencia MIT</span>
+          </div>
+          <div class="about-license-box">
+            <p class="about-license-summary">
+              <strong>Copyright © 2026 Rodrigo Corvalán (<code>rcorvalan@adecua.cl</code>).</strong><br>
+              Distribuido bajo la <strong>Licencia MIT</strong>: puedes usar, estudiar, copiar, modificar y compartir
+              Lili Code libremente en clases, talleres y proyectos personales o comerciales, conservando este aviso de
+              autoría y licencia.
+            </p>
+            <details class="about-license-details">
+              <summary>Ver texto completo de la Licencia MIT (LICENSE)</summary>
+              <pre class="about-license-pre">${escaparHtml(LILI_MIT_LICENSE_TEXT)}</pre>
+            </details>
+          </div>
+        </section>
+      `;
+
+      const btnOpenVersionFromAbout = document.getElementById('btnOpenVersionFromAbout');
+      if (btnOpenVersionFromAbout && projectVersionModal) {
+        btnOpenVersionFromAbout.addEventListener('click', () => {
+          aboutModal.classList.add('hidden');
+          poblarModalVersionProyecto();
+          projectVersionModal.classList.remove('hidden');
+        });
+      }
+    }
+
+    function abrirModalAcercaDe() {
+      if (!aboutModal) return;
+      poblarModalAcercaDe();
+      aboutModal.classList.remove('hidden');
+    }
+
+    if (aboutModal) {
+      if (btnAbout) {
+        btnAbout.addEventListener('click', abrirModalAcercaDe);
+      }
+      if (liliBrandMascot) {
+        liliBrandMascot.addEventListener('click', abrirModalAcercaDe);
+        liliBrandMascot.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            abrirModalAcercaDe();
+          }
+        });
+      }
+      if (btnCloseAbout) {
+        btnCloseAbout.addEventListener('click', () => aboutModal.classList.add('hidden'));
+      }
+      aboutModal.addEventListener('click', (ev) => {
+        if (ev.target === aboutModal) aboutModal.classList.add('hidden');
+      });
+    }
+
+    // ========================================================================
+    // 9. MENÚ "HERRAMIENTAS", TABLÓN COMUNITARIO Y PANEL DE MÉTRICAS / ADMIN
+    // ========================================================================
+
+    function cerrarMenuVentanas() {
+      if (!windowsDropdownMenu || !btnWindowsMenu) return;
+      windowsDropdownMenu.classList.add('hidden');
+      btnWindowsMenu.setAttribute('aria-expanded', 'false');
+    }
+
+    function cerrarMenuHerramientas() {
+      if (!toolsDropdownMenu || !btnToolsMenu) return;
+      toolsDropdownMenu.classList.add('hidden');
+      btnToolsMenu.setAttribute('aria-expanded', 'false');
+    }
+
+    if (btnWindowsMenu && windowsDropdownMenu) {
+      btnWindowsMenu.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        cerrarMenuHerramientas();
+        const isHidden = windowsDropdownMenu.classList.contains('hidden');
+        windowsDropdownMenu.classList.toggle('hidden', !isHidden);
+        btnWindowsMenu.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+      });
+
+      windowsDropdownMenu.addEventListener('click', (ev) => {
+        const toggleBtn = ev.target.closest('[data-toggle-panel]');
+        if (toggleBtn) {
+          ev.stopPropagation();
+          alternarVisibilidadVentana(toggleBtn.getAttribute('data-toggle-panel'));
+          return;
+        }
+        if (ev.target.closest('#btnShowAllPanels')) {
+          mostrarTodasLasVentanas();
+          cerrarMenuVentanas();
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-hide-panel]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        establecerVisibilidadVentana(btn.getAttribute('data-hide-panel'), false);
+      });
+    });
+
+    if (hiddenPanelsChips) {
+      hiddenPanelsChips.addEventListener('click', (ev) => {
+        const chip = ev.target.closest('[data-restore-panel]');
+        if (!chip) return;
+        establecerVisibilidadVentana(chip.getAttribute('data-restore-panel'), true);
+      });
+    }
+
+    if (btnRestoreAllBar) {
+      btnRestoreAllBar.addEventListener('click', mostrarTodasLasVentanas);
+    }
+
+    if (btnToolsMenu && toolsDropdownMenu) {
+      btnToolsMenu.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        cerrarMenuVentanas();
+        const isHidden = toolsDropdownMenu.classList.contains('hidden');
+        toolsDropdownMenu.classList.toggle('hidden', !isHidden);
+        btnToolsMenu.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+      });
+
+      toolsDropdownMenu.addEventListener('click', (ev) => {
+        if (ev.target.closest('button')) {
+          cerrarMenuHerramientas();
+        }
+      });
+    }
+
+    document.addEventListener('click', (ev) => {
+      if (toolsDropdown && !toolsDropdown.contains(ev.target)) {
+        cerrarMenuHerramientas();
+      }
+      if (windowsDropdown && !windowsDropdown.contains(ev.target)) {
+        cerrarMenuVentanas();
+      }
+    });
+
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        cerrarMenuHerramientas();
+        cerrarMenuVentanas();
+        if (aboutModal && !aboutModal.classList.contains('hidden')) {
+          aboutModal.classList.add('hidden');
+        }
+      }
+    });
+
+    // Cerrar automáticamente el submenú <details> en LiliDB al pulsar una opción
+    document.querySelectorAll('.subtle-menu-popover').forEach(pop => {
+      pop.addEventListener('click', (ev) => {
+        if (ev.target.closest('button')) {
+          const det = pop.closest('details');
+          if (det) det.removeAttribute('open');
+        }
+      });
+    });
+
+    if (btnDownloadRuntime) {
+      btnDownloadRuntime.addEventListener('click', async () => {
+        if (community && community.serverOnline) {
+          const a = document.createElement('a');
+          a.href = community.getRuntimeDownloadUrl();
+          a.download = 'lili.js';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => community.init(), 600);
+          return;
+        }
+        try {
+          const res = await fetch('lili.js');
+          if (res.ok) {
+            const code = await res.text();
+            descargarArchivoTexto('lili.js', code, 'application/javascript;charset=utf-8');
+            if (community) community.track('download_runtime', 'lili.js');
+            return;
+          }
+        } catch (_) {}
+        window.open('lili.js', '_blank');
+        if (community) community.track('download_runtime', 'lili.js');
+      });
+    }
+
+    function actualizarContadoresPublicosUI(snapshot) {
+      if (!snapshot || !snapshot.publicStats) return;
+      const st = snapshot.publicStats;
+      if (boardPublicStatsPill) {
+        boardPublicStatsPill.textContent =
+          `✨ ${st.totalRuns || 0} ${st.totalRuns === 1 ? 'ejecución' : 'ejecuciones'} • ` +
+          `${st.totalDownloads || 0} ${st.totalDownloads === 1 ? 'descarga' : 'descargas'}`;
+      }
+      if (boardCountPill) {
+        const postsCount = Number(st.totalPosts) || 0;
+        boardCountPill.textContent = String(postsCount);
+        boardCountPill.classList.toggle('hidden', postsCount === 0);
+      }
+      if (boardOfflineBanner) {
+        boardOfflineBanner.classList.toggle('hidden', Boolean(snapshot.serverOnline));
+      }
+    }
+
+    if (community) {
+      community.onChange(actualizarContadoresPublicosUI);
+    }
+
+    function seleccionarTipoFormularioTablon(kind) {
+      activeBoardKind = kind === 'error' ? 'error' : 'comentario';
+      document.querySelectorAll('[data-post-kind]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-post-kind') === activeBoardKind);
+      });
+      if (boardAttachCtxWrap) {
+        boardAttachCtxWrap.classList.toggle('hidden', activeBoardKind !== 'error');
+      }
+      if (boardMessageInput) {
+        boardMessageInput.placeholder = activeBoardKind === 'error'
+          ? 'Cuéntanos qué intentabas hacer y qué ocurrió para que podamos ayudarte...'
+          : 'Cuéntanos qué creaste con Lili, qué te gustaría mejorar o deja un saludo...';
+      }
+    }
+
+    function construirContextoDiagnostico() {
+      const partes = [`Lili Code v${projectVersionMeta.VERSION} (+${projectVersionMeta.BUILD_NUMBER || 1})`];
+      if (lastCompilation && !lastCompilation.ok && lastCompilation.error) {
+        const e = lastCompilation.error;
+        partes.push(`Aviso en línea ${e.line || 1}: ${e.title || ''} — ${e.detail || ''}`);
+      } else if (lastCompilation && lastCompilation.ok && activeLang === 'c' && lastCompilation.targets.c && lastCompilation.targets.c.error) {
+        const ce = lastCompilation.targets.c.error;
+        partes.push(`Aviso C en línea ${ce.line || 1}: ${ce.title || ''}`);
+      }
+      const lineas = editorEl.value.split('\n');
+      const foco = Math.max(1, currentErrorLine || activeLiliLine || 1);
+      const desde = Math.max(0, foco - 6);
+      const hasta = Math.min(lineas.length, foco + 6);
+      const extracto = lineas
+        .slice(desde, hasta)
+        .map((ln, idx) => `${desde + idx + 1} | ${ln}`)
+        .join('\n');
+      if (extracto.trim()) {
+        partes.push(extracto);
+      }
+      return partes.join('\n').slice(0, 1100);
+    }
+
+    function describirRolTablon(role) {
+      if (role === 'docente') return 'Docente';
+      if (role === 'visitante') return 'Visitante';
+      return 'Estudiante';
+    }
+
+    function describirEstadoReporte(status) {
+      if (status === 'resuelto') return '✓ Resuelto';
+      if (status === 'revision') return 'En revisión';
+      return 'Abierto';
+    }
+
+    async function cargarYRenderizarTablon() {
+      if (!community || !boardPostsList) return;
+      boardPostsList.innerHTML = `<div class="db-empty">Cargando mensajes del tablón...</div>`;
+      const res = await community.listPosts(activeBoardFilter);
+      if (boardOfflineBanner) {
+        boardOfflineBanner.classList.toggle('hidden', Boolean(res.online));
+      }
+
+      const votedMap = community.getVotedPostsMap();
+      const isAdmin = Boolean(res.isAdmin || (res.online && community.hasAdminSession()));
+
+      if (!res.posts || res.posts.length === 0) {
+        boardPostsList.innerHTML =
+          `<div class="db-empty">Aún no hay mensajes en esta sección.<br>¡Sé la primera persona en dejar un comentario o sugerencia!</div>`;
+        return;
+      }
+
+      let html = '';
+      for (const p of res.posts) {
+        const isErr = p.kind === 'error';
+        const hasVoted = Boolean(votedMap[String(p.id)]);
+        const fechaTxt = formatearFechaCorta ? formatearFechaCorta(p.createdAt) : (p.createdAt || '');
+        const voteLabel = isErr ? '👍 Me pasa igual' : '👍 Útil';
+        const isReplying = replyingPostId === p.id;
+
+        html += `
+          <article class="board-post-card ${p.hidden ? 'is-hidden-post' : ''}" data-post-id="${p.id}">
+            <div class="board-post-head">
+              <div class="board-post-badges">
+                <span class="post-kind-pill" data-kind="${escaparAtributo(p.kind)}">${isErr ? '🐞 Problema' : '💬 Comentario'}</span>
+                ${isErr ? `<span class="post-status-pill" data-status="${escaparAtributo(p.status || 'abierto')}">${escaparHtml(describirEstadoReporte(p.status))}</span>` : ''}
+                ${p.hidden ? '<span class="post-status-pill">Oculto al público</span>' : ''}
+                <span class="board-post-author">${escaparHtml(p.author)}</span>
+                <span class="board-post-role">• ${escaparHtml(describirRolTablon(p.role))}</span>
+              </div>
+              <span class="vc-item-time">${escaparHtml(fechaTxt)}${p.version ? ` • v${escaparHtml(p.version)}` : ''}</span>
+            </div>
+
+            <div class="board-post-msg">${escaparHtml(p.message)}</div>
+
+            ${p.codeContext ? `
+              <details class="board-post-ctx">
+                <summary style="cursor:pointer;font-weight:600;">Ver detalle del editor adjunto</summary>
+                <pre>${escaparHtml(p.codeContext)}</pre>
+              </details>
+            ` : ''}
+
+            ${p.adminReply ? `
+              <div class="board-admin-reply"><strong>🐾 Respuesta del equipo:</strong> ${escaparHtml(p.adminReply)}</div>
+            ` : ''}
+
+            ${isAdmin && isReplying ? `
+              <div class="board-form-card" style="padding:9px;">
+                <textarea class="board-textarea" rows="2" data-admin-reply-input="${p.id}" placeholder="Escribe una respuesta amigable para esta publicación...">${escaparHtml(p.adminReply || '')}</textarea>
+                <div style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" data-board-act="cancel-reply" data-id="${p.id}">Cancelar</button>
+                  <button type="button" class="btn btn-primary btn-sm" data-board-act="save-reply" data-id="${p.id}">Guardar respuesta</button>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="board-post-footer">
+              <button type="button" class="btn btn-sm ${hasVoted ? 'btn-primary' : ''}" data-board-act="vote" data-id="${p.id}">
+                ${voteLabel} (${Number(p.votes) || 0})
+              </button>
+
+              ${isAdmin ? `
+                <div class="board-mod-actions">
+                  <button type="button" class="btn btn-sm" data-board-act="open-reply" data-id="${p.id}">💬 Responder</button>
+                  ${isErr ? `
+                    <select class="db-select" style="min-width:115px;padding:3px 6px;font-size:0.76rem;" data-board-status-select="${p.id}" aria-label="Estado del reporte">
+                      <option value="abierto" ${p.status === 'abierto' ? 'selected' : ''}>Abierto</option>
+                      <option value="revision" ${p.status === 'revision' ? 'selected' : ''}>En revisión</option>
+                      <option value="resuelto" ${p.status === 'resuelto' ? 'selected' : ''}>✓ Resuelto</option>
+                    </select>
+                  ` : ''}
+                  <button type="button" class="btn btn-sm" data-board-act="toggle-hide" data-id="${p.id}">${p.hidden ? 'Mostrar' : 'Ocultar'}</button>
+                  <button type="button" class="btn btn-sm dropdown-item-danger" data-board-act="delete" data-id="${p.id}">Eliminar</button>
+                </div>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }
+      boardPostsList.innerHTML = html;
+    }
+
+    function abrirTablonModal(initialKind = 'comentario') {
+      if (!boardModal) return;
+      seleccionarTipoFormularioTablon(initialKind);
+      if (boardFormStatus) {
+        boardFormStatus.textContent = '';
+        boardFormStatus.classList.remove('is-err');
+      }
+      boardModal.classList.remove('hidden');
+      cargarYRenderizarTablon();
+    }
+
+    if (btnBoard && boardModal) {
+      btnBoard.addEventListener('click', () => abrirTablonModal('comentario'));
+      btnCloseBoard.addEventListener('click', () => boardModal.classList.add('hidden'));
+      boardModal.addEventListener('click', (ev) => {
+        if (ev.target === boardModal) boardModal.classList.add('hidden');
+      });
+
+      document.querySelectorAll('[data-post-kind]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          seleccionarTipoFormularioTablon(btn.getAttribute('data-post-kind'));
+        });
+      });
+
+      if (btnReportFromError) {
+        btnReportFromError.addEventListener('click', () => {
+          abrirTablonModal('error');
+          if (boardAttachCtxCheck) boardAttachCtxCheck.checked = true;
+          if (boardMessageInput) boardMessageInput.focus();
+        });
+      }
+
+      if (boardFilterTabs) {
+        boardFilterTabs.addEventListener('click', (ev) => {
+          const tab = ev.target.closest('[data-board-filter]');
+          if (!tab) return;
+          activeBoardFilter = tab.getAttribute('data-board-filter') || 'all';
+          boardFilterTabs.querySelectorAll('[data-board-filter]').forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-board-filter') === activeBoardFilter);
+          });
+          cargarYRenderizarTablon();
+        });
+      }
+
+      if (boardPostForm) {
+        boardPostForm.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          if (!community) return;
+          const msg = (boardMessageInput.value || '').trim();
+          if (msg.length < 4) {
+            boardFormStatus.textContent = 'Escribe al menos unas palabras antes de enviar.';
+            boardFormStatus.classList.add('is-err');
+            boardMessageInput.focus();
+            return;
+          }
+
+          btnSubmitBoardPost.disabled = true;
+          boardFormStatus.classList.remove('is-err');
+          boardFormStatus.textContent = 'Enviando...';
+
+          try {
+            const includeCtx = activeBoardKind === 'error' && boardAttachCtxCheck && boardAttachCtxCheck.checked;
+            await community.createPost({
+              kind: activeBoardKind,
+              author: boardAuthorInput ? boardAuthorInput.value : '',
+              role: boardRoleSelect ? boardRoleSelect.value : 'estudiante',
+              message: msg,
+              codeContext: includeCtx ? construirContextoDiagnostico() : '',
+              version: projectVersionMeta.VERSION,
+              website: boardHoneypotInput ? boardHoneypotInput.value : ''
+            });
+            boardMessageInput.value = '';
+            boardFormStatus.textContent = '✓ ¡Gracias! Tu mensaje ya se publicó en el tablón.';
+            await cargarYRenderizarTablon();
+          } catch (err) {
+            boardFormStatus.classList.add('is-err');
+            boardFormStatus.textContent = err.message || 'No se pudo enviar el mensaje.';
+          } finally {
+            btnSubmitBoardPost.disabled = false;
+          }
+        });
+      }
+
+      if (boardPostsList) {
+        boardPostsList.addEventListener('click', async (ev) => {
+          const btn = ev.target.closest('[data-board-act]');
+          if (!btn || !community) return;
+          const act = btn.getAttribute('data-board-act');
+          const postId = Number(btn.getAttribute('data-id'));
+          if (!postId) return;
+
+          try {
+            if (act === 'vote') {
+              await community.votePost(postId);
+              await cargarYRenderizarTablon();
+            } else if (act === 'open-reply') {
+              replyingPostId = replyingPostId === postId ? null : postId;
+              await cargarYRenderizarTablon();
+            } else if (act === 'cancel-reply') {
+              replyingPostId = null;
+              await cargarYRenderizarTablon();
+            } else if (act === 'save-reply') {
+              const area = boardPostsList.querySelector(`[data-admin-reply-input="${postId}"]`);
+              const replyText = area ? area.value : '';
+              await community.moderatePost(postId, 'reply', { reply: replyText });
+              replyingPostId = null;
+              await cargarYRenderizarTablon();
+            } else if (act === 'toggle-hide') {
+              await community.moderatePost(postId, 'toggle_hide');
+              await cargarYRenderizarTablon();
+            } else if (act === 'delete') {
+              if (window.confirm('¿Deseas eliminar definitivamente este mensaje del tablón?')) {
+                await community.moderatePost(postId, 'delete');
+                await cargarYRenderizarTablon();
+              }
+            }
+          } catch (err) {
+            window.alert(err.message || 'No se pudo completar la acción.');
+          }
+        });
+
+        boardPostsList.addEventListener('change', async (ev) => {
+          const sel = ev.target.closest('[data-board-status-select]');
+          if (!sel || !community) return;
+          const postId = Number(sel.getAttribute('data-board-status-select'));
+          try {
+            await community.moderatePost(postId, 'status', { status: sel.value });
+            await cargarYRenderizarTablon();
+          } catch (err) {
+            window.alert(err.message || 'No se pudo actualizar el estado.');
+          }
+        });
+      }
+
+      if (btnOpenAdminFromBoard) {
+        btnOpenAdminFromBoard.addEventListener('click', () => {
+          boardModal.classList.add('hidden');
+          abrirPanelAdminMetricas();
+        });
+      }
+    }
+
+    // --- Panel Protegido de Métricas Detalladas y Moderación ---
+    function renderizarBarrasMetricas(items, emptyText) {
+      const list = Array.isArray(items) ? items.filter(x => Number(x.total) > 0) : [];
+      if (list.length === 0) {
+        return `<div class="db-empty" style="padding:10px 4px;">${escaparHtml(emptyText)}</div>`;
+      }
+      const maxVal = Math.max(1, ...list.map(x => Number(x.total) || 0));
+      return `<div class="metric-bar-list">` + list.map(item => {
+        const pct = Math.max(4, Math.round(((Number(item.total) || 0) / maxVal) * 100));
+        return `
+          <div class="metric-bar-row">
+            <div class="metric-bar-head">
+              <span>${escaparHtml(item.label)}</span>
+              <span>${Number(item.total) || 0}</span>
+            </div>
+            <div class="metric-bar-track"><div class="metric-bar-fill" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join('') + `</div>`;
+    }
+
+    async function renderizarContenidoAdminMetricas() {
+      if (!adminMetricsModalBody || !community) return;
+
+      await community.init();
+
+      // Si hay servidor PHP activo y no ha iniciado sesión como administrador, pedir o crear clave
+      if (community.serverOnline && !community.hasAdminSession()) {
+        const needsSetup = !community.adminConfigured;
+        adminMetricsModalBody.innerHTML = `
+          <form id="adminAuthForm" class="admin-auth-card">
+            <div class="badge" style="align-self:flex-start;">${needsSetup ? 'Configuración inicial en tu hosting' : 'Acceso protegido'}</div>
+            <h4 style="margin:0;font-size:1.02rem;">${needsSetup ? '🔑 Crea tu clave de administrador' : '🔒 Ingresa tu clave de administrador'}</h4>
+            <p style="margin:0;font-size:0.83rem;color:var(--text-muted);line-height:1.45;">
+              ${needsSetup
+                ? 'Es la primera vez que abres este panel en tu hosting. Define una clave (mínimo 6 caracteres) para ver las métricas detalladas y moderar el tablón.'
+                : 'Las métricas completas de descargas, uso online y herramientas de moderación están protegidas.'}
+            </p>
+            <input
+              id="adminPasswordInput"
+              type="password"
+              class="db-input"
+              style="padding:8px 10px;font-family:var(--font-sans);"
+              placeholder="${needsSetup ? 'Nueva clave (mínimo 6 caracteres)' : 'Clave de administrador'}"
+              autocomplete="${needsSetup ? 'new-password' : 'current-password'}"
+              required
+            />
+            <div id="adminAuthError" class="board-form-status is-err"></div>
+            <button type="submit" class="btn btn-primary" style="justify-content:center;">
+              ${needsSetup ? 'Guardar clave y abrir panel' : 'Entrar al panel'}
+            </button>
+          </form>
+        `;
+
+        const form = document.getElementById('adminAuthForm');
+        const passInput = document.getElementById('adminPasswordInput');
+        const errEl = document.getElementById('adminAuthError');
+        if (passInput) passInput.focus();
+
+        form.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const pwd = passInput.value.trim();
+          errEl.textContent = '';
+          try {
+            if (needsSetup) {
+              await community.setupAdmin(pwd);
+            } else {
+              await community.loginAdmin(pwd);
+            }
+            await renderizarContenidoAdminMetricas();
+          } catch (err) {
+            errEl.textContent = err.message || 'No se pudo verificar la clave.';
+          }
+        });
+        return;
+      }
+
+      adminMetricsModalBody.innerHTML = `<div class="db-empty">Cargando métricas de uso y descargas...</div>`;
+
+      try {
+        const res = await community.fetchAdminMetrics();
+        const m = res.metrics;
+        const tot = m.totals || {};
+        const dl = m.downloadsByType || {};
+
+        const downloadItems = [
+          { label: 'Programas en español (.lili)', total: dl.lili || 0 },
+          { label: 'Código traducido (JS, Python, PHP, C)', total: dl.target || 0 },
+          { label: 'Plantillas y Apps Web (.html)', total: dl.html || 0 },
+          { label: 'Intérprete web autónomo (lili.js)', total: dl.runtime || 0 },
+          { label: 'Datos LiliDB e Historiales (.json)', total: (dl.db || 0) + (dl.history || 0) }
+        ];
+
+        const daily = Array.isArray(m.dailySeries) ? m.dailySeries : [];
+        const maxDayAct = Math.max(1, ...daily.map(d => (d.sessions || 0) + (d.runs || 0) + (d.downloads || 0)));
+        const chartCols = daily.map(d => {
+          const sum = (d.sessions || 0) + (d.runs || 0) + (d.downloads || 0);
+          const heightPct = Math.max(4, Math.round((sum / maxDayAct) * 100));
+          const shortDate = String(d.date || '').slice(5); // MM-DD
+          const tip = `${d.date}: ${d.sessions} sesiones, ${d.runs} ejecuciones, ${d.downloads} descargas`;
+          return `
+            <div class="daily-col" title="${escaparAtributo(tip)}">
+              <div class="daily-bar" style="height:${heightPct}%"></div>
+              <span class="daily-label">${escaparHtml(shortDate)}</span>
+            </div>`;
+        }).join('');
+
+        adminMetricsModalBody.innerHTML = `
+          ${!res.online ? `
+            <div class="board-offline-banner">
+              <strong>Vista previa local (sin servidor PHP):</strong> Estás viendo los contadores locales de este navegador. Cuando subas Lili Code a tu hosting con PHP, aquí verás las métricas globales almacenadas automáticamente en SQLite.
+            </div>
+          ` : ''}
+
+          <div class="admin-toolbar">
+            <span style="font-size:0.82rem;font-weight:700;color:var(--text-muted);">
+              Motor activo: <code>${escaparHtml(m.engine || 'sqlite')}</code>
+            </span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button id="btnAdminRefresh" type="button" class="btn btn-sm">↻ Actualizar</button>
+              ${res.online ? `<a class="btn btn-sm" href="${escaparAtributo(community.getExportCsvUrl())}" download style="text-decoration:none;">⬇ Exportar CSV</a>` : ''}
+              <button id="btnAdminGoModerate" type="button" class="btn btn-primary btn-sm">💬 Moderar tablón</button>
+              ${res.online ? `<button id="btnAdminTogglePass" type="button" class="btn btn-sm">🔑 Cambiar clave</button>` : ''}
+              ${res.online ? `<button id="btnAdminLogout" type="button" class="btn btn-sm">Cerrar sesión</button>` : ''}
+            </div>
+          </div>
+
+          <form id="adminChangePassBox" class="board-form-card hidden">
+            <strong style="font-size:0.85rem;">Cambiar clave de administrador</strong>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="adminOldPassInput" type="password" class="db-input" placeholder="Clave actual" required />
+              <input id="adminNewPassInput" type="password" class="db-input" placeholder="Nueva clave (mín. 6 caracteres)" required />
+              <button type="submit" class="btn btn-primary btn-sm">Actualizar clave</button>
+            </div>
+            <span id="adminChangePassMsg" class="board-form-status"></span>
+          </form>
+
+          <div class="metrics-kpi-grid">
+            <div class="metric-kpi-card">
+              <span class="metric-kpi-label">Sesiones Online</span>
+              <span class="metric-kpi-value">${tot.onlineSessions || 0}</span>
+              <span class="metric-kpi-sub">${tot.uniqueVisitors || 0} visitantes únicos anónimos</span>
+            </div>
+            <div class="metric-kpi-card">
+              <span class="metric-kpi-label">Ejecuciones Online</span>
+              <span class="metric-kpi-value">${tot.totalRuns || 0}</span>
+              <span class="metric-kpi-sub">${tot.programRuns || 0} en IDE • ${tot.playerRuns || 0} en reproductor HTML</span>
+            </div>
+            <div class="metric-kpi-card">
+              <span class="metric-kpi-label">Descargas Totales</span>
+              <span class="metric-kpi-value">${tot.totalDownloads || 0}</span>
+              <span class="metric-kpi-sub">${tot.pwaInstalls || 0} instalaciones PWA • ${tot.sharedLinks || 0} enlaces cortos</span>
+            </div>
+            <div class="metric-kpi-card">
+              <span class="metric-kpi-label">Tablón y Reportes</span>
+              <span class="metric-kpi-value">${(tot.totalComments || 0) + (tot.openErrors || 0) + (tot.resolvedErrors || 0)}</span>
+              <span class="metric-kpi-sub">${tot.openErrors || 0} problemas abiertos • ${tot.resolvedErrors || 0} resueltos</span>
+            </div>
+          </div>
+
+          <div class="metrics-two-col">
+            <div class="metrics-section-card">
+              <h4 class="metrics-section-title">⬇ Desglose de Descargas</h4>
+              ${renderizarBarrasMetricas(downloadItems, 'Aún no se registran descargas.')}
+            </div>
+            <div class="metrics-section-card">
+              <h4 class="metrics-section-title">★ Ejemplos y Lenguajes Más Usados</h4>
+              ${renderizarBarrasMetricas(
+                [...(m.topExamples || []), ...(m.topLanguages || [])].slice(0, 6),
+                'Aún no hay suficientes exploraciones de ejemplos o lenguajes.'
+              )}
+            </div>
+          </div>
+
+          ${daily.length > 0 ? `
+            <div class="metrics-section-card">
+              <h4 class="metrics-section-title">📅 Actividad de los Últimos 14 Días (pasa el cursor sobre cada barra)</h4>
+              <div class="daily-chart">${chartCols}</div>
+            </div>
+          ` : ''}
+        `;
+
+        const btnRef = document.getElementById('btnAdminRefresh');
+        if (btnRef) btnRef.addEventListener('click', renderizarContenidoAdminMetricas);
+
+        const btnMod = document.getElementById('btnAdminGoModerate');
+        if (btnMod) {
+          btnMod.addEventListener('click', () => {
+            adminMetricsModal.classList.add('hidden');
+            abrirTablonModal('comentario');
+          });
+        }
+
+        const btnOut = document.getElementById('btnAdminLogout');
+        if (btnOut) {
+          btnOut.addEventListener('click', () => {
+            community.logoutAdmin();
+            renderizarContenidoAdminMetricas();
+          });
+        }
+
+        const btnTogglePass = document.getElementById('btnAdminTogglePass');
+        const changeBox = document.getElementById('adminChangePassBox');
+        if (btnTogglePass && changeBox) {
+          btnTogglePass.addEventListener('click', () => changeBox.classList.toggle('hidden'));
+          changeBox.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const oldP = document.getElementById('adminOldPassInput').value;
+            const newP = document.getElementById('adminNewPassInput').value;
+            const msgEl = document.getElementById('adminChangePassMsg');
+            msgEl.classList.remove('is-err');
+            try {
+              await community.changeAdminPassword(oldP, newP);
+              msgEl.textContent = '✓ Clave actualizada correctamente.';
+              changeBox.reset();
+            } catch (err) {
+              msgEl.classList.add('is-err');
+              msgEl.textContent = err.message || 'No se pudo cambiar la clave.';
+            }
+          });
+        }
+      } catch (err) {
+        community.logoutAdmin();
+        await renderizarContenidoAdminMetricas();
+      }
+    }
+
+    function abrirPanelAdminMetricas() {
+      if (!adminMetricsModal) return;
+      adminMetricsModal.classList.remove('hidden');
+      renderizarContenidoAdminMetricas();
+    }
+
+    if (btnAdminMetrics && adminMetricsModal) {
+      btnAdminMetrics.addEventListener('click', abrirPanelAdminMetricas);
+      btnCloseAdminMetrics.addEventListener('click', () => adminMetricsModal.classList.add('hidden'));
+      adminMetricsModal.addEventListener('click', (ev) => {
+        if (ev.target === adminMetricsModal) adminMetricsModal.classList.add('hidden');
+      });
+    }
+
+    // ========================================================================
+    // 10. ASISTENTE DEL EDITOR, ENLACES COMPARTIBLES (PLAYGROUND) Y PWA
+    // ========================================================================
+
+    if (EditorAssistController && syntaxLayerEl) {
+      editorAssist = new EditorAssistController({
+        textarea: editorEl,
+        syntaxLayer: syntaxLayerEl,
+        popupEl: autocompleteEl,
+        getCustomLibraries: () => libsState.custom.filter(c => c.enabled !== false),
+        onHistoryChange: (snap) => actualizarBotonesUndoRedo(snap),
+        onCodeChanged: () => {
+          activeLiliLine = obtenerLineaDelCursor();
+          renderizarGutterYHighlights();
+          clearTimeout(compileDebounceTimer);
+          compileDebounceTimer = setTimeout(recompilarEnVivo, 100);
+        }
+      });
+    }
+
+    function obtenerPayloadActualParaCompartir() {
+      const activeCustomLibs = libsState.custom
+        .filter(c => c.enabled !== false && c.code && c.code.trim())
+        .map(c => ({ name: c.name, code: c.code }));
+      return {
+        fileName: currentFileName,
+        code: editorEl.value,
+        autoRun: Boolean(shareAutoRunCheck && shareAutoRunCheck.checked),
+        libraries: activeCustomLibs
+      };
+    }
+
+    async function regenerarEnlaceCompartibleUI(useShortSlug = '') {
+      if (!encodePlaygroundPayload || !buildPlaygroundUrl || !shareUrlOutput) return;
+      const payload = obtenerPayloadActualParaCompartir();
+      currentShortSlug = useShortSlug || '';
+
+      if (currentShortSlug) {
+        shareUrlOutput.value = buildPlaygroundUrl({
+          baseUrl: window.location.href,
+          mode: activeShareMode,
+          shortSlug: currentShortSlug,
+          autoRun: payload.autoRun
+        });
+        return;
+      }
+
+      const token = await encodePlaygroundPayload(payload);
+      shareUrlOutput.value = buildPlaygroundUrl({
+        baseUrl: window.location.href,
+        mode: activeShareMode,
+        token
+      });
+    }
+
+    async function abrirModalCompartir() {
+      if (!shareModal) return;
+      if (shareStatusMsg) {
+        shareStatusMsg.textContent = '';
+        shareStatusMsg.classList.remove('is-err');
+      }
+      if (btnMakeShortUrl) {
+        const online = Boolean(community && community.serverOnline);
+        btnMakeShortUrl.title = online
+          ? 'Guardar una URL corta en tu servidor PHP/SQLite'
+          : 'El enlace corto requiere publicar Lili Code en tu hosting con PHP (el enlace estándar ya funciona en todas partes)';
+      }
+      await regenerarEnlaceCompartibleUI('');
+      shareModal.classList.remove('hidden');
+      if (shareUrlOutput) {
+        shareUrlOutput.focus();
+        shareUrlOutput.select();
+      }
+    }
+
+    if (btnShare && shareModal) {
+      btnShare.addEventListener('click', abrirModalCompartir);
+      btnCloseShare.addEventListener('click', () => shareModal.classList.add('hidden'));
+      shareModal.addEventListener('click', (ev) => {
+        if (ev.target === shareModal) shareModal.classList.add('hidden');
+      });
+
+      document.querySelectorAll('[data-share-mode]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          activeShareMode = btn.getAttribute('data-share-mode') === 'player' ? 'player' : 'editor';
+          document.querySelectorAll('[data-share-mode]').forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-share-mode') === activeShareMode);
+          });
+          await regenerarEnlaceCompartibleUI(currentShortSlug);
+        });
+      });
+
+      if (shareAutoRunCheck) {
+        shareAutoRunCheck.addEventListener('change', () => regenerarEnlaceCompartibleUI(''));
+      }
+
+      if (btnCopyShareUrl) {
+        btnCopyShareUrl.addEventListener('click', async () => {
+          if (!shareUrlOutput || !shareUrlOutput.value) return;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(shareUrlOutput.value);
+            } else {
+              shareUrlOutput.select();
+              document.execCommand('copy');
+            }
+            if (shareStatusMsg) {
+              shareStatusMsg.classList.remove('is-err');
+              shareStatusMsg.textContent = '✓ ¡Enlace copiado al portapapeles!';
+            }
+            if (community && !currentShortSlug) {
+              community.track('share_create', activeShareMode);
+            }
+          } catch (_) {
+            shareUrlOutput.select();
+          }
+        });
+      }
+
+      if (btnMakeShortUrl) {
+        btnMakeShortUrl.addEventListener('click', async () => {
+          if (!community || !community.serverOnline) {
+            if (shareStatusMsg) {
+              shareStatusMsg.classList.add('is-err');
+              shareStatusMsg.textContent = 'Sube Lili Code a tu hosting PHP para activar enlaces cortos (?p=...). El enlace actual ya funciona completo.';
+            }
+            return;
+          }
+          btnMakeShortUrl.disabled = true;
+          try {
+            const payload = obtenerPayloadActualParaCompartir();
+            const res = await community.createShortShare(payload);
+            if (res && res.slug) {
+              await regenerarEnlaceCompartibleUI(res.slug);
+              if (shareStatusMsg) {
+                shareStatusMsg.classList.remove('is-err');
+                shareStatusMsg.textContent = `✓ Enlace corto creado (?p=${res.slug})`;
+              }
+              if (shareUrlOutput) shareUrlOutput.select();
+            }
+          } catch (err) {
+            if (shareStatusMsg) {
+              shareStatusMsg.classList.add('is-err');
+              shareStatusMsg.textContent = err.message || 'No se pudo crear el enlace corto.';
+            }
+          } finally {
+            btnMakeShortUrl.disabled = false;
+          }
+        });
+      }
+
+      if (btnOpenSharePreview) {
+        btnOpenSharePreview.addEventListener('click', () => {
+          if (shareUrlOutput && shareUrlOutput.value) {
+            window.open(shareUrlOutput.value, '_blank');
+          }
+        });
+      }
+    }
+
+    async function cargarProgramaDesdeUrlCompartida() {
+      if (!extractShareFromLocation || typeof window === 'undefined') return false;
+      const info = extractShareFromLocation(window.location);
+      if (!info) return false;
+
+      try {
+        let shared = null;
+        if (info.type === 'inline' && decodePlaygroundPayload) {
+          shared = await decodePlaygroundPayload(info.token);
+          if (community) community.track('share_open', 'hash');
+        } else if (info.type === 'short' && community) {
+          shared = await community.getShortShare(info.slug);
+          if (shared && info.forceAutoRun) {
+            shared.autoRun = true;
+          }
+        }
+
+        if (!shared || typeof shared.code !== 'string') return false;
+
+        // Respaldar código previo únicamente si el estudiante tenía cambios sin guardar en su archivo actual
+        if (versionStore.tieneCambiosSinGuardar(currentFileName, editorEl.value)) {
+          versionStore.guardarVersion(currentFileName, {
+            code: editorEl.value,
+            kind: 'respaldo',
+            compileOk: Boolean(lastCompilation && lastCompilation.ok),
+            message: 'Respaldo automático antes de abrir enlace compartido'
+          });
+        }
+
+        if (Array.isArray(shared.libraries) && shared.libraries.length > 0) {
+          for (const lib of shared.libraries) {
+            if (!lib || !lib.name || !lib.code) continue;
+            const idx = libsState.custom.findIndex(x => x.name.toLowerCase() === lib.name.toLowerCase());
+            if (idx >= 0) {
+              libsState.custom[idx].code = lib.code;
+              libsState.custom[idx].enabled = true;
+            } else {
+              libsState.custom.push({ name: lib.name, code: lib.code, enabled: true });
+            }
+          }
+          guardarEstadoLibrerias();
+        }
+
+        currentFileName = shared.fileName || 'compartido.lili';
+        if (currentFileLabel) currentFileLabel.textContent = currentFileName;
+        editorEl.value = shared.code;
+        activeLiliLine = 1;
+        selectedVersionId = null;
+        versionStore.asegurarVersionInicial(currentFileName, editorEl.value, 'Programa recibido por enlace compartido');
+        reiniciarHistorialEdicion(editorEl.value);
+        recompilarEnVivo();
+
+        escribirConsola(`🔗 Programa compartido cargado: "${currentFileName}".`, 'sys-msg');
+        if (shared.autoRun) {
+          setTimeout(() => ejecutarPrograma(), 80);
+        }
+        return true;
+      } catch (err) {
+        escribirConsola(`No se pudo abrir el enlace compartido: ${err.message}`, 'err-msg');
+        return false;
+      }
+    }
+
+    window.addEventListener('hashchange', () => {
+      cargarProgramaDesdeUrlCompartida();
+    });
+
+    // --- Registro PWA (Service Worker + Instalación Discreta) ---
+    function configurarPwaInstalable() {
+      if (typeof window === 'undefined') return;
+
+      const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+        || window.navigator.standalone === true;
+
+      if (isStandalone && pwaStatusPill) {
+        pwaStatusPill.textContent = 'Instalada';
+        pwaStatusPill.classList.remove('hidden');
+      }
+
+      if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+
+      window.addEventListener('beforeinstallprompt', (ev) => {
+        ev.preventDefault();
+        deferredInstallPrompt = ev;
+        if (pwaStatusPill) {
+          pwaStatusPill.textContent = 'Disponible';
+          pwaStatusPill.classList.remove('hidden');
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (pwaStatusPill) {
+          pwaStatusPill.textContent = 'Instalada';
+          pwaStatusPill.classList.remove('hidden');
+        }
+        if (community) community.track('pwa_install', 'standalone');
+        escribirConsola('📲 ¡Lili Code ya quedó instalada como aplicación en tu dispositivo!', 'sys-msg');
+      });
+
+      if (btnInstallPwa) {
+        btnInstallPwa.addEventListener('click', async () => {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            try {
+              const choice = await deferredInstallPrompt.userChoice;
+              if (choice && choice.outcome === 'accepted') {
+                deferredInstallPrompt = null;
+              }
+            } catch (_) {}
+            return;
+          }
+
+          if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true) {
+            window.alert('Lili Code ya está abierta como aplicación instalada en tu dispositivo.');
+            return;
+          }
+
+          if (!/^https?:$/i.test(window.location.protocol)) {
+            window.alert(
+              'Para instalar Lili Code como aplicación (PWA), ábrela desde tu hosting web (https://...).\n\n' +
+              'En modo archivo local (doble clic) ya funciona 100 % sin internet.'
+            );
+            return;
+          }
+
+          window.alert(
+            'Para instalar Lili Code en tu dispositivo:\n' +
+            '• En Chrome / Edge (PC o Android): haz clic en el ícono de instalar en la barra de direcciones o en el menú ⋮ → "Instalar aplicación".\n' +
+            '• En Safari (iPad / iPhone): toca "Compartir" → "Agregar a pantalla de inicio".'
+          );
+        });
+      }
+    }
+
     // Inicialización final
     cargarEstadoLibrerias();
+    cargarEstadoVentanas();
+    aplicarVisibilidadVentanasUI();
     poblarModalEjemplos();
     poblarModalGuia();
     poblarModalVersionProyecto();
     cargarCodigoInicial();
     versionStore.asegurarVersionInicial(currentFileName, editorEl.value, 'Versión inicial del programa');
+    reiniciarHistorialEdicion(editorEl.value);
     renderizarInspectorDB();
     setTimeout(() => turtle.resizeToContainer(), 20);
     recompilarEnVivo();
+    configurarPwaInstalable();
+    if (community) {
+      community.init().then(() => cargarProgramaDesdeUrlCompartida());
+    } else {
+      cargarProgramaDesdeUrlCompartida();
+    }
     escribirConsola('Listo. Presiona "Ejecutar" (o Ctrl+Enter) para correr tu código.', 'sys-msg');
   }
 

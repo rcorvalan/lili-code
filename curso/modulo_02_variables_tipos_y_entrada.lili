@@ -1,0 +1,51 @@
+// ============================================================================
+// CURSO DE PROGRAMACIÓN EN LENGUAJE LILI — MÓDULO 2
+// Tema: Variables (Cajas de Memoria), Tipos de Datos y `preguntar`
+// ============================================================================
+// Objetivos:
+//   1. Crear variables con nombres claros (¡Lili acepta ñ y tildes!).
+//   2. Distinguir los 3 tipos básicos: número, texto y lógico (verdadero/falso).
+//   3. Leer datos del teclado con `preguntar` y convertirlos con `a_numero`.
+
+importar "academia"
+
+mostrar_banner_modulo(2, "Variables, Tipos de Datos y Entrada")
+
+// Tres cajas de memoria con distinto tipo de dato
+nombre_curso = "Lili Code"
+año_actual = 2026
+es_divertido = verdadero
+
+mostrar "Texto   -> nombre_curso = " + nombre_curso
+mostrar "Número  -> año_actual   = " + a_texto(año_actual)
+mostrar "Lógico  -> es_divertido = " + a_texto(es_divertido)
+mostrar ""
+
+// Entrada interactiva: preguntar SIEMPRE devuelve texto
+estudiante = preguntar "¿Cómo te llamas?"
+edad = a_numero(preguntar "¿Cuántos años tienes?")
+edad_futura = edad + 10
+
+mostrar "¡Hola, " + estudiante + "!"
+mostrar "Hoy tienes " + a_texto(edad) + " años; en 10 años tendrás " + a_texto(edad_futura) + "."
+
+// Pizarra visual: dibujamos las 3 cajas de memoria en el Lienzo de Lili
+limpiar_lienzo
+dibujar_caja_variable(-170, 30, 100, "azul", "nombre: " + estudiante)
+dibujar_caja_variable(-50, 30, 100, "verde", "edad: " + a_texto(edad))
+dibujar_caja_variable(70, 30, 100, "morado", "+10: " + a_texto(edad_futura))
+
+mostrar_puente_lenguajes("En JS/Python/PHP las variables no declaran tipo; en Python se usa input() e int()/float().", "En C cada caja tiene tipo fijo: const char* (texto), double (número) y bool (lógico).")
+
+// 🔧 LABORATORIO PARA EDITAR:
+// 1. Crea una variable llamada 'ciudad' usando preguntar "¿En qué ciudad vives?".
+// 2. Muestra una frase completa combinando estudiante, edad y ciudad con '+'.
+// 3. Calcula en qué año naciste aproximadamente: año_nacimiento = año_actual - edad.
+
+// --- AUTOEVALUACIÓN DEL MÓDULO 2 ---
+mostrar "--- Reto de comprobación del Módulo 2 ---"
+pts = evaluar_reto_texto("¿Qué función convierte el texto de 'preguntar' en un número para poder sumar?", "a_numero", "Usa guion bajo y está en la línea 25: a_...")
+
+registrar_logro_modulo(2, pts)
+mostrar "Puntaje guardado para Módulo 2: " + a_texto(pts) + " / 10"
+dibujar_barra_progreso_curso(contar_modulos_aprobados(10), 10)

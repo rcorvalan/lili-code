@@ -6,7 +6,7 @@
 Funciona **100 % local y sin internet**: basta con abrir el archivo `index.html` con doble clic en cualquier navegador moderno (PC, tablet o celular), sin instalar servidores ni dependencias.
 
 ### 🐾 ¿Por qué se llama Lili?
-El proyecto debe su nombre e identidad a **Lili**, la perra de su creador. Además de formar el acrónimo **LILI** (*Lenguaje Instructivo de Lógica Interactiva*), Lili es la compañera protagonista dentro del entorno: es quien recorre, salta, dibuja y ladra en el lienzo interactivo cuando ejecutas tus instrucciones, y quien te orienta con pistas cercanas en español cada vez que hay algo por corregir en el código.
+El proyecto debe su nombre e identidad a **Lili**, la perra de su creador, **Rodrigo Corvalán** (`rcorvalan@adecua.cl`). Además de formar el acrónimo **LILI** (*Lenguaje Instructivo de Lógica Interactiva*), Lili es la compañera protagonista dentro del entorno: es quien recorre, salta, dibuja y ladra en el lienzo interactivo cuando ejecutas tus instrucciones, y quien te orienta con pistas cercanas en español cada vez que hay algo por corregir en el código.
 
 ---
 
@@ -19,7 +19,7 @@ El proyecto debe su nombre e identidad a **Lili**, la perra de su creador. Adem�
 5. [Arquitectura del Compilador y Pruebas Automáticas](#5-arquitectura-del-compilador-y-pruebas-automáticas)
 6. [Despliegue en Hosting, Librerías `.lili` y Ejecución Directa desde HTML (`lili.js`)](#6-despliegue-en-hosting-librerías-lili-y-ejecución-directa-desde-html-lilijs)
 7. [Control de Cambios y Versiones (Editor y Proyecto)](#7-control-de-cambios-y-versiones-editor-y-proyecto)
-8. [Licencia](#8-licencia)
+8. [Autor, Contacto y Licencia](#8-autor-contacto-y-licencia)
 
 ---
 
@@ -147,6 +147,12 @@ Cuando los estudiantes pasan directamente de Scratch a Python, JavaScript o C su
 | **6. Proyecto integrador** | Diseñar un juego o trivia propia con récords en BD y medalla gráfica. | *Proyecto 3 (Adivina el Número)* y *Proyecto 4 (Trivia)*. | Exportar y ejecutar el archivo `.py` o `.js` fuera del navegador. |
 | **7. Computación histórica y espacial** | Comprobar que los mismos ciclos, funciones y ecuaciones mueven misiones reales de la NASA y videojuegos pioneros. | Sección **Juegos Clásicos y Código Histórico Real** (*Nimatron 1940*, *OXO/EDSAC 1952*, *NASA Mercury 1962*, *Apolo 11 AGC 1969*). | **C y Python** (comparar ecuaciones físicas de gravedad, módulo 4 y manejo de prioridades ejecutivas). |
 
+### Curso Completo de Programación en Lenguaje Lili (`curso/` — 10 Módulos + Academia)
+Accesible directamente desde el botón **`🎓 Curso`** en el IDE principal (`index.html`) o abriendo [`curso/index.html`](curso/index.html) en modo reproductor limpio:
+- **`curso/academia_lili.lili` — Academia Interactiva 100 % en Lili:** Aplicación tutora guiada por Lili con menú de 10 módulos progresivos, animaciones didácticas en el Lienzo, retos evaluados con pistas, Sala de Trofeos, progreso persistente en `LiliDB` y Examen Final con Diploma Dorado.
+- **10 Cuadernos Prácticos Editables (`curso/modulo_01_*.lili` a `modulo_10_*.lili`) + `proyecto_final_graduacion.lili`:** Archivos `.lili` individuales con teoría comentada, laboratorios guiados para editar, autoevaluación conectada a `LiliDB` y compilación limpia en **JavaScript, Python, PHP y C**.
+- **Librería pedagógica estándar `academia` (`libs/academia.lili`):** Reutilizable con `importar "academia"` para crear cursos, visualizaciones didácticas y evaluaciones en `.lili`.
+
 ### Colección de Juegos Clásicos y Código Histórico Real (`ejemplos-historicos/`)
 Incluidos tanto en el botón **★ Ejemplos y Proyectos** como en archivos `.lili` independientes listos para abrir o arrastrar al navegador:
 
@@ -229,9 +235,10 @@ O ejecutar cada suite por separado:
 Lili Code es 100 % estático (no requiere base de datos en el servidor ni backend):
 1. Sube todo el contenido del proyecto a una carpeta pública de tu hosting (por ejemplo `https://tu-hosting.com/lili/`). El archivo `.htaccess` incluido habilita automáticamente UTF-8 y cabeceras CORS para `.lili` y `lili.js`.
 2. Tus usuarios tendrán disponibles tres puntos de acceso:
-   - **`https://tu-hosting.com/lili/index.html`** → **Traductor e IDE completo**: cargar y guardar archivos `.lili`, adjuntar o editar librerías `.lili` desde el botón **📦 Librerías**, ver traducciones línea a línea a JS/Python/PHP/C y exportar a HTML desde **🌐 Ejecutar en HTML**.
+   - **`https://tu-hosting.com/lili/index.html`** → **Traductor, Playground Online y PWA Instalable**: barra limpia enfocada en el estudiante (`▶ Ejecutar`, `★ Ejemplos`, `Guardar | Abrir | 🔗 Compartir`, `? Guía` y `💬 Tablón`), editor con **resaltado de sintaxis en vivo y autocompletado pedagógico**, enlaces compartibles (`#lili=...` comprimido o `?p=...` corto) e instalación como app sin conexión (**PWA** desde el navegador o `⚙ Herramientas → 📲 Instalar aplicación`).
    - **`https://tu-hosting.com/lili/ejecutar.html`** → **Reproductor limpio**: pantalla de ejecución sin paneles técnicos donde los estudiantes pueden abrir o arrastrar sus archivos `.lili` y librerías (o abrir enlaces directos como `ejecutar.html?src=programa.lili`).
    - **`https://tu-hosting.com/lili/lili.js`** → **Intérprete JS vía Internet (CDN)** para llamar desde cualquier página HTML.
+   - **`https://tu-hosting.com/lili/api/index.php`** → **Métricas y Tablón Comunitario (PHP + SQLite automático)**: si tu hosting soporta PHP (cPanel / Apache / LiteSpeed), crea automáticamente su base de datos SQLite protegida en `api/storage/` sin configurar credenciales. La primera vez que entres a **`⚙ Herramientas → 📊 Métricas y Moderación`**, podrás definir tu **clave de administrador** para ver métricas detalladas de uso online y descargas (exportables a CSV) y moderar o responder mensajes del tablón.
 
 ### B. Sistema de Librerías (`.lili`)
 Puedes reutilizar `procedimiento` y `función` entre proyectos de dos maneras:
@@ -244,7 +251,7 @@ Puedes reutilizar `procedimiento` y `función` entre proyectos de dos maneras:
    mostrar "Promedio: " + promedio(60, 70)
    estrella(100)
    ```
-   *(Librerías estándar ya incluidas: `geometria`, `matematicas` y `juegos`, disponibles también en la carpeta `libs/`).*
+   *(Librerías estándar ya incluidas: `geometria`, `matematicas`, `juegos` y `academia`, disponibles también en la carpeta `libs/`).*
 2. **Adjuntando archivos `.lili`** desde el botón **📦 Librerías** en el traductor, o con el atributo `data-libs="lib1.lili, lib2.lili"` en HTML.
 
 ### C. Plantilla HTML Mínima (3 líneas) para que el estudiante solo edite `.lili`
@@ -301,6 +308,7 @@ El código fuente del proyecto cuenta con gobernanza Git completa (detallada en 
 
 ---
 
-## 8. Licencia
+## 8. Autor, Contacto y Licencia
 
-Este proyecto es software libre y de código abierto distribuido bajo la **[Licencia MIT](LICENSE)**.
+- **Autor:** Rodrigo Corvalán ([rcorvalan@adecua.cl](mailto:rcorvalan@adecua.cl))
+- **Licencia:** Este proyecto es software libre y de código abierto distribuido bajo la **[Licencia MIT](LICENSE)** (`Copyright (c) 2026 Rodrigo Corvalán`).

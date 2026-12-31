@@ -34,11 +34,13 @@ const FILES_TO_BUNDLE = [
   'src/runtime/turtle-canvas.js',
   'src/runtime/worker-runner.js',
   'src/runtime/version-control.js',
+  'src/runtime/playground-share.js',
   'src/runtime/html-embed.js'
 ];
 
 const banner = `/*!
  * Lili Code Runtime Web Embebible v${PKG.version} (build +${PKG.buildNumber || 1})
+ * Autor: Rodrigo Corvalán <rcorvalan@adecua.cl> | Licencia MIT
  * Intérprete autónomo en JavaScript para ejecutar archivos y etiquetas .lili directo desde HTML.
  *
  * Ejemplo mínimo (3 líneas):
