@@ -6,7 +6,7 @@
 Funciona **100 % local y sin internet**: basta con abrir el archivo `index.html` con doble clic en cualquier navegador moderno (PC, tablet o celular), sin instalar servidores ni dependencias.
 
 ### 🐾 ¿Por qué se llama Lili?
-El proyecto debe su nombre e identidad a **Lili**, la perra de su creador, **Rodrigo Corvalán** (`rcorvalan@adecua.cl`). Además de formar el acrónimo **LILI** (*Lenguaje Instructivo de Lógica Interactiva*), Lili es la compañera protagonista dentro del entorno: es quien recorre, salta, dibuja y ladra en el lienzo interactivo cuando ejecutas tus instrucciones, y quien te orienta con pistas cercanas en español cada vez que hay algo por corregir en el código.
+El proyecto debe su nombre e identidad a **Lili**, la perrita de su creador, **Rodrigo Corvalán** (`rcorvalan@adecua.cl`). Además de formar el acrónimo **LILI** (*Lenguaje Instructivo de Lógica Interactiva*), Lili es la compañera protagonista dentro del entorno: es quien recorre, salta, dibuja y ladra en el lienzo interactivo cuando ejecutas tus instrucciones, y quien te orienta con pistas cercanas en español cada vez que hay algo por corregir en el código.
 
 ---
 

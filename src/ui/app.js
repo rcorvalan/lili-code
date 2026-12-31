@@ -2143,7 +2143,7 @@
         <div class="about-story-card">
           <strong>🐾 ¿Por qué se llama Lili?</strong>
           <p>
-            El proyecto debe su nombre e identidad a <strong>Lili</strong>, la perra de su creador. Además de formar el
+            El proyecto debe su nombre e identidad a <strong>Lili</strong>, la perrita de su creador. Además de formar el
             acrónimo <strong>L.I.L.I.</strong>, es la compañera protagonista que recorre, salta, dibuja y ladra en el
             lienzo interactivo, y quien entrega pistas amigables en español cada vez que hay algo por corregir.
           </p>
