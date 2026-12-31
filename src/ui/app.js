@@ -876,6 +876,9 @@
         onPrint(text) {
           escribirConsola(text);
         },
+        onHint(text) {
+          escribirConsola(`💡 ${text}`, 'sys-msg');
+        },
         onClearConsole() {
           limpiarConsolaUI();
         },

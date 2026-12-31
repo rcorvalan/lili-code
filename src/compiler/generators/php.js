@@ -72,10 +72,70 @@
     emitter.emit('}');
     emitter.emit('');
 
-    emitter.emit('function _lili_sumar($a, $b) {');
+    emitter.emit('function _lili_es_texto_numerico($v): bool {');
     emitter.indent();
-    emitter.emit('if (is_string($a) || is_string($b)) return _lili_texto($a) . _lili_texto($b);');
+    emitter.emit('if (!is_string($v)) return false;');
+    emitter.emit('$s = str_replace(",", ".", trim($v));');
+    emitter.emit('return $s !== "" && is_numeric($s);');
+    emitter.dedent();
+    emitter.emit('}');
+    emitter.emit('');
+
+    emitter.emit('function _lili_sumar($a, $b, int $linea = 1) {');
+    emitter.indent();
+    emitter.emit('if (is_string($a) || is_string($b)) {');
+    emitter.indent();
+    emitter.emit('$res = _lili_texto($a) . _lili_texto($b);');
+    emitter.emit('if ((_lili_es_texto_numerico($a) && (is_int($b) || is_float($b))) || (_lili_es_texto_numerico($b) && (is_int($a) || is_float($a)))) {');
+    emitter.indent();
+    emitter.emit('fwrite(STDERR, "Pista (línea {$linea}): \\"+\\" unió texto con número y dio \\"{$res}\\". Si querías sumarlos, usa a_numero(...)." . PHP_EOL);');
+    emitter.dedent();
+    emitter.emit('}');
+    emitter.emit('return $res;');
+    emitter.dedent();
+    emitter.emit('}');
     emitter.emit('return $a + $b;');
+    emitter.dedent();
+    emitter.emit('}');
+    emitter.emit('');
+
+    emitter.emit('function _lili_num($v, string $op, int $linea = 1) {');
+    emitter.indent();
+    emitter.emit('if ((is_int($v) || is_float($v)) && is_finite((float)$v)) return $v;');
+    emitter.emit('if (is_string($v)) {');
+    emitter.indent();
+    emitter.emit('$s = str_replace(",", ".", trim($v));');
+    emitter.emit('if ($s !== "" && is_numeric($s)) { $n = (float)$s; return (floor($n) == $n) ? (int)$n : $n; }');
+    emitter.emit('fwrite(STDERR, "Error en línea {$linea}: No se puede usar \\"{$op}\\" con el texto \\"{$v}\\" porque no es un número. Usa a_numero(...) si esperabas un número." . PHP_EOL);');
+    emitter.emit('exit(1);');
+    emitter.dedent();
+    emitter.emit('}');
+    emitter.emit('fwrite(STDERR, "Error en línea {$linea}: La operación \\"{$op}\\" necesita números." . PHP_EOL);');
+    emitter.emit('exit(1);');
+    emitter.dedent();
+    emitter.emit('}');
+    emitter.emit('');
+
+    emitter.emit('function _lili_operar(string $op, $a, $b = 0, int $linea = 1) {');
+    emitter.indent();
+    emitter.emit('$na = _lili_num($a, $op, $linea);');
+    emitter.emit('if ($op === "neg") return -$na;');
+    emitter.emit('$nb = _lili_num($b, $op, $linea);');
+    emitter.emit('if ($op === "-") return $na - $nb;');
+    emitter.emit('if ($op === "*") return $na * $nb;');
+    emitter.emit('if ($op === "/") {');
+    emitter.indent();
+    emitter.emit('if ((float)$nb == 0.0) { fwrite(STDERR, "Error en línea {$linea}: No se puede dividir por cero." . PHP_EOL); exit(1); }');
+    emitter.emit('return $na / $nb;');
+    emitter.dedent();
+    emitter.emit('}');
+    emitter.emit('if ($op === "%") {');
+    emitter.indent();
+    emitter.emit('if ((float)$nb == 0.0) { fwrite(STDERR, "Error en línea {$linea}: No se puede calcular el residuo (%) dividiendo por cero." . PHP_EOL); exit(1); }');
+    emitter.emit('return fmod((float)$na, (float)$nb);');
+    emitter.dedent();
+    emitter.emit('}');
+    emitter.emit('return 0;');
     emitter.dedent();
     emitter.emit('}');
     emitter.emit('');
@@ -298,13 +358,16 @@
 
         case NodeType.UnaryExpr:
           if (expr.operator === 'no') return `(!(${genExpr(expr.argument)}))`;
-          return `(-(${genExpr(expr.argument)}))`;
+          return `_lili_operar("neg", ${genExpr(expr.argument)}, 0, ${expr.line})`;
 
         case NodeType.BinaryExpr: {
           const l = genExpr(expr.left);
           const r = genExpr(expr.right);
           const op = expr.operator;
-          if (op === '+') return `_lili_sumar(${l}, ${r})`;
+          if (op === '+') return `_lili_sumar(${l}, ${r}, ${expr.line})`;
+          if (op === '-' || op === '*' || op === '/' || op === '%') {
+            return `_lili_operar("${op}", ${l}, ${r}, ${expr.line})`;
+          }
           if (op === '==') return `_lili_igual(${l}, ${r})`;
           if (op === '!=') return `(!_lili_igual(${l}, ${r}))`;
           if (op === 'y') return `(${l} && ${r})`;

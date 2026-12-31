@@ -288,5 +288,36 @@ test('El intérprete web distribuible lili.js funciona de forma 100% autónoma e
   assert.ok(compiled.workerCode.includes('hipotenusa'));
 });
 
+test('División por cero, texto no numérico y pista de "12" + 1 funcionan en JS standalone', () => {
+  const vm = require('vm');
+
+  // 1. División por cero lanza error con línea
+  const div0 = compilar('x = 10\nmostrar x / 0\n');
+  assert.strictEqual(div0.ok, true);
+  assert.throws(
+    () => vm.runInNewContext(div0.targets.js.code, { console: { log() {}, warn() {} } }),
+    /línea 2.*dividir por cero/i
+  );
+
+  // 2. Operación matemática con texto no numérico lanza error con línea
+  const badMath = compilar('t = "hola"\nmostrar t - 1\n');
+  assert.strictEqual(badMath.ok, true);
+  assert.throws(
+    () => vm.runInNewContext(badMath.targets.js.code, { console: { log() {}, warn() {} } }),
+    /línea 2.*no es un número/i
+  );
+
+  // 3. "12" + 1 devuelve "121" y emite pista con línea
+  const joinNum = compilar('mostrar "12" + 1\n');
+  assert.strictEqual(joinNum.ok, true);
+  const logs = [];
+  const warns = [];
+  vm.runInNewContext(joinNum.targets.js.code, {
+    console: { log: (v) => logs.push(v), warn: (v) => warns.push(v) }
+  });
+  assert.deepStrictEqual(logs, ['121']);
+  assert.ok(warns.some(w => /Pista \(línea 1\).*121.*a_numero/i.test(w)));
+});
+
 console.log(`\nResultado Pruebas del Compilador: ${passed} pruebas aprobadas, ${failed} fallidas.\n`);
 if (failed > 0) process.exit(1);

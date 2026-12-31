@@ -57,6 +57,10 @@
     emitter.indent();
     emitter.emit('sys.stdout.reconfigure(encoding="utf-8")');
     emitter.dedent();
+    emitter.emit('if hasattr(sys.stderr, "reconfigure"):');
+    emitter.indent();
+    emitter.emit('sys.stderr.reconfigure(encoding="utf-8")');
+    emitter.dedent();
     emitter.emit('');
 
     // Funciones auxiliares base
@@ -82,13 +86,101 @@
     emitter.dedent();
     emitter.emit('');
 
-    emitter.emit('def _lili_sumar(a, b):');
+    emitter.emit('def _lili_es_texto_numerico(v):');
+    emitter.indent();
+    emitter.emit('if not isinstance(v, str):');
+    emitter.indent();
+    emitter.emit('return False');
+    emitter.dedent();
+    emitter.emit('s = v.strip().replace(",", ".")');
+    emitter.emit('if not s:');
+    emitter.indent();
+    emitter.emit('return False');
+    emitter.dedent();
+    emitter.emit('try:');
+    emitter.indent();
+    emitter.emit('return math.isfinite(float(s))');
+    emitter.dedent();
+    emitter.emit('except Exception:');
+    emitter.indent();
+    emitter.emit('return False');
+    emitter.dedent();
+    emitter.dedent();
+    emitter.emit('');
+
+    emitter.emit('def _lili_sumar(a, b, linea=1):');
     emitter.indent();
     emitter.emit('if isinstance(a, str) or isinstance(b, str):');
     emitter.indent();
-    emitter.emit('return _lili_texto(a) + _lili_texto(b)');
+    emitter.emit('res = _lili_texto(a) + _lili_texto(b)');
+    emitter.emit('if (_lili_es_texto_numerico(a) and isinstance(b, (int, float)) and not isinstance(b, bool)) or (_lili_es_texto_numerico(b) and isinstance(a, (int, float)) and not isinstance(a, bool)):');
+    emitter.indent();
+    emitter.emit('sys.stderr.write(f\'Pista (línea {linea}): "+" unió texto con número y dio "{res}". Si querías sumarlos, usa a_numero(...).\\n\')');
+    emitter.dedent();
+    emitter.emit('return res');
     emitter.dedent();
     emitter.emit('return a + b');
+    emitter.dedent();
+    emitter.emit('');
+
+    emitter.emit('def _lili_num(v, op, linea=1):');
+    emitter.indent();
+    emitter.emit('if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v):');
+    emitter.indent();
+    emitter.emit('return v');
+    emitter.dedent();
+    emitter.emit('if isinstance(v, str):');
+    emitter.indent();
+    emitter.emit('s = v.strip().replace(",", ".")');
+    emitter.emit('try:');
+    emitter.indent();
+    emitter.emit('n = float(s)');
+    emitter.emit('if s and math.isfinite(n):');
+    emitter.indent();
+    emitter.emit('return int(n) if n.is_integer() else n');
+    emitter.dedent();
+    emitter.dedent();
+    emitter.emit('except Exception:');
+    emitter.indent();
+    emitter.emit('pass');
+    emitter.dedent();
+    emitter.emit('sys.stderr.write(f\'Error en línea {linea}: No se puede usar "{op}" con el texto "{v}" porque no es un número. Usa a_numero(...) si esperabas un número.\\n\')');
+    emitter.emit('sys.exit(1)');
+    emitter.dedent();
+    emitter.emit('sys.stderr.write(f\'Error en línea {linea}: La operación "{op}" necesita números.\\n\')');
+    emitter.emit('sys.exit(1)');
+    emitter.dedent();
+    emitter.emit('');
+
+    emitter.emit('def _lili_operar(op, a, b=0, linea=1):');
+    emitter.indent();
+    emitter.emit('na = _lili_num(a, op, linea)');
+    emitter.emit('if op == "neg":');
+    emitter.indent();
+    emitter.emit('return -na');
+    emitter.dedent();
+    emitter.emit('nb = _lili_num(b, op, linea)');
+    emitter.emit('if op == "-": return na - nb');
+    emitter.emit('if op == "*": return na * nb');
+    emitter.emit('if op == "/":');
+    emitter.indent();
+    emitter.emit('if nb == 0:');
+    emitter.indent();
+    emitter.emit('sys.stderr.write(f"Error en línea {linea}: No se puede dividir por cero.\\n")');
+    emitter.emit('sys.exit(1)');
+    emitter.dedent();
+    emitter.emit('return na / nb');
+    emitter.dedent();
+    emitter.emit('if op == "%":');
+    emitter.indent();
+    emitter.emit('if nb == 0:');
+    emitter.indent();
+    emitter.emit('sys.stderr.write(f"Error en línea {linea}: No se puede calcular el residuo (%) dividiendo por cero.\\n")');
+    emitter.emit('sys.exit(1)');
+    emitter.dedent();
+    emitter.emit('return na % nb');
+    emitter.dedent();
+    emitter.emit('return 0');
     emitter.dedent();
     emitter.emit('');
 
@@ -288,13 +380,16 @@
           if (expr.operator === 'no') {
             return `(not (${genExpr(expr.argument)}))`;
           }
-          return `(-(${genExpr(expr.argument)}))`;
+          return `_lili_operar("neg", ${genExpr(expr.argument)}, 0, ${expr.line})`;
 
         case NodeType.BinaryExpr: {
           const l = genExpr(expr.left);
           const r = genExpr(expr.right);
           const op = expr.operator;
-          if (op === '+') return `_lili_sumar(${l}, ${r})`;
+          if (op === '+') return `_lili_sumar(${l}, ${r}, ${expr.line})`;
+          if (op === '-' || op === '*' || op === '/' || op === '%') {
+            return `_lili_operar("${op}", ${l}, ${r}, ${expr.line})`;
+          }
           if (op === 'y') return `(${l} and ${r})`;
           if (op === 'o') return `(${l} or ${r})`;
           return `(${l} ${op} ${r})`;

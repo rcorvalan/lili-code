@@ -157,10 +157,49 @@
       emitter.emit('return v === null || v === undefined ? "" : String(v);');
       emitter.dedent();
       emitter.emit('}');
-      emitter.emit('function sumar(a, b) {');
+      emitter.emit('function esTextoNumerico(v) { return typeof v === "string" && /^[+-]?\\d+(?:[.,]\\d+)?$/.test(v.trim()); }');
+      emitter.emit('function avisarPista(linea, res) {');
       emitter.indent();
-      emitter.emit('if (typeof a === "string" || typeof b === "string") return texto(a) + texto(b);');
+      emitter.emit('const msg = `Pista (línea ${linea || 1}): "+" unió texto con número y dio "${res}". Si querías sumarlos, usa a_numero(...).`;');
+      emitter.emit('if (typeof process !== "undefined" && process.stderr) process.stderr.write(msg + "\\n");');
+      emitter.emit('else if (typeof console !== "undefined" && console.warn) console.warn(msg);');
+      emitter.dedent();
+      emitter.emit('}');
+      emitter.emit('function sumar(a, b, linea) {');
+      emitter.indent();
+      emitter.emit('if (typeof a === "string" || typeof b === "string") {');
+      emitter.indent();
+      emitter.emit('const res = texto(a) + texto(b);');
+      emitter.emit('if ((esTextoNumerico(a) && typeof b === "number") || (esTextoNumerico(b) && typeof a === "number")) avisarPista(linea, res);');
+      emitter.emit('return res;');
+      emitter.dedent();
+      emitter.emit('}');
       emitter.emit('return Number(a) + Number(b);');
+      emitter.dedent();
+      emitter.emit('}');
+      emitter.emit('function num(v, op, linea) {');
+      emitter.indent();
+      emitter.emit('if (typeof v === "number" && Number.isFinite(v)) return v;');
+      emitter.emit('if (typeof v === "string") {');
+      emitter.indent();
+      emitter.emit('const s = v.trim().replace(",", ".");');
+      emitter.emit('if (s !== "" && Number.isFinite(Number(s))) return Number(s);');
+      emitter.emit('throw new Error(`Error en línea ${linea || 1}: No se puede usar "${op}" con el texto "${v}" porque no es un número. Usa a_numero(...) si esperabas un número.`);');
+      emitter.dedent();
+      emitter.emit('}');
+      emitter.emit('throw new Error(`Error en línea ${linea || 1}: La operación "${op}" necesita números.`);');
+      emitter.dedent();
+      emitter.emit('}');
+      emitter.emit('function operar(op, a, b, linea) {');
+      emitter.indent();
+      emitter.emit('const na = num(a, op, linea);');
+      emitter.emit('if (op === "neg") return -na;');
+      emitter.emit('const nb = num(b, op, linea);');
+      emitter.emit('if (op === "-") return na - nb;');
+      emitter.emit('if (op === "*") return na * nb;');
+      emitter.emit('if (op === "/") { if (nb === 0) throw new Error(`Error en línea ${linea || 1}: No se puede dividir por cero.`); return na / nb; }');
+      emitter.emit('if (op === "%") { if (nb === 0) throw new Error(`Error en línea ${linea || 1}: No se puede calcular el residuo (%) dividiendo por cero.`); return na % nb; }');
+      emitter.emit('return 0;');
       emitter.dedent();
       emitter.emit('}');
       emitter.emit('function mostrar(v) { console.log(texto(v)); }');
@@ -218,7 +257,7 @@
         emitter.emit('const tortuga = { x: 0, y: 0, angulo: 0, lapiz: true, color: "#1e293b", grosor: 2 };');
       }
 
-      emitter.emit('return { texto, sumar, mostrar, a_numero, azar' +
+      emitter.emit('return { texto, sumar, operar, mostrar, a_numero, azar' +
         (uso.preguntar ? ', preguntar' : '') +
         (uso.db ? ', db_guardar, db_obtener, db_existe, db_contar, db_borrar, db_limpiar, db_mostrar' : '') +
         (uso.tortuga ? ', tortuga' : '') +
@@ -252,14 +291,20 @@
           if (expr.operator === 'no') {
             return `(!(${genExpr(expr.argument)}))`;
           }
-          return `(-(${genExpr(expr.argument)}))`;
+          return isWorker
+            ? `__rt.operar("neg", ${genExpr(expr.argument)}, 0, ${expr.line})`
+            : `__lili.operar("neg", ${genExpr(expr.argument)}, 0, ${expr.line})`;
 
         case NodeType.BinaryExpr: {
           const l = genExpr(expr.left);
           const r = genExpr(expr.right);
           const op = expr.operator;
+          const rt = isWorker ? '__rt' : '__lili';
           if (op === '+') {
-            return isWorker ? `__rt.sumar(${l}, ${r})` : `__lili.sumar(${l}, ${r})`;
+            return `${rt}.sumar(${l}, ${r}, ${expr.line})`;
+          }
+          if (op === '-' || op === '*' || op === '/' || op === '%') {
+            return `${rt}.operar("${op}", ${l}, ${r}, ${expr.line})`;
           }
           if (op === 'y') return `(${l} && ${r})`;
           if (op === 'o') return `(${l} || ${r})`;

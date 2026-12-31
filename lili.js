@@ -3281,10 +3281,49 @@
       emitter.emit('return v === null || v === undefined ? "" : String(v);');
       emitter.dedent();
       emitter.emit('}');
-      emitter.emit('function sumar(a, b) {');
+      emitter.emit('function esTextoNumerico(v) { return typeof v === "string" && /^[+-]?\\d+(?:[.,]\\d+)?$/.test(v.trim()); }');
+      emitter.emit('function avisarPista(linea, res) {');
       emitter.indent();
-      emitter.emit('if (typeof a === "string" || typeof b === "string") return texto(a) + texto(b);');
+      emitter.emit('const msg = `Pista (línea ${linea || 1}): "+" unió texto con número y dio "${res}". Si querías sumarlos, usa a_numero(...).`;');
+      emitter.emit('if (typeof process !== "undefined" && process.stderr) process.stderr.write(msg + "\\n");');
+      emitter.emit('else if (typeof console !== "undefined" && console.warn) console.warn(msg);');
+      emitter.dedent();
+      emitter.emit('}');
+      emitter.emit('function sumar(a, b, linea) {');
+      emitter.indent();
+      emitter.emit('if (typeof a === "string" || typeof b === "string") {');
+      emitter.indent();
+      emitter.emit('const res = texto(a) + texto(b);');
+      emitter.emit('if ((esTextoNumerico(a) && typeof b === "number") || (esTextoNumerico(b) && typeof a === "number")) avisarPista(linea, res);');
+      emitter.emit('return res;');
+      emitter.dedent();
+      emitter.emit('}');
       emitter.emit('return Number(a) + Number(b);');
+      emitter.dedent();
+      emitter.emit('}');
+      emitter.emit('function num(v, op, linea) {');
+      emitter.indent();
+      emitter.emit('if (typeof v === "number" && Number.isFinite(v)) return v;');
+      emitter.emit('if (typeof v === "string") {');
+      emitter.indent();
+      emitter.emit('const s = v.trim().replace(",", ".");');
+      emitter.emit('if (s !== "" && Number.isFinite(Number(s))) return Number(s);');
+      emitter.emit('throw new Error(`Error en línea ${linea || 1}: No se puede usar "${op}" con el texto "${v}" porque no es un número. Usa a_numero(...) si esperabas un número.`);');
+      emitter.dedent();
+      emitter.emit('}');
+      emitter.emit('throw new Error(`Error en línea ${linea || 1}: La operación "${op}" necesita números.`);');
+      emitter.dedent();
+      emitter.emit('}');
+      emitter.emit('function operar(op, a, b, linea) {');
+      emitter.indent();
+      emitter.emit('const na = num(a, op, linea);');
+      emitter.emit('if (op === "neg") return -na;');
+      emitter.emit('const nb = num(b, op, linea);');
+      emitter.emit('if (op === "-") return na - nb;');
+      emitter.emit('if (op === "*") return na * nb;');
+      emitter.emit('if (op === "/") { if (nb === 0) throw new Error(`Error en línea ${linea || 1}: No se puede dividir por cero.`); return na / nb; }');
+      emitter.emit('if (op === "%") { if (nb === 0) throw new Error(`Error en línea ${linea || 1}: No se puede calcular el residuo (%) dividiendo por cero.`); return na % nb; }');
+      emitter.emit('return 0;');
       emitter.dedent();
       emitter.emit('}');
       emitter.emit('function mostrar(v) { console.log(texto(v)); }');
@@ -3342,7 +3381,7 @@
         emitter.emit('const tortuga = { x: 0, y: 0, angulo: 0, lapiz: true, color: "#1e293b", grosor: 2 };');
       }
 
-      emitter.emit('return { texto, sumar, mostrar, a_numero, azar' +
+      emitter.emit('return { texto, sumar, operar, mostrar, a_numero, azar' +
         (uso.preguntar ? ', preguntar' : '') +
         (uso.db ? ', db_guardar, db_obtener, db_existe, db_contar, db_borrar, db_limpiar, db_mostrar' : '') +
         (uso.tortuga ? ', tortuga' : '') +
@@ -3376,14 +3415,20 @@
           if (expr.operator === 'no') {
             return `(!(${genExpr(expr.argument)}))`;
           }
-          return `(-(${genExpr(expr.argument)}))`;
+          return isWorker
+            ? `__rt.operar("neg", ${genExpr(expr.argument)}, 0, ${expr.line})`
+            : `__lili.operar("neg", ${genExpr(expr.argument)}, 0, ${expr.line})`;
 
         case NodeType.BinaryExpr: {
           const l = genExpr(expr.left);
           const r = genExpr(expr.right);
           const op = expr.operator;
+          const rt = isWorker ? '__rt' : '__lili';
           if (op === '+') {
-            return isWorker ? `__rt.sumar(${l}, ${r})` : `__lili.sumar(${l}, ${r})`;
+            return `${rt}.sumar(${l}, ${r}, ${expr.line})`;
+          }
+          if (op === '-' || op === '*' || op === '/' || op === '%') {
+            return `${rt}.operar("${op}", ${l}, ${r}, ${expr.line})`;
           }
           if (op === 'y') return `(${l} && ${r})`;
           if (op === 'o') return `(${l} || ${r})`;
@@ -5295,11 +5340,78 @@ const __rt = {
     return v === null || v === undefined ? "" : String(v);
   },
 
-  sumar(a, b) {
+  esTextoNumerico(v) {
+    return typeof v === "string" && /^[+-]?\\d+(?:[.,]\\d+)?$/.test(v.trim());
+  },
+
+  sumar(a, b, linea) {
     if (typeof a === "string" || typeof b === "string") {
-      return __rt.texto(a) + __rt.texto(b);
+      const res = __rt.texto(a) + __rt.texto(b);
+      if ((__rt.esTextoNumerico(a) && typeof b === "number") || (__rt.esTextoNumerico(b) && typeof a === "number")) {
+        self.postMessage({
+          type: "hint",
+          line: linea || 1,
+          text: 'Pista (línea ' + (linea || 1) + '): "+" unió texto con número y dio "' + res + '". Si querías sumarlos, usa a_numero(...).'
+        });
+      }
+      return res;
     }
     return Number(a) + Number(b);
+  },
+
+  num(v, op, linea) {
+    if (typeof v === "number" && Number.isFinite(v)) return v;
+    if (typeof v === "string") {
+      const s = v.trim().replace(",", ".");
+      if (s !== "" && Number.isFinite(Number(s))) return Number(s);
+      const err = new Error('No se puede usar "' + op + '" con el texto "' + v + '" porque no es un número.');
+      err.__isLiliRuntime = true;
+      err.__line = linea || 1;
+      err.__title = 'Operación matemática con texto no numérico';
+      err.__detail = 'En la línea ' + (linea || 1) + ' intentaste usar "' + op + '" con el texto "' + v + '", pero solo se puede calcular con números.';
+      err.__suggestion = 'Revisa el valor o conviértelo con a_numero(...) si vino de "preguntar" o "db_obtener".';
+      throw err;
+    }
+    const err = new Error('La operación "' + op + '" necesita números.');
+    err.__isLiliRuntime = true;
+    err.__line = linea || 1;
+    err.__title = 'La operación "' + op + '" necesita números';
+    err.__detail = 'En la línea ' + (linea || 1) + ' intentaste calcular "' + op + '" con un valor que no es un número.';
+    err.__suggestion = 'Asegúrate de usar números en ambos lados de "' + op + '".';
+    throw err;
+  },
+
+  operar(op, a, b, linea) {
+    const na = __rt.num(a, op, linea);
+    if (op === "neg") return -na;
+    const nb = __rt.num(b, op, linea);
+    if (op === "-") return na - nb;
+    if (op === "*") return na * nb;
+    if (op === "/") {
+      if (nb === 0) {
+        const err = new Error("No se puede dividir por cero.");
+        err.__isLiliRuntime = true;
+        err.__line = linea || 1;
+        err.__title = "No se puede dividir por cero";
+        err.__detail = "En la línea " + (linea || 1) + " intentaste dividir entre 0, lo cual no tiene resultado en matemáticas.";
+        err.__suggestion = "Antes de dividir, revisa con un 'si divisor != 0' que el divisor no sea 0.";
+        throw err;
+      }
+      return na / nb;
+    }
+    if (op === "%") {
+      if (nb === 0) {
+        const err = new Error("No se puede calcular el residuo (%) dividiendo por cero.");
+        err.__isLiliRuntime = true;
+        err.__line = linea || 1;
+        err.__title = "No se puede calcular el residuo (%) dividiendo por cero";
+        err.__detail = "En la línea " + (linea || 1) + " intentaste calcular el residuo (%) dividiendo entre 0.";
+        err.__suggestion = "Asegúrate de que el número después de '%' no sea 0.";
+        throw err;
+      }
+      return na % nb;
+    }
+    return 0;
   },
 
   a_numero(v) {
@@ -5426,7 +5538,18 @@ ${opts.workerCode}
     self.postMessage({ type: "done", steps: __steps, ms: Date.now() - __t0 });
   } catch (err) {
     __flushTurtle();
-    if (err && err.__isInfiniteLoop) {
+    if (err && err.__isLiliRuntime) {
+      self.postMessage({
+        type: "error",
+        error: {
+          stage: "ejecucion",
+          line: err.__line || __currentLine,
+          title: err.__title || "Error de ejecución",
+          detail: err.__detail || err.message,
+          suggestion: err.__suggestion || ("Revisa la línea " + (err.__line || __currentLine) + ".")
+        }
+      });
+    } else if (err && err.__isInfiniteLoop) {
       self.postMessage({
         type: "error",
         error: {
@@ -5480,6 +5603,10 @@ ${opts.workerCode}
         switch (msg.type) {
           case 'print':
             if (opts.onPrint) opts.onPrint(msg.text);
+            break;
+          case 'hint':
+            if (opts.onHint) opts.onHint(msg.text, msg.line);
+            else if (opts.onPrint) opts.onPrint('💡 ' + msg.text);
             break;
           case 'clear_console':
             if (opts.onClearConsole) opts.onClearConsole();

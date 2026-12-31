@@ -159,6 +159,63 @@
     emitter.emit('}');
     emitter.emit('');
 
+    emitter.emit('static bool _lili_es_texto_numerico(const char* s) {');
+    emitter.indent();
+    emitter.emit('if (!s) return false;');
+    emitter.emit('while (*s && isspace((unsigned char)*s)) s++;');
+    emitter.emit('if (!*s) return false;');
+    emitter.emit('char buf[128]; size_t j = 0;');
+    emitter.emit('for (size_t i = 0; s[i] && j < sizeof(buf) - 1; i++) buf[j++] = (s[i] == \',\') ? \'.\' : s[i];');
+    emitter.emit('buf[j] = \'\\0\';');
+    emitter.emit('while (j > 0 && isspace((unsigned char)buf[j - 1])) buf[--j] = \'\\0\';');
+    emitter.emit('char* endp = NULL; double val = strtod(buf, &endp);');
+    emitter.emit('return endp != buf && *endp == \'\\0\' && isfinite(val);');
+    emitter.dedent();
+    emitter.emit('}');
+    emitter.emit('');
+
+    emitter.emit('static const char* _lili_concat_pista(const char* txt, double num, bool textoPrimero, int linea) {');
+    emitter.indent();
+    emitter.emit('const char* numTxt = _lili_num_a_texto(num);');
+    emitter.emit('const char* res = textoPrimero ? _lili_concat(txt, numTxt) : _lili_concat(numTxt, txt);');
+    emitter.emit('if (_lili_es_texto_numerico(txt)) {');
+    emitter.indent();
+    emitter.emit('fprintf(stderr, "Pista (l\\xC3\\xADnea %d): \\"+\\" uni\\xC3\\xB3 texto con n\\xC3\\xBAmero y dio \\"%s\\". Si quer\\xC3\\xAD""as sumarlos, usa a_numero(...).\\n", linea, res);');
+    emitter.dedent();
+    emitter.emit('}');
+    emitter.emit('return res;');
+    emitter.dedent();
+    emitter.emit('}');
+    emitter.emit('');
+
+    emitter.emit('static double _lili_div(double a, double b, int linea) {');
+    emitter.indent();
+    emitter.emit('if (b == 0.0) {');
+    emitter.indent();
+    emitter.emit('fprintf(stderr, "Error en l\\xC3\\xADnea %d: No se puede dividir por cero.\\n", linea);');
+    emitter.emit('_lili_liberar_memoria();');
+    emitter.emit('exit(1);');
+    emitter.dedent();
+    emitter.emit('}');
+    emitter.emit('return a / b;');
+    emitter.dedent();
+    emitter.emit('}');
+    emitter.emit('');
+
+    emitter.emit('static double _lili_mod(double a, double b, int linea) {');
+    emitter.indent();
+    emitter.emit('if (b == 0.0) {');
+    emitter.indent();
+    emitter.emit('fprintf(stderr, "Error en l\\xC3\\xADnea %d: No se puede calcular el residuo (%%) dividiendo por cero.\\n", linea);');
+    emitter.emit('_lili_liberar_memoria();');
+    emitter.emit('exit(1);');
+    emitter.dedent();
+    emitter.emit('}');
+    emitter.emit('return fmod(a, b);');
+    emitter.dedent();
+    emitter.emit('}');
+    emitter.emit('');
+
     emitter.emit('static double _lili_a_numero(const char* s) {');
     emitter.indent();
     emitter.emit('if (!s) return 0.0;');
@@ -530,9 +587,16 @@
           const op = expr.operator;
           const resType = exprTypes.get(expr);
           const leftType = exprTypes.get(expr.left);
+          const rightType = exprTypes.get(expr.right);
 
           if (op === '+') {
             if (resType === LiliType.TEXTO) {
+              if (leftType === LiliType.TEXTO && rightType === LiliType.NUMERO) {
+                return `_lili_concat_pista(${genExpr(expr.left, varMapper)}, ${genExpr(expr.right, varMapper)}, true, ${expr.line})`;
+              }
+              if (leftType === LiliType.NUMERO && rightType === LiliType.TEXTO) {
+                return `_lili_concat_pista(${genExpr(expr.right, varMapper)}, ${genExpr(expr.left, varMapper)}, false, ${expr.line})`;
+              }
               return `_lili_concat(${convertirATextoC(expr.left, varMapper)}, ${convertirATextoC(expr.right, varMapper)})`;
             }
             return `(${genExpr(expr.left, varMapper)} + ${genExpr(expr.right, varMapper)})`;
@@ -541,7 +605,8 @@
           const l = genExpr(expr.left, varMapper);
           const r = genExpr(expr.right, varMapper);
 
-          if (op === '%') return `fmod(${l}, ${r})`;
+          if (op === '/') return `_lili_div(${l}, ${r}, ${expr.line})`;
+          if (op === '%') return `_lili_mod(${l}, ${r}, ${expr.line})`;
           if (op === 'y') return `(${l} && ${r})`;
           if (op === 'o') return `(${l} || ${r})`;
 

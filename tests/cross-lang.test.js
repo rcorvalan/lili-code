@@ -434,5 +434,138 @@ for (const caso of CASOS_CRUZADOS) {
   }
 }
 
-console.log(`\nResultado Pruebas Cruzadas: ${passed}/${CASOS_CRUZADOS.length} aprobadas, ${failed} fallidas.\n`);
+function ejecutarTargetConResultado(lang, code, stdinText, workDir, cCompiler) {
+  const baseEnv = {
+    ...process.env,
+    PYTHONIOENCODING: 'utf-8',
+    LILIDB_PATH: path.join(workDir, 'lilidb_js.json'),
+    LILIDB_PYTHON_PATH: path.join(workDir, 'lilidb_py.sqlite'),
+    LILIDB_PHP_PATH: path.join(workDir, 'lilidb_php.sqlite'),
+    LILIDB_C_PATH: path.join(workDir, 'lilidb_c.txt'),
+    LILI_SVG_PATH: path.join(workDir, `dibujo_${lang}.svg`)
+  };
+
+  if (lang === 'js') {
+    const file = path.join(workDir, 'prog.js');
+    fs.writeFileSync(file, code, 'utf8');
+    const r = spawnSync('node', [file], { cwd: workDir, input: stdinText, env: baseEnv, encoding: 'utf8' });
+    return { status: r.status, stdout: (r.stdout || '').replace(/\r\n/g, '\n').trim(), stderr: (r.stderr || '').replace(/\r\n/g, '\n').trim() };
+  }
+
+  if (lang === 'python') {
+    const file = path.join(workDir, 'prog.py');
+    fs.writeFileSync(file, code, 'utf8');
+    const pyCmd = process.platform === 'win32' ? 'python' : 'python3';
+    const r = spawnSync(pyCmd, [file], { cwd: workDir, input: stdinText, env: baseEnv, encoding: 'utf8' });
+    return { status: r.status, stdout: (r.stdout || '').replace(/\r\n/g, '\n').trim(), stderr: (r.stderr || '').replace(/\r\n/g, '\n').trim() };
+  }
+
+  if (lang === 'php') {
+    const file = path.join(workDir, 'prog.php');
+    fs.writeFileSync(file, code, 'utf8');
+    const r = spawnSync('php', [file], { cwd: workDir, input: stdinText, env: baseEnv, encoding: 'utf8' });
+    return { status: r.status, stdout: (r.stdout || '').replace(/\r\n/g, '\n').trim(), stderr: (r.stderr || '').replace(/\r\n/g, '\n').trim() };
+  }
+
+  if (lang === 'c') {
+    const cFile = path.join(workDir, 'prog.c');
+    const exeFile = path.join(workDir, process.platform === 'win32' ? 'prog.exe' : 'prog_c');
+    fs.writeFileSync(cFile, code, 'utf8');
+    if (!cCompiler) throw new Error('No se encontró compilador C en el sistema para ejecutar binario C.');
+
+    if (cCompiler.kind === 'msvc') {
+      const batFile = path.join(workDir, 'build_c.bat');
+      fs.writeFileSync(
+        batFile,
+        `@echo off\r\ncall "${cCompiler.vcvars}" >nul\r\ncl.exe /nologo /utf-8 /W3 "${cFile}" /Fe:"${exeFile}"\r\n`,
+        'utf8'
+      );
+      const build = spawnSync('cmd.exe', ['/c', batFile], { cwd: workDir, encoding: 'utf8' });
+      if (build.status !== 0 || !fs.existsSync(exeFile)) {
+        throw new Error(`Compilación C (MSVC) falló:\n${build.stdout}\n${build.stderr}`);
+      }
+    } else {
+      const build = spawnSync(cCompiler.path, [cFile, '-o', exeFile, '-lm'], { cwd: workDir, encoding: 'utf8' });
+      if (build.status !== 0) throw new Error(`Compilación C (${cCompiler.kind}) falló:\n${build.stderr}`);
+    }
+
+    const run = spawnSync(exeFile, [], { cwd: workDir, input: stdinText, env: baseEnv, encoding: 'utf8' });
+    return { status: run.status, stdout: (run.stdout || '').replace(/\r\n/g, '\n').trim(), stderr: (run.stderr || '').replace(/\r\n/g, '\n').trim() };
+  }
+
+  throw new Error(`Lenguaje no soportado en test runner: ${lang}`);
+}
+
+// ============================================================================
+// PRUEBAS DE ERRORES QUE ENSEÑAN (División por cero, texto no numérico, "12"+1)
+// ============================================================================
+const CASOS_ERRORES_Y_PISTAS = [
+  {
+    nombre: '13. Error amigable con línea al dividir por cero',
+    codigo: 'a = 10\nb = 0\nmostrar a / b\n',
+    esperarError: true,
+    patron: /línea 3.*dividir por cero/i
+  },
+  {
+    nombre: '14. Error amigable con línea al calcular residuo (%) por cero',
+    codigo: 'x = 15\ndivisor = 0\nmostrar x % divisor\n',
+    esperarError: true,
+    patron: /línea 3.*cero/i
+  },
+  {
+    nombre: '15. Error amigable con línea en operación matemática con texto no numérico',
+    codigo: 'dato = "hola"\nmostrar dato * 2\n',
+    esperarError: true,
+    patron: /línea 2/i
+  },
+  {
+    nombre: '16. Pista educativa al unir texto numérico con número ("12" + 1 -> 121)',
+    codigo: 'texto_num = "12"\nmostrar texto_num + 1\n',
+    esperarError: false,
+    stdoutEsperado: '121',
+    patronPista: /Pista \(línea 2\).*121.*a_numero/i
+  }
+];
+
+for (const caso of CASOS_ERRORES_Y_PISTAS) {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lili-err-'));
+  try {
+    const res = compilar(caso.codigo);
+    assert.strictEqual(res.ok, true, res.error ? res.error.formatPlain() : '');
+
+    for (const lang of lenguajesActivos) {
+      const target = res.targets[lang];
+      if (caso.esperarError) {
+        if (target.error) {
+          // En C, operaciones matemáticas con texto no numérico se detectan en compilación con línea
+          const msg = target.error.formatPlain();
+          assert.ok(caso.patron.test(msg), `${lang.toUpperCase()} error no coincide con patrón:\n${msg}`);
+          continue;
+        }
+        const execRes = ejecutarTargetConResultado(lang, target.code, '', tmpDir, cCompiler);
+        assert.notStrictEqual(execRes.status, 0, `${lang.toUpperCase()} debía fallar en "${caso.nombre}" y devolvió salida: ${execRes.stdout}`);
+        const combined = `${execRes.stderr}\n${execRes.stdout}`;
+        assert.ok(caso.patron.test(combined), `${lang.toUpperCase()} no mostró mensaje esperado:\n${combined}`);
+      } else {
+        assert.ok(!target.error, `${lang.toUpperCase()} reportó error inesperado: ${target.error && target.error.formatPlain()}`);
+        const execRes = ejecutarTargetConResultado(lang, target.code, '', tmpDir, cCompiler);
+        assert.strictEqual(execRes.status, 0, `${lang.toUpperCase()} falló:\n${execRes.stderr}`);
+        assert.strictEqual(execRes.stdout, caso.stdoutEsperado, `${lang.toUpperCase()} stdout inesperado`);
+        assert.ok(caso.patronPista.test(execRes.stderr), `${lang.toUpperCase()} no emitió la pista esperada en stderr:\n${execRes.stderr}`);
+      }
+    }
+
+    passed++;
+    console.log(`  ✓ ${caso.nombre} -> Verificado en [${lenguajesActivos.join(', ')}]`);
+  } catch (err) {
+    failed++;
+    console.error(`  ✖ ${caso.nombre}`);
+    console.error(`    ${err.message}`);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
+
+const totalCasos = CASOS_CRUZADOS.length + CASOS_ERRORES_Y_PISTAS.length;
+console.log(`\nResultado Pruebas Cruzadas: ${passed}/${totalCasos} aprobadas, ${failed} fallidas.\n`);
 if (failed > 0) process.exit(1);
