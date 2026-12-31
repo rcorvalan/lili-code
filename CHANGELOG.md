@@ -10,6 +10,15 @@ El proyecto aplica **Versionado Semántico ([SemVer 2.0.0](https://semver.org/la
 
 ---
 
+## [1.3.1] - 2026-12-31
+> **Alcance:** `PATCH` • **Compilación:** `+5` • **Canal:** `stable`
+
+### Gobernanza Git, Hooks de Calidad y Pipelines CI/CD
+- Flujo estructurado de ramas main/develop/feature/hotfix mediante scripts/git-workflow.js, .gitattributes (con driver diff semántico para .lili) y .editorconfig.
+- Hooks automáticos sin dependencias en .githooks/ (pre-commit, commit-msg con Conventional Commits y pre-push multi-lenguaje) y pipelines CI/CD para GitHub Actions y GitLab CI.
+
+---
+
 ## [1.3.0] - 2026-12-31
 > **Alcance:** `MINOR` • **Compilación:** `+4` • **Canal:** `stable`
 

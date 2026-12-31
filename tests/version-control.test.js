@@ -14,6 +14,8 @@
 'use strict';
 
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 
 const {
   VersionHistoryStore,
@@ -26,6 +28,15 @@ const {
   incrementSemVer,
   verifyConsistency
 } = require('../scripts/version-manager.js');
+
+const {
+  validateCommitMessage,
+  inspectStagedFiles
+} = require('../scripts/git-hooks-runner.js');
+
+const {
+  sanitizeBranchSlug
+} = require('../scripts/git-workflow.js');
 
 class MemoryStorage {
   constructor() {
@@ -179,6 +190,42 @@ test('Motor SemVer aplica correctamente reglas MAJOR, MINOR, PATCH y PRE-RELEASE
 test('Manifiestos del proyecto (package.json, src/version.js, index.html, CHANGELOG.md y lili.js) están sincronizados', () => {
   const check = verifyConsistency();
   assert.strictEqual(check.ok, true, `Desajustes detectados: ${check.issues.join(' | ')}`);
+});
+
+test('Validador de Conventional Commits acepta encabezados válidos y rechaza formatos libres', () => {
+  assert.strictEqual(validateCommitMessage('feat(compiler): soportar bloques anidados').ok, true);
+  assert.strictEqual(validateCommitMessage('fix(ui): corregir resaltado de línea').ok, true);
+  assert.strictEqual(validateCommitMessage('chore(release): v1.3.1 — Flujo Git').ok, true);
+  assert.strictEqual(validateCommitMessage("Merge branch 'develop' into main (v1.3.1)").ok, true);
+
+  assert.strictEqual(validateCommitMessage('cambios varios').ok, false);
+  assert.strictEqual(validateCommitMessage('update: algo').ok, false);
+  assert.strictEqual(validateCommitMessage('').ok, false);
+});
+
+test('Gobernanza Git: inspectStagedFiles bloquea artefactos temporales y existen hooks + pipelines CI/CD', () => {
+  const rootDir = path.resolve(__dirname, '..');
+  const badCheck = inspectStagedFiles(rootDir, ['lilidb.sqlite', 'programa.exe', 'dibujo.svg']);
+  assert.strictEqual(badCheck.ok, false);
+  assert.strictEqual(badCheck.issues.length, 3);
+
+  assert.strictEqual(sanitizeBranchSlug('Nueva Mejora Ñandú 2026!'), 'nueva-mejora-nandu-2026');
+
+  const requiredFiles = [
+    '.gitattributes',
+    '.editorconfig',
+    '.githooks/pre-commit',
+    '.githooks/commit-msg',
+    '.githooks/pre-push',
+    '.github/workflows/ci.yml',
+    '.github/workflows/release.yml',
+    '.github/PULL_REQUEST_TEMPLATE.md',
+    '.gitlab-ci.yml',
+    'CONTRIBUTING.md'
+  ];
+  for (const rel of requiredFiles) {
+    assert.ok(fs.existsSync(path.join(rootDir, rel)), `Falta archivo de gobernanza Git: ${rel}`);
+  }
 });
 
 console.log(`\nResultado Etapa 5: ${passed} pasaron, ${failed} fallaron.\n`);

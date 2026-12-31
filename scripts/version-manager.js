@@ -363,24 +363,25 @@ function packageReleaseArtifacts(rootDir = ROOT_DIR) {
   ].join('\n');
   fs.writeFileSync(notesArtifact, notesMd, 'utf8');
 
-  // 3. Paquete ZIP portable con nombre exacto de versión (cuando PowerShell / zip esté disponible)
+  // 3. Paquete ZIP portable con nombre exacto de versión (Windows PowerShell o zip en Linux/macOS)
   let zipCreated = false;
+  const itemsToZip = [
+    'index.html',
+    'ejecutar.html',
+    'styles.css',
+    'lili.js',
+    'README.md',
+    'CHANGELOG.md',
+    'LICENSE',
+    '.htaccess',
+    'src',
+    'libs',
+    'plantilla-estudiante',
+    'ejemplos-historicos'
+  ].filter(p => fs.existsSync(path.join(rootDir, p)));
+
   if (process.platform === 'win32') {
     try {
-      const itemsToZip = [
-        'index.html',
-        'ejecutar.html',
-        'styles.css',
-        'lili.js',
-        'README.md',
-        'CHANGELOG.md',
-        'LICENSE',
-        '.htaccess',
-        'src',
-        'libs',
-        'plantilla-estudiante'
-      ].filter(p => fs.existsSync(path.join(rootDir, p)));
-
       const psPaths = itemsToZip.map(p => `'${p.replace(/'/g, "''")}'`).join(', ');
       const destEscaped = zipArtifact.replace(/'/g, "''");
       execFileSync(
@@ -388,6 +389,14 @@ function packageReleaseArtifacts(rootDir = ROOT_DIR) {
         ['-NoProfile', '-Command', `Compress-Archive -Path @(${psPaths}) -DestinationPath '${destEscaped}'`],
         { cwd: rootDir, stdio: 'ignore' }
       );
+      zipCreated = fs.existsSync(zipArtifact);
+    } catch (_) {}
+  } else {
+    try {
+      execFileSync('zip', ['-r', '-q', zipArtifact, ...itemsToZip], {
+        cwd: rootDir,
+        stdio: 'ignore'
+      });
       zipCreated = fs.existsSync(zipArtifact);
     } catch (_) {}
   }

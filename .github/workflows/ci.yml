@@ -1,0 +1,63 @@
+name: CI — Compilador Multi-Lenguaje y Gobernanza SemVer
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - 'feature/**'
+      - 'hotfix/**'
+      - 'release/**'
+  pull_request:
+    branches:
+      - main
+      - develop
+
+jobs:
+  verify-and-test:
+    name: Validar SemVer, Bundle lili.js y 4 Lenguajes (JS/Python/PHP/C)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clonar repositorio con historial y etiquetas
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Instalar compiladores y motores destino (Python 3, PHP + SQLite3, GCC)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3 php-cli php-sqlite3 build-essential zip
+
+      - name: Verificar sincronización determinista de lili.js con src/
+        run: npm run build:check
+
+      - name: Verificar consistencia de manifiestos SemVer y CHANGELOG.md
+        run: npm run version:verify
+
+      - name: Validar formato Conventional Commits del último commit
+        run: |
+          MSG="$(git log -1 --pretty=%B)"
+          node -e '
+            const { validateCommitMessage } = require("./scripts/git-hooks-runner.js");
+            const res = validateCommitMessage(process.env.COMMIT_MSG);
+            if (!res.ok) { console.error(res.error); process.exit(1); }
+            console.log("✓ Conventional Commit válido:", res.type);
+          '
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message || '' }}
+        if: github.event_name == 'push'
+
+      - name: Ejecutar pruebas unitarias del compilador y lili.js
+        run: npm run test:unit
+
+      - name: Ejecutar pruebas de control de cambios, hooks y SemVer
+        run: npm run test:version
+
+      - name: Ejecutar pruebas cruzadas reales (JavaScript vs Python vs PHP vs C)
+        run: npm run test:cross

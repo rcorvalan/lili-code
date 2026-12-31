@@ -1,0 +1,69 @@
+name: Release — Publicación Automática SemVer
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Empaquetar y Publicar Release ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clonar repositorio completo con etiquetas
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Instalar entornos para verificación multi-lenguaje y ZIP
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3 php-cli php-sqlite3 build-essential zip
+
+      - name: Validar correspondencia exacta entre etiqueta Git y manifiestos SemVer
+        run: |
+          TAG_NAME="${GITHUB_REF_NAME}"
+          PKG_VER="v$(node -p 'require("./package.json").version')"
+          if [ "$TAG_NAME" != "$PKG_VER" ]; then
+            echo "✖ La etiqueta Git ($TAG_NAME) no coincide con package.json ($PKG_VER)."
+            exit 1
+          fi
+          npm run build:check
+          npm run version:verify
+
+      - name: Ejecutar suite completa de pruebas antes de publicar
+        run: |
+          npm run test:unit
+          npm run test:version
+          npm run test:cross
+
+      - name: Generar artefactos distribuibles versionados
+        id: pkg
+        run: |
+          npm run release:package
+          TAG_NAME="${GITHUB_REF_NAME}"
+          if echo "$TAG_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta|rc)\.[0-9]+$'; then
+            echo "is_prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "is_prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publicar Release oficial en GitHub
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Lili Code ${{ github.ref_name }}
+          body_path: releases/${{ github.ref_name }}/release_notes_${{ github.ref_name }}.md
+          prerelease: ${{ steps.pkg.outputs.is_prerelease == 'true' }}
+          files: |
+            releases/${{ github.ref_name }}/lili-code-${{ github.ref_name }}.zip
+            releases/${{ github.ref_name }}/lili-runtime-${{ github.ref_name }}.js
+            releases/${{ github.ref_name }}/release_notes_${{ github.ref_name }}.md

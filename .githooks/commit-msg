@@ -1,0 +1,3 @@
+#!/bin/sh
+# Hook Git: commit-msg para Lili Code (Conventional Commits)
+exec node scripts/git-hooks-runner.js commit-msg "$@"

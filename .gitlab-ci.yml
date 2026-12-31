@@ -1,0 +1,45 @@
+# ============================================================================
+# LILI CODE — Pipeline CI/CD para GitLab (.gitlab-ci.yml)
+# ============================================================================
+
+stages:
+  - verify
+  - release
+
+default:
+  image: node:22-bookworm
+
+.install_runtimes: &install_runtimes
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y -qq python3 php-cli php-sqlite3 build-essential zip
+
+verify_and_test:
+  stage: verify
+  <<: *install_runtimes
+  script:
+    - npm run build:check
+    - npm run version:verify
+    - npm run test:unit
+    - npm run test:version
+    - npm run test:cross
+
+package_semver_release:
+  stage: release
+  <<: *install_runtimes
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+(-[a-z0-9]+\.\d+)?$/'
+  script:
+    - |
+      PKG_VER="v$(node -p 'require("./package.json").version')"
+      if [ "$CI_COMMIT_TAG" != "$PKG_VER" ]; then
+        echo "✖ El tag ($CI_COMMIT_TAG) no coincide con package.json ($PKG_VER)."
+        exit 1
+      fi
+    - npm run build:check
+    - npm run version:verify
+    - npm run release:package
+  artifacts:
+    name: "lili-code-${CI_COMMIT_TAG}"
+    paths:
+      - releases/${CI_COMMIT_TAG}/

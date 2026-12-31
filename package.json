@@ -1,11 +1,13 @@
 {
   "name": "lili-code",
-  "version": "1.3.0",
-  "buildNumber": 4,
+  "version": "1.3.1",
+  "buildNumber": 5,
   "description": "Lenguaje de programación educativo en español con compilador a JavaScript, Python, PHP y C, sistema de librerías .lili, control de versiones integrado, intérprete web embebible lili.js, gráficos de Lili y base de datos LiliDB.",
   "private": true,
   "scripts": {
+    "prepare": "node scripts/git-workflow.js setup --if-present",
     "build": "node scripts/build-lili-bundle.js",
+    "build:check": "node scripts/build-lili-bundle.js --check",
     "test": "node scripts/build-lili-bundle.js && node tests/compiler.test.js && node tests/cross-lang.test.js && node tests/version-control.test.js",
     "test:unit": "node tests/compiler.test.js",
     "test:cross": "node tests/cross-lang.test.js",
@@ -16,6 +18,11 @@
     "release:minor": "node scripts/version-manager.js bump minor",
     "release:major": "node scripts/version-manager.js bump major",
     "release:pre": "node scripts/version-manager.js bump prerelease",
-    "release:package": "node scripts/version-manager.js package"
+    "release:package": "node scripts/version-manager.js package",
+    "git:setup": "node scripts/git-workflow.js setup",
+    "git:status": "node scripts/git-workflow.js status",
+    "git:feature": "node scripts/git-workflow.js feature",
+    "git:hotfix": "node scripts/git-workflow.js hotfix",
+    "git:promote": "node scripts/git-workflow.js promote"
   }
 }

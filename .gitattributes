@@ -1,0 +1,35 @@
+# ============================================================================
+# LILI CODE — Configuración Git Determinista (.gitattributes)
+# ============================================================================
+# 1. Normaliza finales de línea en LF en todos los sistemas operativos
+* text=auto eol=lf
+
+# 2. Código fuente y activos web
+*.js     text eol=lf diff=javascript
+*.json   text eol=lf
+*.html   text eol=lf diff=html
+*.css    text eol=lf diff=css
+*.md     text eol=lf diff=markdown
+*.yml    text eol=lf
+*.yaml   text eol=lf
+.htaccess text eol=lf
+
+# 3. Archivos del lenguaje Lili Code (.lili) con driver diff dedicado
+*.lili   text eol=lf diff=lili linguist-language=Text
+
+# 4. Hooks POSIX ejecutables en Windows (Git Bash), Linux y macOS
+.githooks/* text eol=lf
+
+# 5. Marcar paquete autogenerado para estadísticas y revisiones de PR
+lili.js linguist-generated=true
+
+# 6. Excluir archivos internos de desarrollo al exportar tarballs con git archive
+.github/             export-ignore
+.githooks/           export-ignore
+.gitlab-ci.yml       export-ignore
+.editorconfig        export-ignore
+.gitattributes       export-ignore
+.gitignore           export-ignore
+tests/               export-ignore
+scripts/             export-ignore
+CONTRIBUTING.md      export-ignore
