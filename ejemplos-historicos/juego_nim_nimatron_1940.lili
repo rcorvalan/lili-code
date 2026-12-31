@@ -1,11 +1,13 @@
 // ============================================================================
-// CLÁSICO HISTÓRICO (1940): NIM DE LOS 21 CERILLOS — MÁQUINA "NIMATRON"
+// CLÁSICO HISTÓRICO (1940): NIM DE LOS 21 CERILLOS — INSPIRADO EN EL "NIMATRON"
 // ============================================================================
 // Historia real:
 // En 1940, el físico Edward Condon presentó en Nueva York el "Nimatron",
 // una máquina electromecánica de una tonelada considerada uno de los
-// primeros videojuegos de la historia. Ganó más de 90.000 partidas usando
-// un algoritmo matemático real de restos de división (módulo 4).
+// primeros videojuegos de la historia. Ganó más de 90.000 partidas de Nim.
+//
+// La original usaba cuatro columnas de siete luces. Esta es una versión
+// simplificada que se resuelve con restos de división (módulo 4).
 //
 // Reglas: Hay 21 cerillos. Por turnos puedes retirar 1, 2 o 3 cerillos.
 // ¡Quien retire el último cerillo gana la partida!
@@ -43,7 +45,7 @@ procedimiento dibujar_cerillos(cantidad)
   fin
 fin
 
-// Algoritmo matemático original de Nimatron (1940) / Nimrod (1951):
+// Estrategia ganadora para esta versión del Nim (una sola fila):
 // Intenta dejar siempre al rival un múltiplo exacto de 4 (16, 12, 8, 4, 0).
 función jugada_nimatron(restantes)
   resto = (restantes * 1) % 4
@@ -64,7 +66,7 @@ procedimiento sumar_victoria_nim(ganador)
 fin
 
 mostrar "=============================================="
-mostrar "  NIMATRON (1940) — JUEGO DE LOS 21 CERILLOS"
+mostrar "  NIM DE LOS 21 CERILLOS — INSPIRADO EN NIMATRON (1940)"
 mostrar "=============================================="
 mostrar "Regla: Toma 1, 2 o 3 cerillos por turno."
 mostrar "¡Quien se lleve el ÚLTIMO cerillo gana!"

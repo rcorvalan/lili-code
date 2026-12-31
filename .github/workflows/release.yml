@@ -47,7 +47,7 @@ jobs:
         run: |
           TAG_NAME="${GITHUB_REF_NAME}"
           mkdir -p dist-release
-          zip -rq "dist-release/lili-code-${TAG_NAME}.zip" index.html ejecutar.html styles.css lili.js manifest.webmanifest sw.js src icons libs curso ejemplos-historicos plantilla-estudiante LICENSE README.md
+          zip -rq "dist-release/lili-code-${TAG_NAME}.zip" index.html ejecutar.html styles.css lili.js manifest.webmanifest sw.js src icons libs curso ejemplos-historicos plantilla-estudiante docs LICENSE README.md CONTRIBUTING.md
           cp lili.js "dist-release/lili-runtime-${TAG_NAME}.js"
           if echo "$TAG_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta|rc)\.[0-9]+$'; then
             echo "is_prerelease=true" >> "$GITHUB_OUTPUT"

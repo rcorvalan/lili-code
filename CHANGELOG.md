@@ -65,8 +65,8 @@ El proyecto aplica **Versionado Semántico ([SemVer 2.0.0](https://semver.org/la
 ## [1.3.0] - 2026-12-31
 > **Alcance:** `MINOR` • **Compilación:** `+4` • **Canal:** `stable`
 
-### Juegos Clásicos y Código Histórico Real (NASA y Computación Pionera)
-- Incorporada la colección de transcripciones reales en el catálogo y en ejemplos-historicos/: Nimatron (1940), OXO/EDSAC (1952), Órbita NASA Mercury por Método de Euler (Katherine Johnson, 1962) y Computadora Apolo 11 AGC Luminary con Alarma 1202 (Margaret Hamilton, 1969).
+### Juegos Clásicos y Recreaciones Históricas (NASA y Computación Pionera)
+- Incorporada la colección de recreaciones didácticas en el catálogo y en ejemplos-historicos/: Nimatron (1940), OXO/EDSAC (1952), Órbita NASA Mercury por Método de Euler (Katherine Johnson, 1962) y Computadora Apolo 11 AGC Luminary con Alarma 1202 (Margaret Hamilton, 1969).
 
 ---
 

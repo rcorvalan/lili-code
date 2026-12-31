@@ -2,14 +2,17 @@
 // HISTORIA NASA (1969): COMPUTADORA APOLO 11 (AGC LUMINARY) Y ALARMA 1202
 // ============================================================================
 // Historia real:
-// El 20 de julio de 1969, durante el descenso del módulo lunar "Eagle" (rutina
-// P64 del código fuente "LUMINARY 099" creado en el MIT bajo la dirección de
+// El 20 de julio de 1969, durante el descenso del módulo lunar "Eagle" (con el
+// software "LUMINARY 099", creado en el MIT bajo la dirección de
 // Margaret Hamilton), se activó la famosa ALARMA 1202: el radar de encuentro
 // saturó la pequeña computadora de 4 KB de memoria RAM.
 //
 // El planificador de prioridades de Margaret Hamilton descartó en milisegundos
 // las tareas secundarias del radar y mantuvo vivo el control del motor lunar.
 // ¡Pilota los últimos 240 metros con gravedad lunar real (1.62 m/s²)!
+//
+// Simulación didáctica, no el código original. Aquí la alarma suena cerca de la
+// superficie; en la misión real, la primera ocurrió a unos 10.000 m de altura.
 // ============================================================================
 
 procedimiento dibujar_escenario_lunar()
