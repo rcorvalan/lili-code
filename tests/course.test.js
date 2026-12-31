@@ -85,6 +85,13 @@ test('Todos los archivos curso/*.lili coinciden con el catálogo y compilan en J
     assert.ok(res.targets.python.code.length > 0);
     assert.ok(res.targets.php.code.length > 0);
     assert.ok(!res.targets.c.error, `Error de tipos en C para ${item.fileName}: ${res.targets.c.error ? res.targets.c.error.formatPlain() : ''}`);
+
+    // Módulos 1 a 4 deben mantenerse simples: sin importar academia, sin puntajes ni menciones a C
+    if (/^modulo_0[1-4]_/.test(item.fileName)) {
+      assert.ok(!/importar\s+"academia"/i.test(diskCode), `${item.fileName} no debe importar academia`);
+      assert.ok(!/puntaje|registrar_logro_modulo|evaluar_reto_/i.test(diskCode), `${item.fileName} no debe incluir puntajes`);
+      assert.ok(!/\ben C\b|\bpestaña C\b|printf|<math\.h>/i.test(diskCode), `${item.fileName} no debe mencionar C`);
+    }
   }
 });
 

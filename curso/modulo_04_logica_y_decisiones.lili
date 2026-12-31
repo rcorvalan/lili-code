@@ -1,53 +1,31 @@
 // ============================================================================
-// CURSO DE PROGRAMACIÓN EN LENGUAJE LILI — MÓDULO 4
-// Tema: Lógica Booleana y Toma de Decisiones (`si`, `sino si`, `sino`)
+// MÓDULO 4 — Decisiones con si y sino
 // ============================================================================
-// Objetivos:
-//   1. Diferenciar claramente asignar (=) de comparar (==).
-//   2. Combinar condiciones usando los operadores lógicos `y`, `o`, `no`.
-//   3. Controlar el flujo del programa con `si ... sino si ... sino ... fin`.
+// Concepto: con `si`, `sino si` y `sino` tu programa elige qué camino seguir.
+// Recuerda: un solo `=` guarda un valor y doble `==` compara dos valores.
 
-importar "academia"
+// Ejemplo corto: recomendación según la temperatura
+temperatura = a_numero(preguntar "¿Cuántos grados hace hoy?")
 
-mostrar_banner_modulo(4, "Lógica Booleana y Decisiones")
+limpiar_lienzo
+grosor_lapiz 6
 
-mostrar "Regla de oro:"
-mostrar "  • Un solo '=' GUARDA un valor:       nota = 65"
-mostrar "  • Doble '==' COMPARA dos valores:    si nota == 65"
-mostrar ""
-
-puntaje = a_numero(preguntar "Ingresa un puntaje de prueba (0 a 100):")
-tiene_bono = verdadero
-
-si puntaje >= 90 y tiene_bono
-  mostrar "Resultado: ¡Nivel ORO con honores!"
-  dibujar_bifurcacion_decision(verdadero)
-sino si puntaje >= 60
-  mostrar "Resultado: ¡Aprobado! Seguiste el camino positivo."
-  dibujar_bifurcacion_decision(verdadero)
+si temperatura >= 25
+  mostrar "Hace calor. ¡Lleva agua y gorro!"
+  color "naranja"
+  avanzar 80
+  ladrar "¡Día soleado!"
+sino si temperatura >= 15
+  mostrar "El clima está agradable para salir a caminar."
+  color "verde"
+  avanzar 80
+  ladrar "¡Qué buen día!"
 sino
-  mostrar "Resultado: En progreso. ¡Practiquemos un poco más!"
-  dibujar_bifurcacion_decision(falso)
+  mostrar "Hace frío. ¡Abrígate bien!"
+  color "azul"
+  avanzar 80
+  ladrar "¡A abrigarse!"
 fin
 
-// Tabla rápida de lógica booleana
-mostrar ""
-mostrar "Lógica booleana en acción:"
-mostrar "  verdadero y falso  -> " + a_texto(verdadero y falso)
-mostrar "  verdadero o falso  -> " + a_texto(verdadero o falso)
-mostrar "  no falso           -> " + a_texto(no falso)
-
-mostrar_puente_lenguajes("En JS y PHP 'y/o/no' son &&, ||, !; en Python se escriben and, or, not y 'sino si' es elif.", "En C también se usa if / else if / else con &&, ||, ! y llaves { ... } en vez de fin.")
-
-// 🔧 LABORATORIO PARA EDITAR:
-// 1. Cambia tiene_bono = falso y vuelve a probar con puntaje 95.
-// 2. Agrega un caso 'sino si puntaje < 0 o puntaje > 100' para avisar "Puntaje fuera de rango".
-// 3. Prueba qué pasa en la pestaña C si comparas un número con un texto.
-
-// --- AUTOEVALUACIÓN DEL MÓDULO 4 ---
-mostrar "--- Reto de comprobación del Módulo 4 ---"
-pts = evaluar_reto_texto("¿Qué operador de dos símbolos se usa en Lili para preguntar si dos valores son iguales?", "==", "Un solo '=' sirve para guardar. Para comparar se repite el mismo símbolo dos veces.")
-
-registrar_logro_modulo(4, pts)
-mostrar "Puntaje guardado para Módulo 4: " + a_texto(pts) + " / 10"
-dibujar_barra_progreso_curso(contar_modulos_aprobados(10), 10)
+// Reto:
+// Agrega un `sino si temperatura <= 0` para avisar "¡Está helando!".
