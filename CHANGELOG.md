@@ -10,6 +10,18 @@ El proyecto aplica **Versionado Semántico ([SemVer 2.0.0](https://semver.org/la
 
 ---
 
+## [2.0.0] - 2026-12-31
+> **Alcance:** `MAJOR` • **Compilación:** `+9` • **Canal:** `stable`
+
+### Lili Code Simplificado: Entorno Seguro, Errores que Enseñan y Pantalla Limpia
+- **Seguridad y funcionamiento 100 % local (cambio mayor):** se eliminaron la API PHP/SQLite (`api/`), el cliente de comunidad, el tablón público, la telemetría/métricas, el panel de administración y los enlaces cortos `?p=`. Compartir funciona únicamente con enlaces autocontenidos `#lili=`.
+- **Errores que enseñan en JS, Python, PHP y C:** división y módulo por cero, operaciones matemáticas con texto no numérico y `a_numero()` con texto inválido ahora muestran un error amigable con la línea en lugar de devolver `0`; unir texto numérico con número (`"12" + 1`) mantiene `"121"` y emite una pista educativa con la línea.
+- **Pantalla inicial simple:** vista inicial con Editor, Lienzo y Consola, barra minimalista (`Ejecutar`, `Ejemplos`, `Abrir`, `Guardar`, `Más ▾`), con Traducciones y Base de Datos ocultas hasta que el estudiante las pida.
+- **Curso más suave (Módulos 1 a 4):** simplificados tanto en `curso/` como en `academia_lili.lili` (un concepto, un ejemplo corto y un reto, sin menciones a C ni puntajes visibles).
+- **Limpieza de repositorio:** eliminados `.gitlab-ci.yml`, `.githooks/`, `scripts/version-manager.js`, `scripts/git-workflow.js`, `scripts/git-hooks-runner.js` y `releases/`; las pruebas cruzadas omiten PHP limpiamente si no está instalado.
+
+---
+
 ## [1.6.0] - 2026-12-31
 > **Alcance:** `MINOR` • **Compilación:** `+8` • **Canal:** `stable`
 

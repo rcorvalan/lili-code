@@ -216,15 +216,24 @@
     emitter.emit('}');
     emitter.emit('');
 
-    emitter.emit('static double _lili_a_numero(const char* s) {');
+    emitter.emit('static double _lili_a_numero(const char* s, int linea) {');
     emitter.indent();
-    emitter.emit('if (!s) return 0.0;');
+    emitter.emit('if (!s) s = "";');
+    emitter.emit('const char* orig = s;');
     emitter.emit('char buf[128]; size_t j = 0;');
     emitter.emit('while (*s && isspace((unsigned char)*s)) s++;');
     emitter.emit('for (size_t i = 0; s[i] && j < sizeof(buf) - 1; i++) buf[j++] = (s[i] == \',\') ? \'.\' : s[i];');
     emitter.emit('buf[j] = \'\\0\';');
+    emitter.emit('while (j > 0 && isspace((unsigned char)buf[j - 1])) buf[--j] = \'\\0\';');
     emitter.emit('char* endp = NULL; double val = strtod(buf, &endp);');
-    emitter.emit('return (endp == buf || !isfinite(val)) ? 0.0 : val;');
+    emitter.emit('if (buf[0] == \'\\0\' || endp == buf || *endp != \'\\0\' || !isfinite(val)) {');
+    emitter.indent();
+    emitter.emit('fprintf(stderr, "Error en l\\xC3\\xADnea %d: No se puede convertir \\"%s\\" a n\\xC3\\xBAmero.\\n", linea, orig);');
+    emitter.emit('_lili_liberar_memoria();');
+    emitter.emit('exit(1);');
+    emitter.dedent();
+    emitter.emit('}');
+    emitter.emit('return val;');
     emitter.dedent();
     emitter.emit('}');
     emitter.emit('');
@@ -628,7 +637,7 @@
 
         case NodeType.CallExpr: {
           if (expr.isBuiltin) {
-            return genBuiltinExpr(expr.builtinName, expr.args, varMapper);
+            return genBuiltinExpr(expr.builtinName, expr.args, varMapper, expr.line);
           }
           const args = expr.args.map(a => genExpr(a, varMapper));
           return `${funcsMapper.map(expr.callee)}(${args.join(', ')})`;
@@ -639,7 +648,7 @@
       }
     }
 
-    function genBuiltinExpr(name, rawArgs, varMapper) {
+    function genBuiltinExpr(name, rawArgs, varMapper, line) {
       switch (name) {
         case 'a_numero': {
           const arg0 = rawArgs[0];
@@ -647,7 +656,7 @@
           const c0 = genExpr(arg0, varMapper);
           if (t0 === LiliType.NUMERO) return c0;
           if (t0 === LiliType.LOGICO) return `(${c0} ? 1.0 : 0.0)`;
-          return `_lili_a_numero(${c0})`;
+          return `_lili_a_numero(${c0}, ${line})`;
         }
         case 'a_texto':
           return convertirATextoC(rawArgs[0], varMapper);

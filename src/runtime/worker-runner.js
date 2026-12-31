@@ -198,11 +198,19 @@ const __rt = {
     return 0;
   },
 
-  a_numero(v) {
-    if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+  a_numero(v, linea) {
+    if (typeof v === "number" && Number.isFinite(v)) return v;
     if (typeof v === "boolean") return v ? 1 : 0;
-    const n = Number(String(v).trim().replace(",", "."));
-    return Number.isFinite(n) ? n : 0;
+    const s = String(v === null || v === undefined ? "" : v).trim().replace(",", ".");
+    const n = Number(s);
+    if (s !== "" && Number.isFinite(n)) return n;
+    const err = new Error('No se puede convertir "' + v + '" a número.');
+    err.__isLiliRuntime = true;
+    err.__line = linea || 1;
+    err.__title = 'No se puede convertir "' + v + '" a número';
+    err.__detail = 'En la línea ' + (linea || 1) + ' intentaste usar a_numero(...) con el texto "' + v + '", pero no es un número válido.';
+    err.__suggestion = 'Escribe un número válido (por ejemplo 12 o 3.5) antes de convertirlo con a_numero(...).';
+    throw err;
   },
 
   azar(a, b) {

@@ -16,12 +16,18 @@ función lanzar_moneda()
 fin
 
 procedimiento guardar_record(tabla_juego, jugador, puntos)
-  anterior = a_numero(db_obtener(tabla_juego, jugador))
+  anterior = 0
+  si db_existe(tabla_juego, jugador)
+    anterior = a_numero(db_obtener(tabla_juego, jugador))
+  fin
   si (puntos * 1) > anterior
     db_guardar(tabla_juego, jugador, a_texto(puntos * 1))
   fin
 fin
 
 función obtener_record(tabla_juego, jugador)
-  devolver a_numero(db_obtener(tabla_juego, jugador))
+  si db_existe(tabla_juego, jugador)
+    devolver a_numero(db_obtener(tabla_juego, jugador))
+  fin
+  devolver 0
 fin

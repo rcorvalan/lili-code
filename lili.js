@@ -1,5 +1,5 @@
 /*!
- * Lili Code Runtime Web Embebible v1.6.0 (build +8)
+ * Lili Code Runtime Web Embebible v2.0.0 (build +9)
  * Autor: Rodrigo Corvalán <rcorvalan@adecua.cl> | Licencia MIT
  * Intérprete autónomo en JavaScript para ejecutar archivos y etiquetas .lili directo desde HTML.
  *
@@ -17,7 +17,6 @@
  * ============================================================================
  * Mantiene sincronizada la versión SemVer del proyecto entre la interfaz web,
  * el intérprete embebible (`lili.js`), `package.json` y `CHANGELOG.md`.
- * Gestionado automáticamente por `scripts/version-manager.js`.
  * ============================================================================
  */
 (function (root) {
@@ -27,11 +26,24 @@
 
   /* @VERSION_META_START */
   const VERSION_META = {
-    "version": "1.6.0",
-    "buildNumber": 8,
+    "version": "2.0.0",
+    "buildNumber": 9,
     "channel": "stable",
     "releaseDate": "2026-12-31",
     "releases": [
+      {
+        "version": "2.0.0",
+        "buildNumber": 9,
+        "date": "2026-12-31",
+        "scope": "major",
+        "title": "Lili Code Simplificado: Entorno Seguro, Errores que Enseñan y Pantalla Limpia",
+        "highlights": [
+          "Entorno 100 % local y seguro para estudiantes: enlaces compartibles directos con #lili= sin servidor.",
+          "Errores que enseñan en JavaScript, Python, PHP y C: división/módulo por cero, matemáticas con texto no numérico y a_numero() muestran un error amigable con el número de línea; unir texto numérico con número (como \"12\" + 1) muestra una pista educativa.",
+          "Pantalla inicial limpia con Editor, Lienzo y Consola, barra simple (Ejecutar, Ejemplos, Abrir, Guardar y Más) y paneles de Traducciones y Base de Datos bajo demanda.",
+          "Módulos 1 a 4 del curso más suaves y accesibles: un concepto, un ejemplo corto y un reto."
+        ]
+      },
       {
         "version": "1.6.0",
         "buildNumber": 8,
@@ -39,9 +51,8 @@
         "scope": "minor",
         "title": "Academia Lili Code: Curso Completo de Programación en Lenguaje Lili (10 Módulos)",
         "highlights": [
-          "Nueva librería estándar academia.lili (libs/academia.lili) con visualizaciones didácticas en Lienzo, evaluadores interactivos con pistas y persistencia de progreso en LiliDB.",
-          "Curso completo 100 % en lenguaje Lili en curso/: aplicación tutora academia_lili.lili, 10 cuadernos prácticos editables (Módulos 1 al 10), Proyecto Final de Graduación, lanzador HTML autónomo y guía curricular.",
-          "Integración directa en el IDE (botón Curso en index.html y catálogo), caché PWA offline en sw.js, empaquetado portable y suite automatizada tests/course.test.js validando compilación limpia en JS, Python, PHP y C."
+          "Librería estándar academia.lili (libs/academia.lili) con visualizaciones didácticas en Lienzo, retos interactivos con pistas y persistencia de progreso en LiliDB.",
+          "Curso completo 100 % en lenguaje Lili en curso/: aplicación tutora academia_lili.lili, 10 cuadernos prácticos editables (Módulos 1 al 10), Proyecto Final de Graduación, lanzador HTML autónomo y guía curricular."
         ]
       },
       {
@@ -49,35 +60,11 @@
         "buildNumber": 7,
         "date": "2026-12-31",
         "scope": "minor",
-        "title": "PWA Instalable, Enlaces Playground por URL y Editor con Resaltado/Autocompletado",
+        "title": "PWA Instalable, Enlaces Playground por URL y Editor Asistido",
         "highlights": [
-          "PWA instalable offline-first con manifest.webmanifest, iconos oficiales SVG/PNG (192x192, 512x512 y maskable) y Service Worker sw.js sincronizado automáticamente con SemVer.",
-          "Enlaces compartibles tipo Playground (#lili=z.<deflate-base64url> universal sin servidor y enlaces cortos ?p=<codigo> en SQLite) tanto para el Editor como para el Modo Juego en ejecutar.html.",
-          "Asistente pedagógico en el editor (src/ui/editor-assist.js): resaltado de sintaxis en vivo 1:1, coincidencia de paréntesis, sangría inteligente y autocompletado contextual en español sin interrumpir la tecla Enter."
-        ]
-      },
-      {
-        "version": "1.4.0",
-        "buildNumber": 6,
-        "date": "2026-12-31",
-        "scope": "minor",
-        "title": "Métricas Online, Tablón Comunitario e Interfaz Simplificada",
-        "highlights": [
-          "API ligera cero-configuración en PHP + SQLite automático (api/index.php) con privacidad escolar por diseño (hashes anónimos sin almacenar IPs reales) y respaldo JSON.",
-          "Tablón público amigable para comentarios y reporte de problemas con contador discreto, votos de apoyo, respuestas oficiales y estados de resolución.",
-          "Panel protegido con clave de administrador (HMAC-SHA256) para métricas detalladas de sesiones online, ejecuciones, desglose de descargas, exportación CSV y moderación del tablón.",
-          "Interfaz simplificada para no abrumar al estudiante: barra principal minimalista, atajos plegables y menú Herramientas para funciones avanzadas."
-        ]
-      },
-      {
-        "version": "1.3.1",
-        "buildNumber": 5,
-        "date": "2026-12-31",
-        "scope": "patch",
-        "title": "Gobernanza Git, Hooks de Calidad y Pipelines CI/CD",
-        "highlights": [
-          "Flujo estructurado de ramas main/develop/feature/hotfix mediante scripts/git-workflow.js, .gitattributes (con driver diff semántico para .lili) y .editorconfig.",
-          "Hooks automáticos sin dependencias en .githooks/ (pre-commit, commit-msg con Conventional Commits y pre-push multi-lenguaje) y pipelines CI/CD para GitHub Actions y GitLab CI."
+          "PWA instalable offline-first con manifest.webmanifest, iconos SVG/PNG y Service Worker sw.js.",
+          "Enlaces compartibles tipo Playground (#lili=z.<deflate-base64url> sin servidor) para el Editor y el Modo Juego en ejecutar.html.",
+          "Asistente pedagógico en el editor: resaltado de sintaxis en vivo 1:1, coincidencia de paréntesis, sangría inteligente y autocompletado contextual en español."
         ]
       },
       {
@@ -87,7 +74,7 @@
         "scope": "minor",
         "title": "Juegos Clásicos y Código Histórico Real (NASA y Computación Pionera)",
         "highlights": [
-          "Incorporada la colección de transcripciones reales en el catálogo y en ejemplos-historicos/: Nimatron (1940), OXO/EDSAC (1952), Órbita NASA Mercury por Método de Euler (Katherine Johnson, 1962) y Computadora Apolo 11 AGC Luminary con Alarma 1202 (Margaret Hamilton, 1969)."
+          "Colección de transcripciones reales en el catálogo y en ejemplos-historicos/: Nimatron (1940), OXO/EDSAC (1952), Órbita NASA Mercury por Método de Euler (Katherine Johnson, 1962) y Computadora Apolo 11 AGC Luminary con Alarma 1202 (Margaret Hamilton, 1969)."
         ]
       },
       {
@@ -95,12 +82,10 @@
         "buildNumber": 3,
         "date": "2026-12-31",
         "scope": "minor",
-        "title": "Control de Cambios y Versiones",
+        "title": "Control de Cambios y Versiones en el Editor",
         "highlights": [
           "Control de versiones integrado en el editor para archivos .lili con guardado rápido (Ctrl+S), capturas automáticas al ejecutar sin errores y respaldos preventivos.",
-          "Comparador visual de diferencias (diff línea por línea) para inspeccionar líneas agregadas (+) y eliminadas (-) entre versiones o frente al editor actual.",
-          "Restauración segura en un clic y exportación/importación portable de historiales (.lili-historial.json) para seguimiento en el aula.",
-          "Esquema formal de versionado SemVer del proyecto con CHANGELOG.md, visor de novedades en la interfaz y gestor automatizado de releases (scripts/version-manager.js)."
+          "Comparador visual de diferencias (diff línea por línea) y exportación/importación portable de historiales (.lili-historial.json)."
         ]
       },
       {
@@ -110,9 +95,8 @@
         "scope": "minor",
         "title": "Librerías .lili e Intérprete Web Embebible (lili.js)",
         "highlights": [
-          "Sistema de librerías modulares en español mediante la instrucción importar y catálogo estándar incluido (geometria, matematicas y juegos).",
-          "Intérprete autónomo lili.js para ejecutar programas .lili directamente desde plantillas HTML mínimas de 3 líneas.",
-          "Gestor visual de librerías adjuntas y exportador HTML para modo estudiante."
+          "Sistema de librerías modulares en español mediante importar y catálogo estándar incluido (geometria, matematicas y juegos).",
+          "Intérprete autónomo lili.js para ejecutar programas .lili directamente desde plantillas HTML mínimas de 3 líneas."
         ]
       },
       {
@@ -3327,7 +3311,16 @@
       emitter.dedent();
       emitter.emit('}');
       emitter.emit('function mostrar(v) { console.log(texto(v)); }');
-      emitter.emit('function a_numero(v) { const n = Number(String(v).trim().replace(",", ".")); return Number.isFinite(n) ? n : 0; }');
+      emitter.emit('function a_numero(v, linea) {');
+      emitter.indent();
+      emitter.emit('if (typeof v === "number" && Number.isFinite(v)) return v;');
+      emitter.emit('if (typeof v === "boolean") return v ? 1 : 0;');
+      emitter.emit('const s = String(v === null || v === undefined ? "" : v).trim().replace(",", ".");');
+      emitter.emit('const n = Number(s);');
+      emitter.emit('if (s !== "" && Number.isFinite(n)) return n;');
+      emitter.emit('throw new Error(`Error en línea ${linea || 1}: No se puede convertir "${v}" a número.`);');
+      emitter.dedent();
+      emitter.emit('}');
       emitter.emit('function azar(a, b) {');
       emitter.indent();
       emitter.emit('const min = b === undefined ? 1 : Math.ceil(Number(a));');
@@ -3460,7 +3453,7 @@
       const rt = isWorker ? '__rt' : '__lili';
       switch (name) {
         case 'a_numero':
-          return `${rt}.a_numero(${args[0]})`;
+          return `${rt}.a_numero(${args[0]}, ${line})`;
         case 'a_texto':
           return `${rt}.texto(${args[0]})`;
         case 'azar':
@@ -3936,14 +3929,20 @@
         'fin',
         '',
         'procedimiento guardar_record(tabla_juego, jugador, puntos)',
-        '  anterior = a_numero(db_obtener(tabla_juego, jugador))',
+        '  anterior = 0',
+        '  si db_existe(tabla_juego, jugador)',
+        '    anterior = a_numero(db_obtener(tabla_juego, jugador))',
+        '  fin',
         '  si (puntos * 1) > anterior',
         '    db_guardar(tabla_juego, jugador, a_texto(puntos * 1))',
         '  fin',
         'fin',
         '',
         'función obtener_record(tabla_juego, jugador)',
-        '  devolver a_numero(db_obtener(tabla_juego, jugador))',
+        '  si db_existe(tabla_juego, jugador)',
+        '    devolver a_numero(db_obtener(tabla_juego, jugador))',
+        '  fin',
+        '  devolver 0',
         'fin'
       ].join('\n')
     },
@@ -5414,11 +5413,19 @@ const __rt = {
     return 0;
   },
 
-  a_numero(v) {
-    if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+  a_numero(v, linea) {
+    if (typeof v === "number" && Number.isFinite(v)) return v;
     if (typeof v === "boolean") return v ? 1 : 0;
-    const n = Number(String(v).trim().replace(",", "."));
-    return Number.isFinite(n) ? n : 0;
+    const s = String(v === null || v === undefined ? "" : v).trim().replace(",", ".");
+    const n = Number(s);
+    if (s !== "" && Number.isFinite(n)) return n;
+    const err = new Error('No se puede convertir "' + v + '" a número.');
+    err.__isLiliRuntime = true;
+    err.__line = linea || 1;
+    err.__title = 'No se puede convertir "' + v + '" a número';
+    err.__detail = 'En la línea ' + (linea || 1) + ' intentaste usar a_numero(...) con el texto "' + v + '", pero no es un número válido.';
+    err.__suggestion = 'Escribe un número válido (por ejemplo 12 o 3.5) antes de convertirlo con a_numero(...).';
+    throw err;
   },
 
   azar(a, b) {

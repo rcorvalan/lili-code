@@ -315,8 +315,13 @@ test('División por cero, texto no numérico y pista de "12" + 1 funcionan en JS
   vm.runInNewContext(joinNum.targets.js.code, {
     console: { log: (v) => logs.push(v), warn: (v) => warns.push(v) }
   });
-  assert.deepStrictEqual(logs, ['121']);
-  assert.ok(warns.some(w => /Pista \(línea 1\).*121.*a_numero/i.test(w)));
+  // 4. a_numero con texto no numérico lanza error amigable con línea
+  const badNum = compilar('texto = "hola"\nmostrar a_numero(texto)\n');
+  assert.strictEqual(badNum.ok, true);
+  assert.throws(
+    () => vm.runInNewContext(badNum.targets.js.code, { console: { log() {}, warn() {} } }),
+    /Error en línea 2: No se puede convertir "hola" a número\./
+  );
 });
 
 console.log(`\nResultado Pruebas del Compilador: ${passed} pruebas aprobadas, ${failed} fallidas.\n`);

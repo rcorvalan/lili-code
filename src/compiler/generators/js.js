@@ -203,7 +203,16 @@
       emitter.dedent();
       emitter.emit('}');
       emitter.emit('function mostrar(v) { console.log(texto(v)); }');
-      emitter.emit('function a_numero(v) { const n = Number(String(v).trim().replace(",", ".")); return Number.isFinite(n) ? n : 0; }');
+      emitter.emit('function a_numero(v, linea) {');
+      emitter.indent();
+      emitter.emit('if (typeof v === "number" && Number.isFinite(v)) return v;');
+      emitter.emit('if (typeof v === "boolean") return v ? 1 : 0;');
+      emitter.emit('const s = String(v === null || v === undefined ? "" : v).trim().replace(",", ".");');
+      emitter.emit('const n = Number(s);');
+      emitter.emit('if (s !== "" && Number.isFinite(n)) return n;');
+      emitter.emit('throw new Error(`Error en línea ${linea || 1}: No se puede convertir "${v}" a número.`);');
+      emitter.dedent();
+      emitter.emit('}');
       emitter.emit('function azar(a, b) {');
       emitter.indent();
       emitter.emit('const min = b === undefined ? 1 : Math.ceil(Number(a));');
@@ -336,7 +345,7 @@
       const rt = isWorker ? '__rt' : '__lili';
       switch (name) {
         case 'a_numero':
-          return `${rt}.a_numero(${args[0]})`;
+          return `${rt}.a_numero(${args[0]}, ${line})`;
         case 'a_texto':
           return `${rt}.texto(${args[0]})`;
         case 'azar':

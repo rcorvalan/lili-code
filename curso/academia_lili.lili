@@ -17,6 +17,9 @@ importar "academia"
 función etiqueta_estado_modulo(numero_mod)
   num = numero_mod * 1
   si modulo_esta_aprobado(num)
+    si num <= 4
+      devolver "[✓ listo]"
+    fin
     devolver "[✓ " + a_texto(obtener_puntos_modulo(num)) + "/10]"
   fin
   devolver "[  pendiente ]"
@@ -55,105 +58,164 @@ procedimiento mostrar_menu_academia(estudiante)
 fin
 
 procedimiento clase_modulo_01()
-  mostrar_banner_modulo(1, "Algoritmos, Secuencia y Primeros Pasos")
-  mostrar "Un algoritmo es una lista ordenada de instrucciones precisas."
-  mostrar "En Lili usamos 'mostrar' para la consola y órdenes de movimiento para el Lienzo."
+  mostrar_banner_modulo(1, "Primeros pasos y secuencia")
+  mostrar "Concepto: un programa ejecuta instrucciones paso a paso, de arriba hacia abajo."
+  mostrar "Usamos 'mostrar' para escribir en la consola y órdenes de movimiento para Lili."
   mostrar ""
 
+  // Ejemplo corto: Lili dibuja una escalera de 2 peldaños
   limpiar_lienzo
   grosor_lapiz 4
   color "azul"
-  avanzar 70
+  avanzar 60
   girar_izquierda 90
   avanzar 50
-  color "verde"
   girar_derecha 90
-  avanzar 70
-  ladrar "¡Secuencia ejecutada!"
+  color "verde"
+  avanzar 60
+  girar_izquierda 90
+  avanzar 50
+  ladrar "¡Subí 2 peldaños!"
 
-  mostrar_puente_lenguajes("mostrar -> console.log() en JS, print() en Python, echo en PHP.", "mostrar -> printf() en C, donde cada línea termina con punto y coma ';'.")
-
-  pts = evaluar_reto_texto("Reto 1: ¿Qué instrucción de Lili muestra un mensaje en la consola?", "mostrar", "Empieza con 'm' y se usa para imprimir texto o números.")
-  registrar_logro_modulo(1, pts)
-  si pts > 0
-    dibujar_insignia_logro(4, 34, "azul", "¡Módulo 1 superado!")
+  // Reto sin puntajes visibles
+  r1 = minusculas(preguntar "Reto 1: ¿Qué instrucción de Lili muestra un mensaje en la consola?")
+  si r1 == "mostrar"
+    mostrar "¡Excelente! Respuesta correcta."
+    registrar_logro_modulo(1, 10)
+    dibujar_insignia_logro(4, 34, "azul", "¡Módulo 1 listo!")
+  sino
+    mostrar "Pista de Lili: Empieza con 'm' y se usa para escribir texto o números."
+    r2 = minusculas(preguntar "Segundo intento -> ¿Qué instrucción de Lili muestra un mensaje en la consola?")
+    si r2 == "mostrar"
+      mostrar "¡Bien hecho en el segundo intento!"
+      registrar_logro_modulo(1, 5)
+      dibujar_insignia_logro(4, 34, "azul", "¡Módulo 1 listo!")
+    sino
+      mostrar "La respuesta era: mostrar"
+    fin
   fin
 fin
 
 procedimiento clase_modulo_02()
-  mostrar_banner_modulo(2, "Variables, Tipos de Datos y Entrada")
-  mostrar "Una variable es una caja con nombre donde guardas un número, texto o valor lógico."
-  mostrar "Como 'preguntar' siempre entrega texto, usamos a_numero(...) antes de sumar."
+  mostrar_banner_modulo(2, "Variables y preguntar datos")
+  mostrar "Concepto: una variable es una caja con nombre donde guardas un dato."
+  mostrar "'preguntar' siempre devuelve texto; para sumar números usa a_numero(...)."
   mostrar ""
 
-  color_fav = preguntar "Mini-lab: Escribe tu color favorito (ej. azul, rojo, morado):"
-  si longitud(color_fav) == 0
-    color_fav = "azul"
+  // Ejemplo corto: saludar y calcular edad en 10 años
+  nombre_demo = preguntar "Ejemplo: ¿Cómo te llamas?"
+  si longitud(nombre_demo) == 0
+    nombre_demo = "Amiga"
   fin
-  numero_fav = a_numero(preguntar "Mini-lab: Escribe un número entero pequeño (ej. 7):")
-  mostrar "Guardamos en memoria: color_fav = '" + color_fav + "' y doble = " + a_texto(numero_fav * 2)
+  edad_demo = a_numero(preguntar "Ejemplo: ¿Cuántos años tienes? (ej. 11):")
+  edad_futura = edad_demo + 10
+  mostrar "¡Hola, " + nombre_demo + "! En 10 años tendrás " + a_texto(edad_futura) + " años."
 
   limpiar_lienzo
-  dibujar_caja_variable(-160, 20, 120, color_fav, "color: " + color_fav)
-  dibujar_caja_variable(20, 20, 120, "verde", "doble: " + a_texto(numero_fav * 2))
+  color "azul"
+  ladrar "¡Hola, " + nombre_demo + "!"
 
-  mostrar_puente_lenguajes("En JS/Python/PHP el tipo de la variable se detecta automáticamente.", "En C cada variable declara su tipo fijo: double, const char* o bool.")
-
-  pts = evaluar_reto_texto("Reto 2: ¿Qué función convierte un texto leído con 'preguntar' en número?", "a_numero", "Se escribe con guion bajo: a_...")
-  registrar_logro_modulo(2, pts)
-  si pts > 0
-    dibujar_insignia_logro(5, 32, "verde", "¡Módulo 2 superado!")
+  // Reto sin puntajes visibles
+  r1 = minusculas(preguntar "Reto 2: ¿Qué función convierte un texto de 'preguntar' en número?")
+  si r1 == "a_numero"
+    mostrar "¡Excelente! Respuesta correcta."
+    registrar_logro_modulo(2, 10)
+    dibujar_insignia_logro(5, 32, "verde", "¡Módulo 2 listo!")
+  sino
+    mostrar "Pista de Lili: Se escribe con guion bajo: a_..."
+    r2 = minusculas(preguntar "Segundo intento -> ¿Qué función convierte un texto en número?")
+    si r2 == "a_numero"
+      mostrar "¡Bien hecho en el segundo intento!"
+      registrar_logro_modulo(2, 5)
+      dibujar_insignia_logro(5, 32, "verde", "¡Módulo 2 listo!")
+    sino
+      mostrar "La respuesta era: a_numero"
+    fin
   fin
 fin
 
 procedimiento clase_modulo_03()
-  mostrar_banner_modulo(3, "Matemáticas, Resto (%) y Texto")
-  mostrar "Lili respeta la precedencia matemática: primero paréntesis, luego * / %, luego + -."
-  mostrar "También incluye raiz, potencia, redondear, azar, longitud, mayusculas y contiene."
+  mostrar_banner_modulo(3, "Matemáticas, azar y texto")
+  mostrar "Concepto: puedes calcular con paréntesis, elegir números al azar con 'azar'"
+  mostrar "y transformar textos con 'mayusculas' o contar letras con 'longitud'."
   mostrar ""
-  mostrar "Ejemplo vivo: (3 + 5) * 2 = " + a_texto((3 + 5) * 2) + " | 14 % 4 = " + a_texto(14 % 4)
-  mostrar "Raíz de 64 = " + a_texto(raiz(64)) + " | longitud(\"Lili\") = " + a_texto(longitud("Lili"))
 
+  // Ejemplo corto: lanzar un dado y medir una palabra
   dado_demo = lanzar_dado(6)
+  mostrar "Salió el dado: " + a_texto(dado_demo) + " | (dado + 2) * 2 = " + a_texto((dado_demo + 2) * 2)
+  mostrar "Palabra: " + mayusculas("aventura") + " (" + a_texto(longitud("aventura")) + " letras)"
+
   limpiar_lienzo
-  grosor_lapiz 12
+  grosor_lapiz 14
   color "turquesa"
   levantar_lapiz
   ir_a(-110, 0)
   bajar_lapiz
-  avanzar dado_demo * 34
-  ladrar "Dado al azar: " + a_texto(dado_demo)
+  avanzar dado_demo * 30
+  ladrar "¡Salió " + a_texto(dado_demo) + "!"
 
-  mostrar_puente_lenguajes("Math.sqrt / math.sqrt y métodos de cadena (.length, len()).", "<math.h> (sqrt, pow, fmod) y <string.h> (strlen, strstr).")
-
-  pts = evaluar_reto_numero("Reto 3: ¿Cuál es el resultado de 15 % 4 (el resto de dividir 15 entre 4)?", 3, "4 x 3 = 12. ¿Cuánto falta desde 12 para llegar a 15?")
-  registrar_logro_modulo(3, pts)
-  si pts > 0
-    dibujar_insignia_logro(6, 30, "turquesa", "¡Módulo 3 superado!")
+  // Reto sin puntajes visibles
+  n1 = a_numero(preguntar "Reto 3: ¿Cuál es el resultado de 15 % 4 (lo que sobra al dividir 15 entre 4)?")
+  si n1 == 3
+    mostrar "¡Exacto! Cálculo correcto."
+    registrar_logro_modulo(3, 10)
+    dibujar_insignia_logro(6, 30, "turquesa", "¡Módulo 3 listo!")
+  sino
+    mostrar "Pista de Lili: 4 x 3 = 12. ¿Cuánto falta desde 12 para llegar a 15?"
+    n2 = a_numero(preguntar "Segundo intento -> ¿Cuánto es 15 % 4?")
+    si n2 == 3
+      mostrar "¡Logrado en el segundo intento!"
+      registrar_logro_modulo(3, 5)
+      dibujar_insignia_logro(6, 30, "turquesa", "¡Módulo 3 listo!")
+    sino
+      mostrar "El resultado correcto era: 3"
+    fin
   fin
 fin
 
 procedimiento clase_modulo_04()
-  mostrar_banner_modulo(4, "Lógica Booleana y Decisiones")
-  mostrar "Con 'si ... sino si ... sino ... fin' el programa elige qué camino ejecutar."
-  mostrar "Recuerda: '=' guarda en una variable; '==' compara si dos valores son iguales."
+  mostrar_banner_modulo(4, "Decisiones con si y sino")
+  mostrar "Concepto: con 'si', 'sino si' y 'sino' tu programa elige qué camino seguir."
+  mostrar "Recuerda: un solo '=' guarda un valor y doble '==' compara dos valores."
   mostrar ""
 
-  temp = a_numero(preguntar "Mini-lab: Ingresa una temperatura en °C (ej. 24 o 8):")
-  si temp >= 18
-    mostrar "Temperatura agradable (" + a_texto(temp) + "°C) -> Lili toma el camino SI."
-    dibujar_bifurcacion_decision(verdadero)
+  // Ejemplo corto: recomendación según la temperatura
+  temp = a_numero(preguntar "Ejemplo: ¿Cuántos grados hace hoy? (ej. 24 o 8):")
+  limpiar_lienzo
+  grosor_lapiz 6
+  si temp >= 25
+    mostrar "Hace calor. ¡Lleva agua y gorro!"
+    color "naranja"
+    avanzar 80
+    ladrar "¡Día soleado!"
+  sino si temp >= 15
+    mostrar "El clima está agradable para salir a caminar."
+    color "verde"
+    avanzar 80
+    ladrar "¡Qué buen día!"
   sino
-    mostrar "Día fresco (" + a_texto(temp) + "°C) -> Lili toma el camino SINO."
-    dibujar_bifurcacion_decision(falso)
+    mostrar "Hace frío. ¡Abrígate bien!"
+    color "azul"
+    avanzar 80
+    ladrar "¡A abrigarse!"
   fin
 
-  mostrar_puente_lenguajes("JS/PHP usan &&, ||, !; Python usa and, or, not y elif.", "C usa if/else if/else con &&, ||, ! y exige comparar tipos iguales.")
-
-  pts = evaluar_reto_texto("Reto 4: ¿Qué operador de dos caracteres compara si dos valores son iguales?", "==", "Es el signo igual escrito dos veces seguidas.")
-  registrar_logro_modulo(4, pts)
-  si pts > 0
-    dibujar_insignia_logro(3, 42, "naranja", "¡Módulo 4 superado!")
+  // Reto sin puntajes visibles
+  r1 = minusculas(preguntar "Reto 4: ¿Qué operador de dos símbolos compara si dos valores son iguales?")
+  si r1 == "=="
+    mostrar "¡Excelente! Respuesta correcta."
+    registrar_logro_modulo(4, 10)
+    dibujar_insignia_logro(3, 42, "naranja", "¡Módulo 4 listo!")
+  sino
+    mostrar "Pista de Lili: Es el signo igual escrito dos veces seguidas."
+    r2 = minusculas(preguntar "Segundo intento -> ¿Qué operador compara si dos valores son iguales?")
+    si r2 == "=="
+      mostrar "¡Bien hecho en el segundo intento!"
+      registrar_logro_modulo(4, 5)
+      dibujar_insignia_logro(3, 42, "naranja", "¡Módulo 4 listo!")
+    sino
+      mostrar "La respuesta era: =="
+    fin
   fin
 fin
 

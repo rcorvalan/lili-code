@@ -538,6 +538,12 @@ const CASOS_ERRORES_Y_PISTAS = [
     esperarError: false,
     stdoutEsperado: '121',
     patronPista: /Pista \(línea 2\).*121.*a_numero/i
+  },
+  {
+    nombre: '17. Error amigable con línea en a_numero() con texto no numérico',
+    codigo: 'dato = "hola"\nmostrar a_numero(dato)\n',
+    esperarError: true,
+    patron: /Error en línea 2: No se puede convertir "hola" a número\./
   }
 ];
 

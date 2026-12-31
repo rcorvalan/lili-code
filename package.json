@@ -1,7 +1,7 @@
 {
   "name": "lili-code",
-  "version": "1.6.0",
-  "buildNumber": 8,
+  "version": "2.0.0",
+  "buildNumber": 9,
   "description": "Lenguaje de programación educativo en español con compilador a JavaScript, Python, PHP y C, sistema de librerías .lili, control de versiones integrado, intérprete web embebible lili.js, gráficos de Lili y base de datos LiliDB.",
   "author": "Rodrigo Corvalán <rcorvalan@adecua.cl>",
   "license": "MIT",

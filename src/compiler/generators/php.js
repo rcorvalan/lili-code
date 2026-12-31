@@ -150,14 +150,19 @@
 
     emitter.emit('function _lili_mostrar($v): void { echo _lili_texto($v) . PHP_EOL; }');
 
-    emitter.emit('function _lili_a_numero($v) {');
+    emitter.emit('function _lili_a_numero($v, int $linea = 1) {');
     emitter.indent();
     emitter.emit('if (is_bool($v)) return $v ? 1 : 0;');
-    emitter.emit('if (is_int($v) || is_float($v)) return $v;');
+    emitter.emit('if ((is_int($v) || is_float($v)) && is_finite((float)$v)) return $v;');
     emitter.emit('$s = str_replace(",", ".", trim((string)$v));');
-    emitter.emit('if (!is_numeric($s)) return 0;');
+    emitter.emit('if ($s !== "" && is_numeric($s)) {');
+    emitter.indent();
     emitter.emit('$n = (float)$s;');
     emitter.emit('return (floor($n) == $n) ? (int)$n : $n;');
+    emitter.dedent();
+    emitter.emit('}');
+    emitter.emit('fwrite(STDERR, "Error en línea {$linea}: No se puede convertir \\"{$v}\\" a número." . PHP_EOL);');
+    emitter.emit('exit(1);');
     emitter.dedent();
     emitter.emit('}');
     emitter.emit('');
@@ -380,7 +385,7 @@
 
         case NodeType.CallExpr: {
           const args = expr.args.map(genExpr);
-          if (expr.isBuiltin) return genBuiltinExpr(expr.builtinName, args);
+          if (expr.isBuiltin) return genBuiltinExpr(expr.builtinName, args, expr.line);
           return `${funcsMapper.map(expr.callee)}(${args.join(', ')})`;
         }
 
@@ -389,10 +394,10 @@
       }
     }
 
-    function genBuiltinExpr(name, args) {
+    function genBuiltinExpr(name, args, line) {
       switch (name) {
         case 'a_numero':
-          return `_lili_a_numero(${args[0]})`;
+          return `_lili_a_numero(${args[0]}, ${line})`;
         case 'a_texto':
           return `_lili_texto(${args[0]})`;
         case 'azar':

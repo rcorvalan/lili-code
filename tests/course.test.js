@@ -143,9 +143,10 @@ test('Ejecución interactiva completa de curso/academia_lili.lili con pistas, Ex
     encoding: 'utf8'
   });
 
-  assert.ok(stdout.includes('¡Excelente! Respuesta correcta (+10 pts).'), 'Debe otorgar 10 pts en primer intento');
+  assert.ok(stdout.includes('¡Excelente! Respuesta correcta.'), 'Debe felicitar en primer intento sin puntaje visible en módulo 1');
   assert.ok(stdout.includes('Pista de Lili:'), 'Debe mostrar pista tras primer intento fallido');
-  assert.ok(stdout.includes('¡Logrado en el segundo intento! (+5 pts).'), 'Debe otorgar 5 pts en segundo intento');
+  assert.ok(stdout.includes('¡Logrado en el segundo intento!'), 'Debe felicitar en segundo intento sin puntaje visible en módulo 3');
+  assert.ok(stdout.includes('[✓ listo]'), 'Los módulos 1 a 4 deben marcarse listos sin mostrar puntajes');
   assert.ok(stdout.includes('Resultado del Examen Final: 50 / 50 puntos.'), 'Debe calificar el examen final 50/50');
   assert.ok(stdout.includes('¡HAS APROBADO LA ACADEMIA LILI CODE!'), 'Debe emitir mensaje de graduación');
   assert.ok(stdout.includes('Módulos aprobados: 2 / 10 | Puntos: 15'), 'Debe resumir avance real al salir');

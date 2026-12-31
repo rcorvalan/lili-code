@@ -190,21 +190,31 @@
     emitter.dedent();
     emitter.emit('');
 
-    emitter.emit('def _lili_a_numero(v):');
+    emitter.emit('def _lili_a_numero(v, linea=1):');
     emitter.indent();
     emitter.emit('if isinstance(v, bool):');
     emitter.indent();
     emitter.emit('return 1 if v else 0');
     emitter.dedent();
+    emitter.emit('if isinstance(v, (int, float)) and math.isfinite(v):');
+    emitter.indent();
+    emitter.emit('return v');
+    emitter.dedent();
+    emitter.emit('s = str("" if v is None else v).strip().replace(",", ".")');
     emitter.emit('try:');
     emitter.indent();
-    emitter.emit('n = float(str(v).strip().replace(",", "."))');
+    emitter.emit('n = float(s)');
+    emitter.emit('if s and math.isfinite(n):');
+    emitter.indent();
     emitter.emit('return int(n) if n.is_integer() else n');
+    emitter.dedent();
     emitter.dedent();
     emitter.emit('except Exception:');
     emitter.indent();
-    emitter.emit('return 0');
+    emitter.emit('pass');
     emitter.dedent();
+    emitter.emit('sys.stderr.write(f\'Error en línea {linea}: No se puede convertir "{v}" a número.\\n\')');
+    emitter.emit('sys.exit(1)');
     emitter.dedent();
     emitter.emit('');
 
@@ -401,7 +411,7 @@
         case NodeType.CallExpr: {
           const args = expr.args.map(genExpr);
           if (expr.isBuiltin) {
-            return genBuiltinExpr(expr.builtinName, args);
+            return genBuiltinExpr(expr.builtinName, args, expr.line);
           }
           return `${funcsMapper.map(expr.callee)}(${args.join(', ')})`;
         }
@@ -411,10 +421,10 @@
       }
     }
 
-    function genBuiltinExpr(name, args) {
+    function genBuiltinExpr(name, args, line) {
       switch (name) {
         case 'a_numero':
-          return `_lili_a_numero(${args[0]})`;
+          return `_lili_a_numero(${args[0]}, ${line})`;
         case 'a_texto':
           return `_lili_texto(${args[0]})`;
         case 'azar':

@@ -235,10 +235,9 @@ O ejecutar cada suite por separado:
 Lili Code es 100 % estático (no requiere base de datos en el servidor ni backend):
 1. Sube todo el contenido del proyecto a una carpeta pública de tu hosting (por ejemplo `https://tu-hosting.com/lili/`). El archivo `.htaccess` incluido habilita automáticamente UTF-8 y cabeceras CORS para `.lili` y `lili.js`.
 2. Tus usuarios tendrán disponibles tres puntos de acceso:
-   - **`https://tu-hosting.com/lili/index.html`** → **Traductor, Playground Online y PWA Instalable**: barra limpia enfocada en el estudiante (`▶ Ejecutar`, `★ Ejemplos`, `Guardar | Abrir | 🔗 Compartir`, `? Guía` y `💬 Tablón`), editor con **resaltado de sintaxis en vivo y autocompletado pedagógico**, enlaces compartibles (`#lili=...` comprimido o `?p=...` corto) e instalación como app sin conexión (**PWA** desde el navegador o `⚙ Herramientas → 📲 Instalar aplicación`).
-   - **`https://tu-hosting.com/lili/ejecutar.html`** → **Reproductor limpio**: pantalla de ejecución sin paneles técnicos donde los estudiantes pueden abrir o arrastrar sus archivos `.lili` y librerías (o abrir enlaces directos como `ejecutar.html?src=programa.lili`).
+   - **`https://tu-hosting.com/lili/index.html`** → **Traductor, Playground Online y PWA Instalable**: vista inicial simple (editor, lienzo y consola) con barra enfocada en el estudiante (`▶ Ejecutar`, `★ Ejemplos`, `Abrir`, `Guardar` y menú `Más ▾`), editor con **resaltado de sintaxis en vivo y autocompletado pedagógico**, enlaces compartibles locales (`#lili=...` comprimido sin servidor), traducciones y base de datos bajo demanda, e instalación como app sin conexión (**PWA** desde el navegador o `Más ▾ → 📲 Instalar aplicación`).
+   - **`https://tu-hosting.com/lili/ejecutar.html`** → **Reproductor limpio**: pantalla de ejecución sin paneles técnicos donde los estudiantes pueden abrir o arrastrar sus archivos `.lili` y librerías (o abrir enlaces directos como `ejecutar.html?src=programa.lili` o `ejecutar.html#lili=...`).
    - **`https://tu-hosting.com/lili/lili.js`** → **Intérprete JS vía Internet (CDN)** para llamar desde cualquier página HTML.
-   - **`https://tu-hosting.com/lili/api/index.php`** → **Métricas y Tablón Comunitario (PHP + SQLite automático)**: si tu hosting soporta PHP (cPanel / Apache / LiteSpeed), crea automáticamente su base de datos SQLite protegida en `api/storage/` sin configurar credenciales. La primera vez que entres a **`⚙ Herramientas → 📊 Métricas y Moderación`**, podrás definir tu **clave de administrador** para ver métricas detalladas de uso online y descargas (exportables a CSV) y moderar o responder mensajes del tablón.
 
 ### B. Sistema de Librerías (`.lili`)
 Puedes reutilizar `procedimiento` y `función` entre proyectos de dos maneras:
@@ -293,18 +292,13 @@ Lili Code incluye un sistema de control de versiones educativo integrado directa
 - **Comparador visual de diferencias (`🕒 Versiones`)**: muestra línea por línea qué instrucciones se agregaron (`+`) o eliminaron (`−`) respecto a la versión anterior o respecto al código actual en el editor.
 - **Portabilidad para el aula**: permite descargar cualquier versión histórica como `.lili` o exportar/importar el historial completo en un archivo `.lili-historial.json`.
 
-### B. Control de Versiones del Código Fuente de Lili (Git Flow, Hooks y CI/CD)
-El código fuente del proyecto cuenta con gobernanza Git completa (detallada en **[CONTRIBUTING.md](CONTRIBUTING.md)**):
-- **Ramas estructuradas**: `main` (producción estable etiquetada), `develop` (integración), `feature/<nombre>` y `hotfix/<nombre>`.
-- **Hooks automáticos sin dependencias externas (`.githooks/`)**:
-  - Activar entorno local y diff semántico para `.lili`: `npm run git:setup`
-  - Ver panel de estado del repositorio y SemVer: `npm run git:status`
-  - `pre-commit` verifica protección de tags en `main`, ausencia de conflictos/binarios, sincronización exacta de `lili.js` (`npm run build:check`), manifiestos SemVer y pruebas unitarias.
-  - `commit-msg` exige **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, etc.).
-  - `pre-push` ejecuta las pruebas cruzadas en **JS, Python, PHP y C**.
-- **Promoción atómica de releases SemVer (`MAJOR.MINOR.PATCH` + `+BUILD`)**:
-  - `npm run git:promote -- patch --title "Descripción"` (incrementa manifiestos, actualiza `CHANGELOG.md`, regenera `lili.js`, fusiona en `main`, crea el tag `vX.Y.Z`, empaqueta `releases/vX.Y.Z/` y sincroniza `develop`).
-- **CI/CD listo para GitHub Actions y GitLab CI**: incluye `.github/workflows/ci.yml`, `.github/workflows/release.yml` y `.gitlab-ci.yml` para validar los 4 lenguajes en cada push/PR y publicar artefactos automáticamente al subir tags `v*.*.*`.
+### B. Control de Versiones del Código Fuente de Lili (Git y GitHub Actions)
+El código fuente del proyecto sigue el flujo documentado en **[CONTRIBUTING.md](CONTRIBUTING.md)**:
+- **Ramas estructuradas**: `main` (producción estable etiquetada con `vMAJOR.MINOR.PATCH`), `develop` (integración) y ramas cortas `feature/<nombre>` o `hotfix/<nombre>`.
+- **Verificación local antes de cada commit**:
+  - Regenerar el intérprete web tras cambios en `src/`: `npm run build` (o `npm run build:check` para verificar sincronización).
+  - Ejecutar la batería completa de pruebas (compilador, cruzadas JS/Python/PHP/C, control de cambios, editor/PWA y curso): `npm test`.
+- **CI/CD con GitHub Actions**: incluye `.github/workflows/ci.yml` y `.github/workflows/release.yml` para validar los 4 lenguajes en cada push/PR y publicar artefactos al subir etiquetas `v*.*.*`.
 
 ---
 
