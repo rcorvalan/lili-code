@@ -1,0 +1,272 @@
+# Lili Code 🐾
+> **L.I.L.I.** — *Lenguaje Instructivo de Lógica Interactiva*
+
+**Lili Code** es un lenguaje de programación educativo en español diseñado para estudiantes **desde los 11 años**, pensado como puente real entre la programación por bloques (como Scratch) y los lenguajes profesionales: **JavaScript, Python, PHP y C**.
+
+Funciona **100 % local y sin internet**: basta con abrir el archivo `index.html` con doble clic en cualquier navegador moderno (PC, tablet o celular), sin instalar servidores ni dependencias.
+
+### 🐾 ¿Por qué se llama Lili?
+El proyecto debe su nombre e identidad a **Lili**, la perra de su creador. Además de formar el acrónimo **LILI** (*Lenguaje Instructivo de Lógica Interactiva*), Lili es la compañera protagonista dentro del entorno: es quien recorre, salta, dibuja y ladra en el lienzo interactivo cuando ejecutas tus instrucciones, y quien te orienta con pistas cercanas en español cada vez que hay algo por corregir en el código.
+
+---
+
+## Tabla de Contenidos
+
+1. [Inicio Rápido](#1-inicio-rápido)
+2. [Guía para Estudiantes](#2-guía-para-estudiantes)
+3. [Guía para Docentes](#3-guía-para-docentes)
+4. [Referencia Completa del Lenguaje](#4-referencia-completa-del-lenguaje)
+5. [Arquitectura del Compilador y Pruebas Automáticas](#5-arquitectura-del-compilador-y-pruebas-automáticas)
+6. [Despliegue en Hosting, Librerías `.lili` y Ejecución Directa desde HTML (`lili.js`)](#6-despliegue-en-hosting-librerías-lili-y-ejecución-directa-desde-html-lilijs)
+6. [Licencia](#6-licencia)
+
+---
+
+## 1. Inicio Rápido
+
+1. Haz doble clic sobre **`index.html`** para abrir Lili Code en tu navegador (Chrome, Edge, Firefox o Safari).
+2. Escribe tu programa en español en el panel izquierdo o elige uno desde el botón **★ Ejemplos y Proyectos**.
+3. Presiona **▶ Ejecutar** (o `Ctrl + Enter`) para ver el resultado en el **Lienzo de Lili**, la **Consola** y el inspector de **Base de Datos**.
+4. Haz clic sobre cualquier línea de tu código en español para ver **resaltada en color amarillo** su traducción exacta en las pestañas **JavaScript**, **Python**, **PHP** y **C** (¡y también al revés!).
+
+---
+
+## 2. Guía para Estudiantes
+
+### De los bloques al texto, sin miedo a equivocarse
+Si alguna vez usaste bloques de colores para programar, ¡ya sabes pensar como programador/a! En Lili Code escribimos esas mismas ideas con palabras en español:
+
+| En bloques | En Lili Code |
+| :--- | :--- |
+| Decir `"Hola"` | `mostrar "Hola"` |
+| Preguntar `"¿Tu nombre?"` y esperar | `nombre = preguntar "¿Tu nombre?"` |
+| Repetir `4` veces | `repetir 4 veces` ... `fin` |
+| Si `puntos > 10` entonces | `si puntos > 10` ... `fin` |
+| Mis Bloques (acción) | `procedimiento dibujar()` ... `fin` |
+
+> **Regla de oro de los bloques en Lili Code:**
+> Cada bloque que abres (`si`, `repetir`, `mientras`, `procedimiento` o `función`) es como una caja que siempre se cierra con la palabra **`fin`**.
+> Los espacios al inicio de cada línea (sangría) son opcionales, aunque dejar 2 espacios ayuda a leer mejor tu código.
+
+### Variables (¡aceptan `ñ` y tildes!)
+Una variable es una cajita con nombre donde guardas un dato:
+```text
+nombre = "Valentina"
+año = 2026
+edad = 12
+mostrar "Hola " + nombre + ", tienes " + edad + " años."
+```
+
+### Guardar (`=`) vs Comparar (`==`)
+- Un solo igual **`=`** sirve para **guardar** un dato: `vidas = 3`
+- Dos iguales **`==`** sirven para **preguntar si son iguales**: `si vidas == 0`
+
+```text
+edad = a_numero(preguntar "¿Cuántos años tienes?")
+
+si edad >= 12 y edad <= 17
+  mostrar "¡Puedes participar en el torneo juvenil!"
+sino
+  mostrar "¡Te esperamos en otra categoría!"
+fin
+```
+*(Consejo: `preguntar` siempre entrega texto. Si vas a sumar o comparar números, envuélvelo con `a_numero(...)`).*
+
+### ¿Cuál es la diferencia entre `procedimiento` y `función`?
+*(Nota: puedes escribir `funcion` o `función`, ambas funcionan igual).*
+
+- Un **`procedimiento`** **hace algo** (dibuja una figura, muestra un cartel, guarda un dato), pero no entrega un resultado matemático:
+  ```text
+  procedimiento cuadrado(lado)
+    repetir 4 veces
+      avanzar lado
+      girar_derecha 90
+    fin
+  fin
+
+  cuadrado(80)
+  ```
+- Una **`función`** **calcula y devuelve** un resultado usando `devolver`:
+  ```text
+  función area_rectangulo(base, altura)
+    devolver base * altura
+  fin
+
+  mostrar "El área es: " + area_rectangulo(10, 5)
+  ```
+
+### Dibujar en el Lienzo con Lili
+**Lili** (nuestra perrita guía, inspirada en la clásica tortuga de Logo) empieza en el centro del lienzo `(x: 0, y: 0)` mirando hacia la derecha (`0°`):
+- `avanzar 100` / `retroceder 50`
+- `girar_derecha 90` / `girar_izquierda 60`
+- `saltar 80` *(salta hacia adelante sin trazar línea y deja su huella `🐾`)*
+- `ladrar "¡Hola!"` *(o simplemente `ladrar`, muestra un globo de diálogo sobre Lili)*
+- `color "rojo"` *(acepta `"rojo"`, `"azul"`, `"verde"`, `"amarillo"`, `"naranja"`, `"morado"`, `"rosa"`, `"celeste"`, `"dorado"`, `"negro"`, `"gris"` o códigos como `"#ff6600"`)*
+- `grosor_lapiz 3`
+- `levantar_lapiz` y `bajar_lapiz`
+- `ir_a(-100, 50)` y `limpiar_lienzo`
+
+### Guardar datos permanentes en la Base de Datos (`LiliDB`)
+¿Quieres que los récords de tu juego no se borren al terminar? Usa `LiliDB` y observa la pestaña **Base de Datos**:
+```text
+db_guardar("puntajes", "Camila", 250)
+si db_existe("puntajes", "Camila")
+  mostrar "Puntaje de Camila: " + db_obtener("puntajes", "Camila")
+fin
+db_mostrar("puntajes")
+```
+
+### Si aparece un cartel rojo de aviso... ¡tranquilidad!
+Equivocarse al escribir código le pasa todos los días incluso a quienes programan cohetes espaciales. Lili Code te dirá:
+1. **En qué línea está el detalle** (haz clic en el botón para saltar directo ahí).
+2. **Qué ocurrió** explicado en palabras simples.
+3. **Una sugerencia concreta** para resolverlo.
+
+---
+
+## 3. Guía para Docentes
+
+### Propuesta pedagógica
+Cuando los estudiantes pasan directamente de Scratch a Python, JavaScript o C suelen enfrentarse a tres barreras simultáneas:
+1. **Idioma** (`while`, `return`, `function`, mensajes de error en inglés como `SyntaxError: Unexpected token EOF`).
+2. **Puntuación estricta o invisible** (llaves `{}` y `;` en C/JS/PHP, o errores de `IndentationError` y `:` en Python).
+3. **Conceptos abstractos ocultos** (tipado estático vs dinámico, alcance de memoria, funciones `void` vs retorno, persistencia en bases de datos).
+
+**Lili Code separa la dificultad conceptual de la dificultad sintáctica:** el estudiante construye primero el modelo mental en español y luego utiliza el **panel de correspondencia línea a línea** para descubrir cómo esa misma idea se escribe en 4 lenguajes reales de la industria.
+
+### Secuencia didáctica sugerida para el aula (6 sesiones)
+
+| Sesión | Objetivo de aprendizaje | Recurso dentro de Lili Code | Lenguaje puente sugerido a observar |
+| :--- | :--- | :--- | :--- |
+| **1. Entrada, variables y salida** | Comprender variables, tipos básicos y concatenación. | Ejemplos 1 y 2 (*Hola Mundo*, *Preguntar y Decisiones*). | **Python** (`print`, `input`, sin declaración previa). |
+| **2. Ciclos y geometría** | Diferenciar repetición contada (`repetir`) de condicional (`mientras`). | Ejemplos 3 y 4 (*Bucles*, *Dibujo con la Tortuga*). | **JavaScript** (`for (let i = 0; ...)` vs `while`). |
+| **3. Abstracción modular** | Distinguir **procedimiento** (acción) de **función** (cálculo con `devolver`). | Ejemplo 5 y *Proyecto 1: Estudio de Arte Geométrico*. | **C** (`void poligono(...)` vs `double promedio(...)`). |
+| **4. Persistencia de datos** | Entender tablas, claves, valores y operaciones CRUD. | Ejemplo 6 y *Proyecto 2: Registro Veterinario*. | **Python / PHP** (observar las consultas SQL `SELECT` e `INSERT` reales generadas). |
+| **5. Tipado dinámico vs estático** | Comprender por qué C exige tipos fijos y reserva memoria. | Actividad guiada de cambio de tipo (ver abajo). | Comparar pestañas **JavaScript/Python** vs **C**. |
+| **6. Proyecto integrador** | Diseñar un juego o trivia propia con récords en BD y medalla gráfica. | *Proyecto 3 (Adivina el Número)* y *Proyecto 4 (Trivia)*. | Exportar y ejecutar el archivo `.py` o `.js` fuera del navegador. |
+
+### Actividad destacada en clase: ¿Por qué C rechaza cambiar el tipo de una variable?
+Pida a sus estudiantes escribir estas 3 líneas y cambiar entre la pestaña **Python** y la pestaña **C**:
+```text
+dato = 100
+dato = "cien"
+mostrar dato
+```
+- Al presionar **Ejecutar** (JavaScript) y al mirar **Python** o **PHP**, el programa es válido (*tipado dinámico*).
+- Al abrir la pestaña **C**, Lili Code muestra una explicación educativa indicando que en la línea 1 `dato` reservó memoria para un **número** (`double`) y en la línea 2 se intentó guardar un **texto** (`const char*`), sugiriendo crear otra variable o usar `a_texto(100)`. Es una forma visual e inmediata de introducir tipos estáticos sin frustración.
+
+### Equivalencia de Gráficos y Base de Datos en los 4 destinos
+
+| Capacidad | En Lili Code (Navegador) | Python exportado (`.py`) | PHP exportado (`.php`) | C exportado (`.c`) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Ejecución** | En vivo, aislada en **Web Worker** con freno automático ante bucles infinitos. | `python programa.py` | `php programa.php` | `gcc programa.c -o programa -lm` (o `cl /utf-8 programa.c`) |
+| **Tortuga gráfica** | Dibujo animado en `<canvas>` cartesiano. | Ventana gráfica real con biblioteca estándar `turtle`. | Genera archivo vectorial **`dibujo.svg`** + nota explicativa en el código. | Genera archivo vectorial **`dibujo.svg`** con `<math.h>` + nota explicativa. |
+| **Base de datos (`LiliDB`)** | Inspector visual en vivo + persistencia en `localStorage` + importar/exportar JSON. | Base de datos real **`sqlite3`** (`lilidb.sqlite`) con SQL visible. | **`PDO SQLite`** (`lilidb.sqlite`, con respaldo en memoria). | Motor tabular en C estándar persistido en **`lilidb.tsv`** con liberación total de memoria (`free`). |
+
+---
+
+## 4. Referencia Completa del Lenguaje
+
+*(Todas las instrucciones y funciones con tilde aceptan también su forma sin tilde: `función`/`funcion`, `raíz`/`raiz`, `levantar_lápiz`/`levantar_lapiz`, `mayúsculas`/`mayusculas`, `mínimo`/`minimo`, `máximo`/`maximo`).*
+
+- **Entrada / Salida:** `mostrar expr`, `preguntar expr`
+- **Decisiones:** `si cond [entonces]` ... `sino si cond` ... `sino` ... `fin`
+- **Repeticiones:** `repetir N veces` ... `fin`, `mientras cond [hacer]` ... `fin`
+- **Subrutinas:** `procedimiento nombre(p1, p2)` ... `fin`, `función nombre(p1, p2)` ... `devolver expr` ... `fin`
+- **Lógica y comparación:** `y`, `o`, `no`, `verdadero`, `falso`, `==`, `!=`, `<`, `<=`, `>`, `>=`
+- **Aritmética:** `+` (suma o unión de texto), `-`, `*`, `/`, `%` (resto)
+- **Conversión:** `a_numero(x)`, `a_texto(x)`
+- **Matemáticas y azar:** `azar(min, max)` (o `azar(max)`), `redondear(n)`, `raiz(n)`, `potencia(base, exp)`, `absoluto(n)`, `minimo(a, b)`, `maximo(a, b)`
+- **Texto:** `longitud(t)`, `mayusculas(t)`, `minusculas(t)`, `unir(a, b)`, `contiene(texto, subtexto)`
+- **Lienzo de Lili (estilo tortuga):** `avanzar`, `retroceder`, `girar_derecha`, `girar_izquierda`, `saltar`, `ladrar`, `color`, `grosor_lapiz`, `levantar_lapiz`, `bajar_lapiz`, `ir_a(x, y)`, `limpiar_lienzo`
+- **Entorno:** `limpiar_consola`, `esperar(segundos)`
+- **Base de Datos (`LiliDB`):** `db_guardar(tabla, clave, valor)`, `db_obtener(tabla, clave)`, `db_existe(tabla, clave)`, `db_contar(tabla)`, `db_borrar(tabla, clave)`, `db_limpiar(tabla)`, `db_mostrar(tabla)`
+
+---
+
+## 5. Arquitectura del Compilador y Pruebas Automáticas
+
+Lili Code implementa un compilador multi-destino clásico (sin traducciones por búsqueda y reemplazo):
+
+```text
+Código fuente (.lili)
+  └── src/compiler/lexer.js        → Tokens Unicode con línea y columna
+       └── src/compiler/parser.js  → Descenso recursivo → AST + Validación semántica
+            ├── src/compiler/typechecker.js     → Inferencia y verificación estática de tipos (C)
+            ├── src/compiler/generators/js.js   → JavaScript (Display/Node + Web Worker) + SourceMap
+            ├── src/compiler/generators/python.js → Python 3 (turtle + sqlite3) + SourceMap
+            ├── src/compiler/generators/php.js  → PHP 8+ (PDO SQLite + SVG) + SourceMap
+            └── src/compiler/generators/c.js    → ISO C99/C11 (Pool memoria + TSV + SVG) + SourceMap
+```
+
+### Ejecutar pruebas automáticas
+Si tienes Node.js (y opcionalmente Python 3, PHP y un compilador C como GCC, Clang o MSVC) instalados, puedes correr la batería completa de pruebas desde la terminal:
+
+```bash
+npm test
+```
+
+O ejecutar cada suite por separado:
+- `npm run build`: genera el intérprete web autónomo `lili.js` para usar desde cualquier HTML externo o CDN.
+- `node tests/compiler.test.js`: valida el analizador léxico, tildes y `ñ`, sangría opcional, librerías `.lili` e `importar`, mensajes de error pedagógicos con sugerencias, mapa de líneas, verificación estática de tipos para C y el paquete `lili.js`.
+- `node tests/cross-lang.test.js`: compila y ejecuta **los mismos programas** en **JavaScript, Python, PHP y C**, comprobando que la salida en consola coincida exactamente en los cuatro lenguajes y que los archivos gráficos `dibujo.svg` se generen correctamente.
+
+---
+
+## 6. Despliegue en Hosting, Librerías `.lili` y Ejecución Directa desde HTML (`lili.js`)
+
+### A. Subir el Traductor y Reproductor a tu Hosting Web
+Lili Code es 100 % estático (no requiere base de datos en el servidor ni backend):
+1. Sube todo el contenido del proyecto a una carpeta pública de tu hosting (por ejemplo `https://tu-hosting.com/lili/`). El archivo `.htaccess` incluido habilita automáticamente UTF-8 y cabeceras CORS para `.lili` y `lili.js`.
+2. Tus usuarios tendrán disponibles tres puntos de acceso:
+   - **`https://tu-hosting.com/lili/index.html`** → **Traductor e IDE completo**: cargar y guardar archivos `.lili`, adjuntar o editar librerías `.lili` desde el botón **📦 Librerías**, ver traducciones línea a línea a JS/Python/PHP/C y exportar a HTML desde **🌐 Ejecutar en HTML**.
+   - **`https://tu-hosting.com/lili/ejecutar.html`** → **Reproductor limpio**: pantalla de ejecución sin paneles técnicos donde los estudiantes pueden abrir o arrastrar sus archivos `.lili` y librerías (o abrir enlaces directos como `ejecutar.html?src=programa.lili`).
+   - **`https://tu-hosting.com/lili/lili.js`** → **Intérprete JS vía Internet (CDN)** para llamar desde cualquier página HTML.
+
+### B. Sistema de Librerías (`.lili`)
+Puedes reutilizar `procedimiento` y `función` entre proyectos de dos maneras:
+1. **Con la instrucción `importar` al inicio de tu archivo `.lili`:**
+   ```text
+   importar "geometria"
+   importar "matematicas"
+   importar "mi_libreria.lili"
+
+   mostrar "Promedio: " + promedio(60, 70)
+   estrella(100)
+   ```
+   *(Librerías estándar ya incluidas: `geometria`, `matematicas` y `juegos`, disponibles también en la carpeta `libs/`).*
+2. **Adjuntando archivos `.lili`** desde el botón **📦 Librerías** en el traductor, o con el atributo `data-libs="lib1.lili, lib2.lili"` en HTML.
+
+### C. Plantilla HTML Mínima (3 líneas) para que el estudiante solo edite `.lili`
+En la carpeta `plantilla-estudiante/` encontrarás una plantilla lista para entregar en clases:
+- `index.html` (plantilla fija que el estudiante **no necesita abrir ni tocar**):
+  ```html
+  <!DOCTYPE html>
+  <meta charset="UTF-8">
+  <script src="https://tu-hosting.com/lili/lili.js" data-src="programa.lili"></script>
+  ```
+- `programa.lili` (único archivo que el estudiante abre y edita con código 100 % Lili).
+
+`lili.js` construye automáticamente el lienzo gráfico, la consola interactiva para `mostrar`/`preguntar` y los avisos pedagógicos de error. Si el alumno abre `index.html` en un servidor o hosting, ejecuta `programa.lili` al instante; si lo abre con **doble clic local (`file://`)**, ofrece elegir o arrastrar `programa.lili` y habilita el botón **↻ Recargar archivo** para actualizar cambios en un clic mientras edita en Bloc de notas o VS Code.
+
+### D. Incrustar código Lili directo dentro de un HTML personalizado
+También puedes escribir bloques `<script type="text/lili">` (con lienzo y consola propios o automáticos):
+```html
+<canvas id="mi-lienzo" width="400" height="300"></canvas>
+<pre id="mi-consola"></pre>
+
+<script src="https://tu-hosting.com/lili/lili.js"></script>
+<script type="text/lili" src="mi_libreria.lili" data-library></script>
+<script type="text/lili" data-canvas="#mi-lienzo" data-console="#mi-consola">
+  importar "geometria"
+  mostrar "¡Ejecutando Lili directo desde HTML!"
+  color "azul"
+  cuadrado(90)
+</script>
+```
+
+---
+
+## 6. Licencia
+
+Este proyecto es software libre y de código abierto distribuido bajo la **[Licencia MIT](LICENSE)**.

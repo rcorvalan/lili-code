@@ -1,0 +1,15 @@
+# ============================================================================
+# Lili Code — Configuración para Hosting Web (Apache / cPanel / LiteSpeed)
+# Permite llamar a `lili.js` y librerías `.lili` desde cualquier HTML externo.
+# ============================================================================
+
+AddDefaultCharset UTF-8
+AddType text/plain .lili
+AddCharset UTF-8 .lili .js .html .css .json
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|lili|json)$">
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "GET, OPTIONS"
+  </FilesMatch>
+</IfModule>

@@ -1,0 +1,418 @@
+/**
+ * ============================================================================
+ * LILI CODE — Pruebas Automáticas Cruzadas Multi-Lenguaje (cross-lang.test.js)
+ * ============================================================================
+ * Ejecuta exactamente LOS MISMOS programas de Lili Code en cada lenguaje
+ * destino habilitado (JavaScript, Python, PHP y C) pasando las mismas entradas
+ * por stdin y verificando que la salida estándar (stdout) coincida al 100%.
+ * ============================================================================
+ */
+'use strict';
+
+const assert = require('assert');
+const { execFileSync, spawnSync } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const { compilar } = require('../src/compiler/index.js');
+
+/**
+ * Batería de programas representativos que cubren todas las características:
+ *  - Variables con tildes y ñ, operaciones aritméticas y precedencia
+ *  - Condicionales (si / sino si / sino), operadores y / o / no, verdadero / falso
+ *  - Bucles (repetir N veces y mientras)
+ *  - Funciones y procedimientos propios + biblioteca estándar (texto y matemática)
+ *  - Entrada interactiva con preguntar + conversión a_numero / a_texto
+ *  - Motor de Base de Datos LiliDB (guardar, obtener, existe, contar, borrar, mostrar)
+ *  - Dibujo tipo tortuga combinado con lógica y salida en consola
+ */
+const CASOS_CRUZADOS = [
+  {
+    nombre: '1. Variables con ñ/tildes, aritmética y concatenación',
+    stdin: '',
+    codigo: `
+nombre = "Lucía"
+año = 2026
+edad_niña = 12
+doble = (edad_niña + 3) * 2
+division = 15 / 2
+activo = verdadero
+
+mostrar "Hola " + nombre
+mostrar "Año: " + año + ", Doble: " + doble
+mostrar "División exacta: " + division
+mostrar "Activo: " + activo + ", Negado: " + (no activo)
+`
+  },
+  {
+    nombre: '2. Condicionales (si / sino si / sino) y lógica booleana (y, o, no)',
+    stdin: '',
+    codigo: `
+función clasificar_puntaje(puntos, bono)
+  si puntos >= 90 y bono
+    devolver "Oro Especial"
+  sino si puntos >= 75 o bono
+    devolver "Plata"
+  sino
+    devolver "Bronce"
+  fin
+fin
+
+mostrar clasificar_puntaje(95, verdadero)
+mostrar clasificar_puntaje(60, verdadero)
+mostrar clasificar_puntaje(80, falso)
+mostrar clasificar_puntaje(40, falso)
+`
+  },
+  {
+    nombre: '3. Bucles (repetir N veces y mientras) + matemáticas preestablecidas',
+    stdin: '',
+    codigo: `
+suma = 0
+n = 1
+repetir 5 veces
+  suma = suma + potencia(n, 2)
+  n = n + 1
+fin
+mostrar "Suma cuadrados: " + suma
+mostrar "Raíz de 81: " + raiz(81)
+mostrar "Redondear 6.7: " + redondear(6.7)
+mostrar "Absoluto -42: " + absoluto(-42)
+mostrar "Min y Max: " + minimo(18, 9) + " / " + maximo(18, 9)
+
+contador = 4
+texto_serie = ""
+mientras contador > 0
+  texto_serie = unir(texto_serie, a_texto(contador) + "-")
+  contador = contador - 1
+fin
+mostrar "Serie: " + texto_serie
+`
+  },
+  {
+    nombre: '4. Preguntar (stdin), funciones de texto y procedimientos propios',
+    stdin: 'Martín\n13\nMARTE\n',
+    codigo: `
+procedimiento encabezado(texto)
+  mostrar "[" + mayusculas(texto) + "]"
+fin
+
+encabezado("ficha escolar")
+alumno = preguntar "Nombre:"
+edad = a_numero(preguntar "Edad:")
+planeta = minusculas(preguntar "Planeta:")
+
+mostrar "Alumno: " + alumno + " (largo " + longitud(alumno) + ")"
+mostrar "Edad el próximo año: " + (edad + 1)
+mostrar "Acertó planeta: " + (planeta == "marte")
+mostrar "Contiene mar: " + contiene(planeta, "mar")
+`
+  },
+  {
+    nombre: '5. Motor de Base de Datos LiliDB completo (CRUD + db_mostrar)',
+    stdin: '',
+    codigo: `
+procedimiento registrar(clave, puntos)
+  db_guardar("ranking", clave, puntos)
+fin
+
+db_limpiar("ranking")
+registrar("Sofi", 120)
+registrar("Diego", 95)
+registrar("Camila", 150)
+
+mostrar "Conteo inicial: " + db_contar("ranking")
+mostrar "Existe Diego: " + db_existe("ranking", "Diego")
+mostrar "Puntos Camila: " + db_obtener("ranking", "Camila")
+
+db_borrar("ranking", "Diego")
+db_guardar("ranking", "Sofi", 135)
+
+mostrar "Existe Diego tras borrar: " + db_existe("ranking", "Diego")
+mostrar "Conteo final: " + db_contar("ranking")
+db_mostrar("ranking")
+`
+  },
+  {
+    nombre: '6. Proyecto Tortuga + Procedimientos parametrizados',
+    stdin: '',
+    codigo: `
+procedimiento figura(lados, largo, tono)
+  color tono
+  angulo = 360 / lados
+  repetir lados veces
+    avanzar largo
+    girar_derecha angulo
+  fin
+fin
+
+limpiar_lienzo
+grosor_lapiz 2
+levantar_lapiz
+ir_a(-50, 20)
+bajar_lapiz
+figura(4, 60, "rojo")
+saltar 40
+ladrar
+figura(3, 50, "azul")
+ladrar "¡Guau desde Lili!"
+mostrar "Dibujo completado sin errores"
+`
+  },
+  {
+    nombre: '7. Alcance de variables en bloques si/bucles, globales en procedimientos y nombres reservados',
+    stdin: '',
+    codigo: `
+puntos = 10
+turtle = 5
+final = 3
+
+procedimiento aplicar_bono(extra)
+  puntos = puntos + extra + turtle
+fin
+
+función duplicar_local(puntos)
+  si puntos > 0
+    parcial = puntos * 2
+  sino
+    parcial = 0
+  fin
+  devolver parcial
+fin
+
+si puntos >= 10
+  estado = "Clasificado"
+sino
+  estado = "Pendiente"
+fin
+
+aplicar_bono(final)
+mostrar "Estado: " + estado
+mostrar "Puntos globales: " + puntos
+mostrar "Local sin pisar global: " + duplicar_local(4) + " / " + puntos
+`
+  },
+  {
+    nombre: '8. Sistema de Librerías .lili (estándar + librería personalizada adjunta)',
+    stdin: '',
+    libraries: [
+      {
+        name: 'conversiones.lili',
+        code: `
+función celsius_a_fahrenheit(c)
+  devolver (c * 9 / 5) + 32
+fin
+`,
+        enabled: true,
+        autoInclude: true
+      }
+    ],
+    codigo: `
+importar "matematicas"
+
+mostrar "Hipotenusa 3-4: " + hipotenusa(3, 4)
+mostrar "Promedio 50-70: " + promedio(50, 70)
+mostrar "Es par 14: " + es_par(14)
+mostrar "25 C en F: " + celsius_a_fahrenheit(25)
+`
+  }
+];
+
+/**
+ * Localiza el compilador MSVC `cl.exe` y el script `VsDevCmd.bat`/`vcvars64.bat` si existen en Windows,
+ * o `gcc`/`clang` si están en PATH.
+ */
+function detectarCompiladorC() {
+  for (const bin of ['gcc', 'clang']) {
+    const res = spawnSync(process.platform === 'win32' ? 'where.exe' : 'which', [bin], { encoding: 'utf8' });
+    if (res.status === 0 && res.stdout.trim()) {
+      return { kind: bin, path: res.stdout.trim().split(/\r?\n/)[0] };
+    }
+  }
+
+  if (process.platform === 'win32') {
+    const vswhere = path.join(
+      process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)',
+      'Microsoft Visual Studio',
+      'Installer',
+      'vswhere.exe'
+    );
+    if (fs.existsSync(vswhere)) {
+      const res = spawnSync(vswhere, [
+        '-latest', '-products', '*',
+        '-requires', 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64',
+        '-property', 'installationPath'
+      ], { encoding: 'utf8' });
+      if (res.status === 0 && res.stdout.trim()) {
+        const installDir = res.stdout.trim().split(/\r?\n/)[0];
+        const vcvars = path.join(installDir, 'VC', 'Auxiliary', 'Build', 'vcvars64.bat');
+        if (fs.existsSync(vcvars)) {
+          return { kind: 'msvc', vcvars };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function ejecutarTarget(lang, code, stdinText, workDir, cCompiler) {
+  const baseEnv = {
+    ...process.env,
+    LILI_HEADLESS: '1',
+    LILIDB_PATH: path.join(workDir, 'db_js.json'),
+    LILIDB_PYTHON_PATH: path.join(workDir, 'db_py.sqlite'),
+    LILIDB_PHP_PATH: path.join(workDir, 'db_php.sqlite'),
+    LILIDB_C_PATH: path.join(workDir, 'db_c.tsv'),
+    PYTHONIOENCODING: 'utf-8'
+  };
+
+  if (lang === 'js') {
+    const file = path.join(workDir, 'prog.js');
+    fs.writeFileSync(file, code, 'utf8');
+    const r = spawnSync(process.execPath, [file], {
+      cwd: workDir,
+      input: stdinText,
+      env: baseEnv,
+      encoding: 'utf8'
+    });
+    if (r.status !== 0) throw new Error(`JS falló:\n${r.stderr}`);
+    return r.stdout.replace(/\r\n/g, '\n').trim();
+  }
+
+  if (lang === 'python') {
+    const file = path.join(workDir, 'prog.py');
+    fs.writeFileSync(file, code, 'utf8');
+    const r = spawnSync('python', [file], {
+      cwd: workDir,
+      input: stdinText,
+      env: baseEnv,
+      encoding: 'utf8'
+    });
+    if (r.status !== 0) throw new Error(`Python falló:\n${r.stderr}`);
+    return r.stdout.replace(/\r\n/g, '\n').trim();
+  }
+
+  if (lang === 'php') {
+    const file = path.join(workDir, 'prog.php');
+    fs.writeFileSync(file, code, 'utf8');
+    const r = spawnSync('php', [file], {
+      cwd: workDir,
+      input: stdinText,
+      env: baseEnv,
+      encoding: 'utf8'
+    });
+    if (r.status !== 0) throw new Error(`PHP falló:\n${r.stderr}\n${r.stdout}`);
+    return r.stdout.replace(/\r\n/g, '\n').trim();
+  }
+
+  if (lang === 'c') {
+    const cFile = path.join(workDir, 'prog.c');
+    const exeFile = path.join(workDir, process.platform === 'win32' ? 'prog.exe' : 'prog_c');
+    fs.writeFileSync(cFile, code, 'utf8');
+
+    if (!cCompiler) {
+      throw new Error('No se encontró compilador C en el sistema para ejecutar binario C.');
+    }
+
+    if (cCompiler.kind === 'msvc') {
+      const batFile = path.join(workDir, 'build_c.bat');
+      fs.writeFileSync(
+        batFile,
+        `@echo off\r\ncall "${cCompiler.vcvars}" >nul\r\ncl.exe /nologo /utf-8 /W3 "${cFile}" /Fe:"${exeFile}"\r\n`,
+        'utf8'
+      );
+      const build = spawnSync('cmd.exe', ['/c', batFile], { cwd: workDir, encoding: 'utf8' });
+      if (build.status !== 0 || !fs.existsSync(exeFile)) {
+        throw new Error(`Compilación C (MSVC) falló:\n${build.stdout}\n${build.stderr}`);
+      }
+    } else {
+      const args = [cFile, '-o', exeFile, '-lm'];
+      const build = spawnSync(cCompiler.path, args, { cwd: workDir, encoding: 'utf8' });
+      if (build.status !== 0) {
+        throw new Error(`Compilación C (${cCompiler.kind}) falló:\n${build.stderr}`);
+      }
+    }
+
+    const run = spawnSync(exeFile, [], {
+      cwd: workDir,
+      input: stdinText,
+      env: baseEnv,
+      encoding: 'utf8'
+    });
+    if (run.status !== 0) {
+      throw new Error(`Ejecución de binario C falló (código ${run.status}):\n${run.stderr}`);
+    }
+    return run.stdout.replace(/\r\n/g, '\n').trim();
+  }
+
+  throw new Error(`Lenguaje no soportado en test runner: ${lang}`);
+}
+
+// Determinar qué generadores están actualmente activos en el compilador
+const muestra = compilar('mostrar "ok"');
+assert.strictEqual(muestra.ok, true);
+const lenguajesActivos = Object.keys(muestra.targets);
+const cCompiler = lenguajesActivos.includes('c') ? detectarCompiladorC() : null;
+
+console.log(`\n=== PRUEBAS CRUZADAS MULTI-LENGUAJE (${lenguajesActivos.map(l => l.toUpperCase()).join(' vs ')}) ===`);
+if (lenguajesActivos.includes('c')) {
+  console.log(`Compilador C detectado: ${cCompiler ? cCompiler.kind.toUpperCase() : 'NINGUNO'}\n`);
+} else {
+  console.log('');
+}
+
+let passed = 0;
+let failed = 0;
+
+for (const caso of CASOS_CRUZADOS) {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lili-cross-'));
+  try {
+    const res = compilar(caso.codigo, { libraries: caso.libraries || [] });
+    assert.strictEqual(res.ok, true, res.error ? res.error.formatPlain() : '');
+
+    const salidas = {};
+    for (const lang of lenguajesActivos) {
+      const target = res.targets[lang];
+      if (target.error) {
+        throw new Error(`Generador ${lang} reportó error: ${target.error.formatPlain()}`);
+      }
+      salidas[lang] = ejecutarTarget(lang, target.code, caso.stdin, tmpDir, cCompiler);
+    }
+
+    const baseOut = salidas.js;
+    for (const lang of lenguajesActivos) {
+      if (lang === 'js') continue;
+      assert.strictEqual(
+        salidas[lang],
+        baseOut,
+        `Diferencia entre JS y ${lang.toUpperCase()} en "${caso.nombre}":\n--- JS ---\n${baseOut}\n--- ${lang.toUpperCase()} ---\n${salidas[lang]}`
+      );
+    }
+
+    // Si PHP o C corrieron el caso de Tortuga, verificar que hayan generado un archivo dibujo.svg válido
+    if (caso.nombre.includes('Tortuga')) {
+      if (lenguajesActivos.includes('php')) {
+        const svgPhp = path.join(tmpDir, 'dibujo_php.svg');
+        const svgDefault = path.join(tmpDir, 'dibujo.svg');
+        assert.ok(fs.existsSync(svgPhp) || fs.existsSync(svgDefault), 'PHP debe generar archivo SVG de tortuga');
+      }
+      if (lenguajesActivos.includes('c')) {
+        const svgDefault = path.join(tmpDir, 'dibujo.svg');
+        assert.ok(fs.existsSync(svgDefault), 'C debe generar archivo dibujo.svg de tortuga');
+      }
+    }
+
+    passed++;
+    console.log(`  ✓ ${caso.nombre} -> Salida idéntica en [${lenguajesActivos.join(', ')}]`);
+  } catch (err) {
+    failed++;
+    console.error(`  ✖ ${caso.nombre}`);
+    console.error(`    ${err.message}`);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
+
+console.log(`\nResultado Pruebas Cruzadas: ${passed}/${CASOS_CRUZADOS.length} aprobadas, ${failed} fallidas.\n`);
+if (failed > 0) process.exit(1);

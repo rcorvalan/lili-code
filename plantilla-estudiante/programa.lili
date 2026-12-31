@@ -1,0 +1,20 @@
+// ============================================================================
+// Mi Programa en Lili Code (programa.lili)
+// ¡Solo necesitas editar este archivo!
+// ============================================================================
+
+importar "geometria"
+importar "matematicas"
+
+mostrar "¡Hola desde un archivo .lili puro!"
+mostrar "El promedio entre 60 y 70 es: " + promedio(60, 70)
+
+limpiar_lienzo
+grosor_lapiz 3
+color "azul"
+estrella(110)
+
+saltar 90
+color "rojo"
+cuadrado(60)
+ladrar "¡Listo!"

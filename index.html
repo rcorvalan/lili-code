@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lili Code — Lenguaje Educativo en Español</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Barra superior de herramientas -->
+  <header class="topbar">
+    <div class="brand">
+      <div id="liliBrandMascot" class="brand-logo lili-mascot" data-mood="happy" title="Lili — Tu compañera de programación">
+        <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+          <!-- Orejas caídas cálidas -->
+          <ellipse cx="10" cy="24" rx="5.5" ry="10.5" transform="rotate(14 10 24)" fill="#b45309" />
+          <ellipse cx="38" cy="24" rx="5.5" ry="10.5" transform="rotate(-14 38 24)" fill="#b45309" />
+          <!-- Collar -->
+          <rect x="15" y="36" width="18" height="5" rx="2.5" fill="#4f46e5" />
+          <circle cx="24" cy="41.5" r="2.6" fill="#facc15" />
+          <!-- Cabeza -->
+          <circle cx="24" cy="23" r="14.5" fill="#fbbf24" stroke="#92400e" stroke-width="1.6" />
+          <!-- Mancha clara del hocico -->
+          <ellipse cx="24" cy="27.5" rx="8.5" ry="6.2" fill="#fef3c7" />
+          <!-- Ojos expresivos -->
+          <circle class="lili-eye-l" cx="18.5" cy="20.5" r="2.3" fill="#0f172a" />
+          <circle class="lili-eye-r" cx="29.5" cy="20.5" r="2.3" fill="#0f172a" />
+          <circle cx="17.8" cy="19.8" r="0.8" fill="#ffffff" />
+          <circle cx="28.8" cy="19.8" r="0.8" fill="#ffffff" />
+          <!-- Nariz y sonrisa -->
+          <ellipse cx="24" cy="25.5" rx="3.1" ry="2.2" fill="#1e293b" />
+          <path class="lili-mouth-happy" d="M20.5 29.2 Q24 32.2 27.5 29.2" fill="none" stroke="#78350f" stroke-width="1.7" stroke-linecap="round" />
+          <circle class="lili-mouth-curious" cx="24" cy="30.2" r="1.7" fill="#78350f" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title-row">
+          <h1 class="brand-title">Lili Code</h1>
+          <span id="liliMoodPill" class="lili-mood-pill" data-mood="happy">🐾 Lili lista</span>
+        </div>
+        <p class="brand-subtitle">Aprende a programar con Lili • Puente a JavaScript, Python, PHP y C</p>
+      </div>
+    </div>
+
+    <div class="toolbar-actions">
+      <button id="btnRun" type="button" class="btn btn-run" title="Ejecutar programa (Ctrl+Enter)">▶ Ejecutar</button>
+      <button id="btnStop" type="button" class="btn btn-stop" disabled title="Detener ejecución inmediata">■ Detener</button>
+      <button id="btnExamples" type="button" class="btn btn-primary">★ Ejemplos y Proyectos</button>
+      <button id="btnLibs" type="button" class="btn" title="Adjuntar o administrar librerías .lili">
+        📦 Librerías <span id="libsCountPill" class="count-pill">0</span>
+      </button>
+      <button id="btnExportHtml" type="button" class="btn" title="Ejecutar desde HTML, descargar plantilla mínima o App HTML">🌐 Ejecutar en HTML</button>
+      <button id="btnDocs" type="button" class="btn">? Guía</button>
+      <button id="btnSave" type="button" class="btn" title="Descargar tu programa en un archivo .lili">Guardar .lili</button>
+      <button id="btnOpen" type="button" class="btn" title="Cargar un archivo .lili desde tu dispositivo">Abrir .lili</button>
+      <input id="fileOpenInput" type="file" accept=".lili,.txt" hidden />
+      <input id="libFileOpenInput" type="file" accept=".lili,.txt" multiple hidden />
+    </div>
+  </header>
+
+  <!-- Selector de vista para pantallas pequeñas (Celular / Tablet vertical) -->
+  <nav class="mobile-nav" aria-label="Vistas en pantalla móvil">
+    <button type="button" class="mobile-nav-btn active" data-mview="editor">1. Código</button>
+    <button type="button" class="mobile-nav-btn" data-mview="ejecucion">2. Lienzo y Consola</button>
+    <button type="button" class="mobile-nav-btn" data-mview="traduccion">3. Traducciones</button>
+  </nav>
+
+  <!-- Área de trabajo principal -->
+  <main id="workspace" class="workspace" data-mobile-view="editor">
+
+    <!-- COLUMNA IZQUIERDA: Editor en español + Mensajes pedagógicos -->
+    <section class="col-editor" aria-label="Editor de Lili Code">
+      <div class="panel panel-editor">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span id="currentFileLabel">programa.lili</span>
+            <span id="cursorPosBadge" class="badge">Línea 1</span>
+          </div>
+          <span style="font-size: 0.76rem; color: #64748b;">Sangría opcional • Bloques cerrados con <strong>fin</strong></span>
+        </div>
+
+        <!-- Atajos didácticos para insertar estructuras -->
+        <div id="quickSnippets" class="quick-snippets" aria-label="Insertar bloque rápido">
+          <button type="button" class="snippet-chip" data-snippet='importar "geometria"'>importar</button>
+          <button type="button" class="snippet-chip" data-snippet='mostrar "Hola"'>mostrar</button>
+          <button type="button" class="snippet-chip" data-snippet='si condicion\n  \nfin'>si...fin</button>
+          <button type="button" class="snippet-chip" data-snippet='repetir 4 veces\n  \nfin'>repetir...fin</button>
+          <button type="button" class="snippet-chip" data-snippet='mientras condicion\n  \nfin'>mientras...fin</button>
+          <button type="button" class="snippet-chip" data-snippet='procedimiento mi_accion()\n  \nfin'>procedimiento</button>
+          <button type="button" class="snippet-chip" data-snippet='función calcular(x)\n  devolver x * 2\nfin'>función</button>
+          <button type="button" class="snippet-chip" data-snippet='avanzar 80\ngirar_derecha 90'>avanzar/girar</button>
+          <button type="button" class="snippet-chip" data-snippet='ladrar "¡Hola!"'>ladrar</button>
+          <button type="button" class="snippet-chip" data-snippet='db_guardar("tabla", "clave", "valor")'>db_guardar</button>
+        </div>
+
+        <div class="editor-container">
+          <div id="editorGutter" class="editor-gutter" aria-hidden="true"></div>
+          <div class="editor-backdrop-wrap">
+            <div id="editorHighlights" class="editor-highlights" aria-hidden="true"></div>
+            <textarea
+              id="codeEditor"
+              class="code-textarea"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              autocorrect="off"
+              aria-label="Editor de código en español"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Tarjeta educativa de errores con la voz amigable de Lili (oculta cuando el código es válido) -->
+        <div id="errorCard" class="error-card hidden" role="alert">
+          <div class="error-header">
+            <div class="error-title-wrap">
+              <span class="error-lili-avatar" aria-hidden="true">
+                <svg viewBox="0 0 36 36" width="24" height="24">
+                  <g transform="rotate(-10 18 18)">
+                    <ellipse cx="7.5" cy="18" rx="4" ry="7.5" transform="rotate(14 7.5 18)" fill="#b45309" />
+                    <ellipse cx="28.5" cy="18" rx="4" ry="7.5" transform="rotate(-14 28.5 18)" fill="#b45309" />
+                    <circle cx="18" cy="17.5" r="10.5" fill="#fbbf24" stroke="#92400e" stroke-width="1.4" />
+                    <ellipse cx="18" cy="21" rx="6" ry="4.3" fill="#fef3c7" />
+                    <circle cx="14" cy="15.5" r="1.7" fill="#0f172a" />
+                    <circle cx="22" cy="15.5" r="1.7" fill="#0f172a" />
+                    <ellipse cx="18" cy="19.3" rx="2.3" ry="1.6" fill="#1e293b" />
+                    <circle cx="18" cy="23" r="1.3" fill="#78350f" />
+                  </g>
+                </svg>
+              </span>
+              <span id="errorTitle" class="error-title"></span>
+            </div>
+            <span id="errorLineBadge" class="error-badge" title="Saltar a la línea"></span>
+          </div>
+          <div id="errorDetail" class="error-detail"></div>
+          <div id="errorSnippet" class="error-code-snippet hidden"></div>
+          <div id="errorSuggestion" class="error-suggestion"></div>
+          <div id="errorTip" class="error-tip hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMNA DERECHA: Lienzo + Consola/Base de Datos + Pestañas de Traducción -->
+    <section class="col-right">
+
+      <!-- Parte superior: Lienzo Tortuga y Consola / Base de Datos -->
+      <div class="stage-top">
+
+        <!-- Panel Lienzo -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">🐾 Lienzo de Lili</div>
+            <div style="display: flex; gap: 5px;">
+              <button id="btnToggleGrid" type="button" class="btn btn-sm">Cuadrícula: Sí</button>
+              <button id="btnClearCanvas" type="button" class="btn btn-sm">Limpiar</button>
+            </div>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="turtleCanvas"></canvas>
+            <div id="turtleCoords" class="canvas-coords">x: 0, y: 0 | 0°</div>
+          </div>
+        </div>
+
+        <!-- Panel Consola Interactiva y Base de Datos LiliDB -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="tabs-bar" role="tablist">
+              <button id="tabConsoleBtn" type="button" class="tab-btn active">Consola</button>
+              <button id="tabDbBtn" type="button" class="tab-btn">
+                Base de Datos <span id="dbCountPill" class="count-pill">0</span>
+              </button>
+            </div>
+            <button id="btnClearConsole" type="button" class="btn btn-sm">Borrar consola</button>
+          </div>
+
+          <!-- Vista Consola -->
+          <div id="consoleView" class="console-view">
+            <div id="consoleOutput" class="console-output" aria-live="polite"></div>
+            <div id="consoleAskBar" class="console-ask-bar hidden">
+              <span id="askPromptLabel" class="ask-prompt-label">Pregunta:</span>
+              <input id="askInput" type="text" class="ask-input" placeholder="Escribe aquí y presiona Enter..." />
+              <button id="btnSendAsk" type="button" class="btn btn-primary btn-sm">Enviar</button>
+            </div>
+          </div>
+
+          <!-- Vista Inspector Base de Datos LiliDB -->
+          <div id="dbView" class="db-view hidden">
+            <div class="db-toolbar">
+              <select id="dbTableSelect" class="db-select" aria-label="Tabla activa"></select>
+              <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+                <button id="btnDbNewTable" type="button" class="btn btn-sm">+ Tabla</button>
+                <button id="btnDbExport" type="button" class="btn btn-sm" title="Descargar base de datos como JSON">Exportar</button>
+                <button id="btnDbImport" type="button" class="btn btn-sm" title="Cargar base de datos JSON">Importar</button>
+                <button id="btnDbClearAll" type="button" class="btn btn-sm">Vaciar</button>
+                <input id="dbImportInput" type="file" accept=".json" hidden />
+              </div>
+            </div>
+
+            <div class="db-add-form">
+              <input id="dbKeyInput" type="text" class="db-input" placeholder="Clave (ej. Ana)" />
+              <input id="dbValInput" type="text" class="db-input" placeholder="Valor (ej. 150)" />
+              <button id="btnDbAddRow" type="button" class="btn btn-primary btn-sm">Guardar dato</button>
+            </div>
+
+            <div id="dbRowsContainer"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Parte inferior: Traducción en vivo a Lenguajes Reales -->
+      <div class="panel panel-translations">
+        <div class="panel-header">
+          <div id="langTabs" class="tabs-bar" role="tablist" aria-label="Lenguajes traducidos">
+            <button type="button" class="tab-btn active" data-lang="js">JavaScript</button>
+            <button type="button" class="tab-btn" data-lang="python">Python</button>
+            <button type="button" class="tab-btn" data-lang="php">PHP</button>
+            <button type="button" class="tab-btn" data-lang="c">C</button>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button id="btnCopyTarget" type="button" class="btn btn-sm">Copiar</button>
+            <button id="btnDownloadTarget" type="button" class="btn btn-sm">Exportar código</button>
+          </div>
+        </div>
+
+        <div id="targetNoteBanner" class="target-note-banner"></div>
+
+        <div class="mapping-hint">
+          <span id="mappingInfoText">Haz clic en cualquier línea en español (o aquí abajo) para ver su equivalencia.</span>
+        </div>
+
+        <div id="translatedCode" class="translated-code-container"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Modal: Catálogo de Ejemplos y Proyectos de Aula -->
+  <div id="examplesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="examplesModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="examplesModalTitle" class="modal-title">Ejemplos Paso a Paso y Proyectos de Aula</h3>
+        <button id="btnCloseExamples" type="button" class="btn btn-sm">✕ Cerrar</button>
+      </div>
+      <div id="examplesModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Guía Rápida de Instrucciones para Estudiantes y Docentes -->
+  <div id="docsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="docsModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="docsModalTitle" class="modal-title">Guía Rápida de Lili Code</h3>
+        <button id="btnCloseDocs" type="button" class="btn btn-sm">✕ Cerrar</button>
+      </div>
+      <div id="docsModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Gestor de Librerías (.lili) -->
+  <div id="libsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="libsModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="libsModalTitle" class="modal-title">📦 Librerías de Lili Code (.lili)</h3>
+        <button id="btnCloseLibs" type="button" class="btn btn-sm">✕ Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <div class="lib-help-banner">
+          Puedes usar funciones de una librería escribiendo <code>importar "nombre"</code> al inicio de tu programa, o activando <strong>Adjuntar al proyecto</strong> para que esté disponible automáticamente.
+        </div>
+
+        <div>
+          <div class="lib-section-header">
+            <h4 class="examples-group-title" style="margin:0;">Mis Librerías Adjuntas (.lili)</h4>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button id="btnUploadLib" type="button" class="btn btn-primary btn-sm">+ Cargar archivo .lili</button>
+              <button id="btnCreateLib" type="button" class="btn btn-sm">+ Nueva librería en blanco</button>
+            </div>
+          </div>
+          <div id="customLibsContainer" class="libs-list"></div>
+        </div>
+
+        <div>
+          <h4 class="examples-group-title">Librerías Estándar Incluidas</h4>
+          <div id="stdLibsContainer" class="libs-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Ejecutar desde HTML / Plantilla para Estudiantes / App HTML -->
+  <div id="exportHtmlModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exportHtmlModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="exportHtmlModalTitle" class="modal-title">🌐 Ejecutar directo desde HTML y Modo Estudiante</h3>
+        <button id="btnCloseExportHtml" type="button" class="btn btn-sm">✕ Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <div class="export-option-card">
+          <div class="export-option-head">
+            <span class="badge">Opción 1 • Recomendada para el aula</span>
+            <strong>Plantilla HTML mínima (3 líneas) + Archivo <code>.lili</code> puro</strong>
+          </div>
+          <p class="export-option-desc">
+            El estudiante <strong>solo abre y edita su archivo <code>.lili</code></strong>. El archivo <code>index.html</code> es una plantilla fija de 3 líneas que llama al intérprete <code>lili.js</code> desde tu hosting.
+          </p>
+          <label class="export-field-label" for="cdnUrlInput">URL pública de <code>lili.js</code> en tu hosting:</label>
+          <input id="cdnUrlInput" type="text" class="db-input" style="width:100%;box-sizing:border-box;" />
+          <pre id="minimalHtmlPreview" class="code-preview-box"></pre>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btnDownloadMinimalHtml" type="button" class="btn btn-primary btn-sm">1. Descargar plantilla index.html</button>
+            <button id="btnDownloadPureLili" type="button" class="btn btn-sm">2. Descargar programa.lili</button>
+            <button id="btnCopyMinimalHtml" type="button" class="btn btn-sm">Copiar HTML de 3 líneas</button>
+          </div>
+        </div>
+
+        <div class="export-option-card">
+          <div class="export-option-head">
+            <span class="badge">Opción 2 • Un solo archivo</span>
+            <strong>App Web HTML con el código <code>.lili</code> incrustado</strong>
+          </div>
+          <p class="export-option-desc">
+            Genera un archivo <code>.html</code> listo para abrir o publicar que incluye tu código <code>.lili</code> y tus librerías adjuntas dentro de etiquetas <code>&lt;script type="text/lili"&gt;</code>.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btnDownloadEmbeddedHtml" type="button" class="btn btn-primary btn-sm">Descargar App HTML (con lili.js de tu hosting)</button>
+            <button id="btnOpenPlayerTab" type="button" class="btn btn-sm">▶ Abrir Reproductor Limpio (ejecutar.html)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Carga modular 100% local (compatible con doble clic en index.html sin servidor) -->
+  <script src="src/compiler/errors.js"></script>
+  <script src="src/compiler/tokens.js"></script>
+  <script src="src/compiler/builtins.js"></script>
+  <script src="src/compiler/lexer.js"></script>
+  <script src="src/compiler/ast.js"></script>
+  <script src="src/compiler/parser.js"></script>
+  <script src="src/compiler/emitter.js"></script>
+  <script src="src/compiler/typechecker.js"></script>
+  <script src="src/compiler/generators/js.js"></script>
+  <script src="src/compiler/generators/python.js"></script>
+  <script src="src/compiler/generators/php.js"></script>
+  <script src="src/compiler/generators/c.js"></script>
+  <script src="src/examples/libraries.js"></script>
+  <script src="src/compiler/index.js"></script>
+  <script src="src/runtime/lilidb.js"></script>
+  <script src="src/runtime/turtle-canvas.js"></script>
+  <script src="src/runtime/worker-runner.js"></script>
+  <script src="src/examples/catalog.js"></script>
+  <script src="src/ui/app.js"></script>
+</body>
+</html>

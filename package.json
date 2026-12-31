@@ -1,0 +1,12 @@
+{
+  "name": "lili-code",
+  "version": "1.1.0",
+  "description": "Lenguaje de programación educativo en español con compilador a JavaScript, Python, PHP y C, sistema de librerías .lili, intérprete web embebible lili.js, gráficos de Lili y base de datos LiliDB.",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build-lili-bundle.js",
+    "test": "node scripts/build-lili-bundle.js && node tests/compiler.test.js && node tests/cross-lang.test.js",
+    "test:unit": "node tests/compiler.test.js",
+    "test:cross": "node tests/cross-lang.test.js"
+  }
+}

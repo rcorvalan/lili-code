@@ -1,0 +1,28 @@
+// ============================================================================
+// Librería Estándar de Lili Code: matematicas.lili
+// Uso: importar "matematicas"
+// ============================================================================
+
+función promedio(a, b)
+  devolver (a * 1 + b * 1) / 2
+fin
+
+función es_par(numero)
+  devolver (numero % 2) == 0
+fin
+
+función es_impar(numero)
+  devolver (numero % 2) != 0
+fin
+
+función limitar(valor, min_val, max_val)
+  devolver minimo(maximo(valor, min_val), max_val)
+fin
+
+función hipotenusa(cateto_a, cateto_b)
+  devolver raiz(potencia(cateto_a, 2) + potencia(cateto_b, 2))
+fin
+
+función porcentaje(parte, total)
+  devolver (parte * 100) / total
+fin

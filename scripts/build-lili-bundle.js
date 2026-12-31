@@ -1,0 +1,61 @@
+/**
+ * ============================================================================
+ * LILI CODE — Empaquetador del Intérprete Web Distribuible (`lili.js`)
+ * ============================================================================
+ * Une en un único archivo autónomo (`lili.js`) el compilador de Lili Code,
+ * las librerías estándar en español, LiliDB, el lienzo gráfico de Lili, el
+ * ejecutor aislado en Web Worker y el cargador automático desde HTML.
+ *
+ * Uso en cualquier hosting / CDN:
+ *   <script src="https://tu-hosting.com/lili.js" data-src="programa.lili"></script>
+ * ============================================================================
+ */
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const ROOT_DIR = path.resolve(__dirname, '..');
+const PKG = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
+
+const FILES_TO_BUNDLE = [
+  'src/compiler/errors.js',
+  'src/compiler/tokens.js',
+  'src/compiler/builtins.js',
+  'src/compiler/lexer.js',
+  'src/compiler/ast.js',
+  'src/compiler/parser.js',
+  'src/compiler/emitter.js',
+  'src/compiler/generators/js.js',
+  'src/examples/libraries.js',
+  'src/compiler/index.js',
+  'src/runtime/lilidb.js',
+  'src/runtime/turtle-canvas.js',
+  'src/runtime/worker-runner.js',
+  'src/runtime/html-embed.js'
+];
+
+const banner = `/*!
+ * Lili Code Runtime Web Embebible v${PKG.version}
+ * Intérprete autónomo en JavaScript para ejecutar archivos y etiquetas .lili directo desde HTML.
+ *
+ * Ejemplo mínimo (3 líneas):
+ *   <!DOCTYPE html>
+ *   <meta charset="UTF-8">
+ *   <script src="https://tu-hosting.com/lili.js" data-src="programa.lili"></script>
+ */
+`;
+
+const chunks = [banner];
+
+for (const rel of FILES_TO_BUNDLE) {
+  const fullPath = path.join(ROOT_DIR, rel);
+  const content = fs.readFileSync(fullPath, 'utf8');
+  chunks.push(`\n/* --- [${rel}] --- */\n` + content.trim() + '\n');
+}
+
+const outputCode = chunks.join('\n');
+const outPath = path.join(ROOT_DIR, 'lili.js');
+fs.writeFileSync(outPath, outputCode, 'utf8');
+
+console.log(`✓ Intérprete web generado en: lili.js (${(Buffer.byteLength(outputCode, 'utf8') / 1024).toFixed(1)} KB)`);

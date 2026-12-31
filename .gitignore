@@ -1,0 +1,21 @@
+# Dependencias
+node_modules/
+
+# Artefactos locales generados al ejecutar código exportado
+lilidb.json
+lilidb.sqlite
+lilidb.sqlite-journal
+lilidb.tsv
+dibujo.svg
+
+# Binarios de compilación C
+*.exe
+*.obj
+*.o
+*.out
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
