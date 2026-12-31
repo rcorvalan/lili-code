@@ -6,8 +6,8 @@
 // febrero de 1962), el astronauta John Glenn pidió que la matemática de la NASA
 // Katherine Johnson verificara los cálculos de la computadora IBM 7090.
 //
-// ¿Por qué este código es 100% real?
-// Aquí NO hay ningún círculo prefabricado: Lili calcula en cada instante la
+// Esta es una simulación didáctica con valores a escala, no el código de la NASA.
+// La física sí es la de Newton. No hay ningún círculo prefabricado: Lili calcula en cada instante la
 // Ley de Gravitación Universal de Newton (F = -mu / r^2) e integra velocidad
 // y posición con el Método Numérico de Euler, haciendo emerger sola la elipse
 // orbital, las leyes de Kepler y el arco de reentrada y amerizaje.

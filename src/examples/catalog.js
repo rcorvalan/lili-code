@@ -6,7 +6,7 @@
  *  1. Ejemplos paso a paso (conceptos individuales).
  *  2. Proyectos completos de aula (integran funciones, procedimientos,
  *     tortuga gráfica y el motor de base de datos LiliDB).
- *  3. Juegos clásicos e hitos históricos reales (Nimatron 1940, OXO/EDSAC 1952,
+ *  3. Juegos clásicos y recreaciones históricas (Nimatron 1940, OXO/EDSAC 1952,
  *     órbita NASA Mercury 1962 y computadora Apolo 11 AGC 1969).
  * ============================================================================
  */
@@ -374,20 +374,21 @@ ladrar "¡Librerías listas!"`
     },
 
     // ========================================================================
-    // NIVEL 3: JUEGOS CLÁSICOS Y CÓDIGO HISTÓRICO REAL (COMPUTACIÓN Y NASA)
+    // NIVEL 3: JUEGOS CLÁSICOS Y RECREACIONES HISTÓRICAS (COMPUTACIÓN Y NASA)
     // ========================================================================
     {
       id: 'clasico-nimatron-1940',
-      group: 'Juegos Clásicos y Código Histórico Real',
-      title: 'Clásico 1 (1940): Nim de los 21 Cerillos — Máquina Nimatron',
+      group: 'Juegos Clásicos y Recreaciones Históricas',
+      title: 'Clásico 1 (1940): Nim de los 21 Cerillos — Inspirado en Nimatron',
       badge: 'Juego 1940',
-      description: 'Uno de los primeros juegos electrónicos de la historia (Edward Condon, 1940). Dibuja los cerillos en vivo y juega con su algoritmo real de módulo 4.',
+      description: 'Versión simplificada inspirada en el Nimatron de Edward Condon (1940). Dibuja los cerillos en vivo y juega con una estrategia de módulo 4.',
       code: `// ============================================================================
-// CLÁSICO HISTÓRICO (1940): NIM DE LOS 21 CERILLOS — MÁQUINA "NIMATRON"
+// CLÁSICO HISTÓRICO (1940): NIM DE LOS 21 CERILLOS — INSPIRADO EN EL "NIMATRON"
 // ============================================================================
 // En 1940, el físico Edward Condon presentó en Nueva York el "Nimatron",
-// una máquina de una tonelada que ganó más de 90.000 partidas usando este
-// mismo algoritmo matemático real de restos de división (módulo 4).
+// una máquina de una tonelada que ganó más de 90.000 partidas de Nim.
+// La original usaba cuatro columnas de siete luces. Esta es una versión
+// simplificada que se resuelve con restos de división (módulo 4).
 //
 // Regla: Hay 21 cerillos. Por turnos toma 1, 2 o 3. ¡Quien tome el último gana!
 // Pista: Mira jugada_nimatron() en Python o C para descubrir cómo vencerla.
@@ -423,7 +424,7 @@ procedimiento dibujar_cerillos(cantidad)
   fin
 fin
 
-// Algoritmo matemático original de Nimatron (1940) / Nimrod (1951):
+// Estrategia ganadora para esta versión del Nim (una sola fila):
 // Busca dejar siempre al rival un múltiplo exacto de 4 (16, 12, 8, 4, 0).
 función jugada_nimatron(restantes)
   resto = (restantes * 1) % 4
@@ -443,7 +444,7 @@ procedimiento sumar_victoria_nim(ganador)
 fin
 
 mostrar "=============================================="
-mostrar "  NIMATRON (1940) — JUEGO DE LOS 21 CERILLOS"
+mostrar "  NIM DE LOS 21 CERILLOS — INSPIRADO EN NIMATRON (1940)"
 mostrar "=============================================="
 mostrar "Regla: Toma 1, 2 o 3 cerillos por turno."
 mostrar "¡Quien se lleve el ÚLTIMO cerillo gana!"
@@ -497,15 +498,16 @@ db_mostrar("marcador_nim")`
     },
     {
       id: 'clasico-oxo-edsac-1952',
-      group: 'Juegos Clásicos y Código Histórico Real',
+      group: 'Juegos Clásicos y Recreaciones Históricas',
       title: 'Clásico 2 (1952): OXO / Tres en Raya Gráfico — Computadora EDSAC',
       badge: 'Juego 1952',
-      description: 'El primer videojuego con pantalla gráfica del mundo (A. S. Douglas, Cambridge, 1952). Usa LiliDB como memoria de 9 celdas y dibuja X y O en el lienzo.',
+      description: 'Recreación de OXO, uno de los primeros videojuegos con gráficos (A. S. Douglas, Cambridge, 1952). Usa LiliDB como memoria de 9 celdas y dibuja X y O en el lienzo.',
       code: `// ============================================================================
-// CLÁSICO HISTÓRICO (1952): "OXO" — EL PRIMER VIDEOJUEGO GRÁFICO DEL MUNDO
+// CLÁSICO HISTÓRICO (1952): "OXO" — UNO DE LOS PRIMEROS VIDEOJUEGOS GRÁFICOS
 // ============================================================================
 // En 1952, Alexander S. Douglas programó "OXO" (Tres en Raya / El Gato) en la
 // computadora de tubos de vacío EDSAC de la Universidad de Cambridge.
+// Esta es una recreación didáctica, no el código original.
 // Aquí LiliDB actúa como las 9 celdas de memoria de EDSAC y el Lienzo de Lili
 // recrea su tubo de rayos catódicos dibujando cada X y cada O en tiempo real.
 
@@ -702,7 +704,7 @@ repetir 9 veces
 fin
 
 mostrar "=================================================="
-mostrar "  OXO (EDSAC, 1952) — PRIMER VIDEOJUEGO GRÁFICO"
+mostrar "  RECREACIÓN DE OXO (EDSAC, 1952)"
 mostrar "=================================================="
 mostrar "Tú juegas con X (rojo) • EDSAC juega con O (azul)"
 mostrar ""
@@ -750,16 +752,16 @@ fin
 
 si no terminado
   mostrar_tablero_consola()
-  mostrar "¡EMPATE PERFECTO! Igual que contra la EDSAC original en Cambridge."
+  mostrar "¡EMPATE PERFECTO! Nadie logró tres en línea."
   ladrar "¡Empate táctico!"
 fin`
     },
     {
       id: 'historia-nasa-mercury-1962',
-      group: 'Juegos Clásicos y Código Histórico Real',
+      group: 'Juegos Clásicos y Recreaciones Históricas',
       title: 'NASA 1 (1962): Órbita de Katherine Johnson — Método de Euler (Mercury)',
       badge: 'NASA 1962',
-      description: 'Ejecución directa: integra paso a paso la Gravedad de Newton como el IBM 7090 de la NASA para trazar la órbita y el amerizaje de la cápsula Friendship 7.',
+      description: 'Modelo simplificado inspirado en la misión Friendship 7: aplica paso a paso la gravedad de Newton para trazar una órbita y su amerizaje.',
       code: `// ============================================================================
 // HISTORIA NASA (1962): ÓRBITA DE KATHERINE JOHNSON — MÉTODO DE EULER
 // ============================================================================
@@ -767,7 +769,8 @@ fin`
 // el astronauta John Glenn pidió que la matemática de la NASA Katherine Johnson
 // verificara las ecuaciones orbitales de la computadora IBM 7090.
 //
-// Aquí NO hay ningún círculo prefabricado: Lili aplica en cada paso la Ley de
+// Esta es una simulación didáctica con valores a escala, no el código de la NASA.
+// No hay ningún círculo prefabricado: Lili aplica en cada paso la Ley de
 // Gravitación de Newton (a = -mu * pos / r^3) con el Método de Euler, haciendo
 // emerger sola la elipse orbital, las leyes de Kepler y la reentrada al mar.
 
@@ -912,19 +915,22 @@ db_mostrar("telemetria_nasa")`
     },
     {
       id: 'historia-nasa-apolo11-1969',
-      group: 'Juegos Clásicos y Código Histórico Real',
+      group: 'Juegos Clásicos y Recreaciones Históricas',
       title: 'NASA 2 (1969): Computadora Apolo 11 (AGC Luminary y Alarma 1202)',
       badge: 'NASA 1969',
-      description: 'Pilota el descenso lunar del Eagle (gravedad 1.62 m/s²) mientras el planificador de prioridades de Margaret Hamilton (MIT) filtra la histórica Alarma 1202.',
+      description: 'Simulación didáctica del descenso del Eagle (gravedad 1.62 m/s²) inspirada en la Alarma 1202 y en el software dirigido por Margaret Hamilton (MIT).',
       code: `// ============================================================================
 // HISTORIA NASA (1969): COMPUTADORA APOLO 11 (AGC LUMINARY) Y ALARMA 1202
 // ============================================================================
-// El 20 de julio de 1969, durante el descenso del módulo lunar "Eagle" (rutina
-// P64 del código fuente "LUMINARY 099" dirigido por Margaret Hamilton en el MIT),
+// El 20 de julio de 1969, durante el descenso del módulo lunar "Eagle" (con el
+// software "LUMINARY 099", dirigido por Margaret Hamilton en el MIT),
 // se disparó la ALARMA 1202: el radar saturó la computadora de solo 4 KB de RAM.
 //
 // El planificador ejecutivo descartó las tareas secundarias del radar y salvó
 // la misión manteniendo activo el motor de descenso. ¡Pilota el alunizaje!
+//
+// Simulación didáctica, no el código original. Aquí la alarma suena cerca de la
+// superficie; en la misión real, la primera ocurrió a unos 10.000 m de altura.
 
 procedimiento dibujar_escenario_lunar()
   limpiar_lienzo

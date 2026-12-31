@@ -1,12 +1,12 @@
 // ============================================================================
-// CLÁSICO HISTÓRICO (1952): "OXO" — EL PRIMER VIDEOJUEGO GRÁFICO DEL MUNDO
+// CLÁSICO HISTÓRICO (1952): "OXO" — UNO DE LOS PRIMEROS VIDEOJUEGOS GRÁFICOS
 // ============================================================================
 // Historia real:
 // En 1952, Alexander S. Douglas programó "OXO" (Tres en Raya / El Gato) en la
 // computadora de tubos de vacío EDSAC de la Universidad de Cambridge.
 // Usaba una pantalla de rayos catódicos de 35x16 puntos y 9 celdas de memoria.
 //
-// En esta transcripción real a Lili Code:
+// En esta recreación didáctica en Lili Code (no es el código original):
 //  - Las 9 celdas de memoria de EDSAC viven en LiliDB (tabla "edsac_oxo").
 //  - El tubo gráfico CRT se dibuja en vivo sobre el Lienzo de Lili.
 //  - La IA evalúa jugadas ganadoras, bloqueos defensivos y casillas clave.
@@ -216,7 +216,7 @@ repetir 9 veces
 fin
 
 mostrar "=================================================="
-mostrar "  OXO (EDSAC, 1952) — PRIMER VIDEOJUEGO GRÁFICO"
+mostrar "  RECREACIÓN DE OXO (EDSAC, 1952)"
 mostrar "=================================================="
 mostrar "Tú juegas con X (rojo) • EDSAC juega con O (azul)"
 mostrar ""
@@ -264,6 +264,6 @@ fin
 
 si no terminado
   mostrar_tablero_consola()
-  mostrar "¡EMPATE PERFECTO! Igual que contra la EDSAC original en Cambridge."
+  mostrar "¡EMPATE PERFECTO! Nadie logró tres en línea."
   ladrar "¡Empate táctico!"
 fin

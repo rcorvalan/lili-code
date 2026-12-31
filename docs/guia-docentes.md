@@ -20,7 +20,7 @@ Cuando los estudiantes pasan directamente de Scratch a Python, JavaScript o C su
 | **4. Persistencia de datos** | Entender tablas, claves, valores y operaciones CRUD. | Ejemplo 6 y *Proyecto 2: Registro Veterinario*. | **Python / PHP** (observar las consultas SQL `SELECT` e `INSERT` reales generadas). |
 | **5. Tipado dinámico vs estático** | Comprender por qué C exige tipos fijos y reserva memoria. | Actividad guiada de cambio de tipo (ver abajo). | Comparar pestañas **JavaScript/Python** vs **C**. |
 | **6. Proyecto integrador** | Diseñar un juego o trivia propia con récords en BD y medalla gráfica. | *Proyecto 3 (Adivina el Número)* y *Proyecto 4 (Trivia)*. | Exportar y ejecutar el archivo `.py` o `.js` fuera del navegador. |
-| **7. Computación histórica y espacial** | Comprobar que los mismos ciclos, funciones y ecuaciones sirven para recrear misiones de la NASA y videojuegos pioneros. | Sección **Juegos Clásicos y Código Histórico Real** (*Nimatron 1940*, *OXO/EDSAC 1952*, *NASA Mercury 1962*, *Apolo 11 AGC 1969*). | **C y Python** (comparar ecuaciones físicas de gravedad, módulo 4 y manejo de prioridades ejecutivas). |
+| **7. Computación histórica y espacial** | Comprobar que los mismos ciclos, funciones y ecuaciones sirven para recrear misiones de la NASA y videojuegos pioneros. | Sección **Juegos Clásicos y Recreaciones Históricas** (*Nimatron 1940*, *OXO/EDSAC 1952*, *NASA Mercury 1962*, *Apolo 11 AGC 1969*). | **C y Python** (comparar ecuaciones físicas de gravedad, módulo 4 y manejo de prioridades ejecutivas). |
 
 ## Curso Completo de Programación en Lenguaje Lili (`curso/` — 10 Módulos + Academia)
 Accesible desde **`Más ▾ → 🎓 Curso de Lili Code`** en el IDE principal (`index.html`) o abriendo [`curso/index.html`](../curso/index.html) en modo reproductor limpio:
@@ -29,7 +29,7 @@ Accesible desde **`Más ▾ → 🎓 Curso de Lili Code`** en el IDE principal (
 - **Librería pedagógica estándar `academia` (`libs/academia.lili`):** Reutilizable con `importar "academia"` para crear cursos, visualizaciones didácticas y evaluaciones en `.lili`.
 
 ## Colección de Recreaciones Históricas (`ejemplos-historicos/`)
-Son versiones didácticas inspiradas en hechos reales, no el código original. En el programa aparecen en la sección *Juegos Clásicos y Código Histórico Real*.
+Son versiones didácticas inspiradas en hechos reales, no el código original. En el programa aparecen en la sección *Juegos Clásicos y Recreaciones Históricas*.
 
 Incluidos tanto en el botón **★ Ejemplos y Proyectos** como en archivos `.lili` independientes listos para abrir o arrastrar al navegador:
 
