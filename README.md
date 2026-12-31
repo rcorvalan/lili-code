@@ -231,13 +231,13 @@ O ejecutar cada suite por separado:
 
 ## 6. Despliegue en Hosting, Librerías `.lili` y Ejecución Directa desde HTML (`lili.js`)
 
-### A. Subir el Traductor y Reproductor a tu Hosting Web
-Lili Code es 100 % estático (no requiere base de datos en el servidor ni backend):
-1. Sube todo el contenido del proyecto a una carpeta pública de tu hosting (por ejemplo `https://tu-hosting.com/lili/`). El archivo `.htaccess` incluido habilita automáticamente UTF-8 y cabeceras CORS para `.lili` y `lili.js`.
-2. Tus usuarios tendrán disponibles tres puntos de acceso:
-   - **`https://tu-hosting.com/lili/index.html`** → **Traductor, Playground Online y PWA Instalable**: vista inicial simple (editor, lienzo y consola) con barra enfocada en el estudiante (`▶ Ejecutar`, `★ Ejemplos`, `Abrir`, `Guardar` y menú `Más ▾`), editor con **resaltado de sintaxis en vivo y autocompletado pedagógico**, enlaces compartibles locales (`#lili=...` comprimido sin servidor), traducciones y base de datos bajo demanda, e instalación como app sin conexión (**PWA** desde el navegador o `Más ▾ → 📲 Instalar aplicación`).
-   - **`https://tu-hosting.com/lili/ejecutar.html`** → **Reproductor limpio**: pantalla de ejecución sin paneles técnicos donde los estudiantes pueden abrir o arrastrar sus archivos `.lili` y librerías (o abrir enlaces directos como `ejecutar.html?src=programa.lili` o `ejecutar.html#lili=...`).
-   - **`https://tu-hosting.com/lili/lili.js`** → **Intérprete JS vía Internet (CDN)** para llamar desde cualquier página HTML.
+### A. Sitio Publicado en GitHub Pages (o tu propio Hosting Web)
+Lili Code es 100 % estático (no requiere base de datos en el servidor ni backend) y está publicado oficialmente en **`https://rcorvalan.github.io/lili-code/`** (también puedes subir todo el contenido del proyecto a cualquier carpeta pública de tu propio hosting; el archivo `.htaccess` incluido habilita automáticamente UTF-8 y cabeceras CORS para `.lili` y `lili.js` en servidores Apache).
+
+Tienes disponibles tres puntos de acceso públicos:
+- **`https://rcorvalan.github.io/lili-code/`** (`index.html`) → **Traductor, Playground Online y PWA Instalable**: vista inicial simple (editor, lienzo y consola) con barra enfocada en el estudiante (`▶ Ejecutar`, `★ Ejemplos`, `Abrir`, `Guardar` y menú `Más ▾`), editor con **resaltado de sintaxis en vivo y autocompletado pedagógico**, enlaces compartibles locales (`#lili=...` comprimido sin servidor), traducciones y base de datos bajo demanda, e instalación como app sin conexión (**PWA** desde el navegador o `Más ▾ → 📲 Instalar aplicación`).
+- **`https://rcorvalan.github.io/lili-code/ejecutar.html`** → **Reproductor limpio**: pantalla de ejecución sin paneles técnicos donde los estudiantes pueden abrir o arrastrar sus archivos `.lili` y librerías (o abrir enlaces directos como `ejecutar.html?src=programa.lili` o `ejecutar.html#lili=...`).
+- **`https://rcorvalan.github.io/lili-code/lili.js`** → **Intérprete JS vía Internet (CDN)** para llamar desde cualquier página HTML.
 
 ### B. Sistema de Librerías (`.lili`)
 Puedes reutilizar `procedimiento` y `función` entre proyectos de dos maneras:
@@ -259,7 +259,7 @@ En la carpeta `plantilla-estudiante/` encontrarás una plantilla lista para entr
   ```html
   <!DOCTYPE html>
   <meta charset="UTF-8">
-  <script src="https://tu-hosting.com/lili/lili.js" data-src="programa.lili"></script>
+  <script src="https://rcorvalan.github.io/lili-code/lili.js" data-src="programa.lili"></script>
   ```
 - `programa.lili` (único archivo que el estudiante abre y edita con código 100 % Lili).
 
@@ -271,7 +271,7 @@ También puedes escribir bloques `<script type="text/lili">` (con lienzo y conso
 <canvas id="mi-lienzo" width="400" height="300"></canvas>
 <pre id="mi-consola"></pre>
 
-<script src="https://tu-hosting.com/lili/lili.js"></script>
+<script src="https://rcorvalan.github.io/lili-code/lili.js"></script>
 <script type="text/lili" src="mi_libreria.lili" data-library></script>
 <script type="text/lili" data-canvas="#mi-lienzo" data-console="#mi-consola">
   importar "geometria"

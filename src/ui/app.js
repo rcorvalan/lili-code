@@ -1582,7 +1582,7 @@
           return new URL('lili.js', window.location.href).href;
         } catch (_) {}
       }
-      return 'https://tu-hosting.com/lili.js';
+      return 'https://rcorvalan.github.io/lili-code/lili.js';
     }
 
     function construirPlantillaHtmlMinima() {

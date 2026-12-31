@@ -9,7 +9,7 @@
  *  1. Plantilla mínima de 3 líneas para estudiantes (archivo `.lili` separado):
  *       <!DOCTYPE html>
  *       <meta charset="UTF-8">
- *       <script src="https://tu-hosting.com/lili.js" data-src="programa.lili"></script>
+ *       <script src="https://rcorvalan.github.io/lili-code/lili.js" data-src="programa.lili"></script>
  *
  *  2. Etiquetas `<script type="text/lili">` en cualquier HTML:
  *       <script type="text/lili" src="mi_libreria.lili" data-library></script>

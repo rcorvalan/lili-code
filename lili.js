@@ -6,7 +6,7 @@
  * Ejemplo mínimo (3 líneas):
  *   <!DOCTYPE html>
  *   <meta charset="UTF-8">
- *   <script src="https://tu-hosting.com/lili.js" data-src="programa.lili"></script>
+ *   <script src="https://rcorvalan.github.io/lili-code/lili.js" data-src="programa.lili"></script>
  */
 
 
@@ -6732,7 +6732,7 @@ ${opts.workerCode}
   function buildPlaygroundUrl(opts = {}) {
     const mode = opts.mode === 'player' ? 'player' : 'editor';
     const targetFile = mode === 'player' ? 'ejecutar.html' : 'index.html';
-    const rawBase = opts.baseUrl || (typeof window !== 'undefined' ? window.location.href : 'https://tu-hosting.com/index.html');
+    const rawBase = opts.baseUrl || (typeof window !== 'undefined' ? window.location.href : 'https://rcorvalan.github.io/lili-code/index.html');
 
     try {
       const u = new URL(rawBase);
@@ -6808,7 +6808,7 @@ ${opts.workerCode}
  *  1. Plantilla mínima de 3 líneas para estudiantes (archivo `.lili` separado):
  *       <!DOCTYPE html>
  *       <meta charset="UTF-8">
- *       <script src="https://tu-hosting.com/lili.js" data-src="programa.lili"></script>
+ *       <script src="https://rcorvalan.github.io/lili-code/lili.js" data-src="programa.lili"></script>
  *
  *  2. Etiquetas `<script type="text/lili">` en cualquier HTML:
  *       <script type="text/lili" src="mi_libreria.lili" data-library></script>

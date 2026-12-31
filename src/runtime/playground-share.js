@@ -232,7 +232,7 @@
   function buildPlaygroundUrl(opts = {}) {
     const mode = opts.mode === 'player' ? 'player' : 'editor';
     const targetFile = mode === 'player' ? 'ejecutar.html' : 'index.html';
-    const rawBase = opts.baseUrl || (typeof window !== 'undefined' ? window.location.href : 'https://tu-hosting.com/index.html');
+    const rawBase = opts.baseUrl || (typeof window !== 'undefined' ? window.location.href : 'https://rcorvalan.github.io/lili-code/index.html');
 
     try {
       const u = new URL(rawBase);
