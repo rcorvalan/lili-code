@@ -4,7 +4,7 @@
 
 Lo creé para enseñarles programación a mis hijos. Es un puente entre Scratch y los lenguajes profesionales, pensado para estudiantes desde los 11 años.
 
-**[▶ Probar en línea](https://rcorvalan.github.io/lili-code/)** · [Curso](https://rcorvalan.github.io/lili-code/curso/) · [Enviar comentarios](mailto:rcorvalan@adecua.cl?subject=Comentarios%20sobre%20Lili%20Code)
+**[▶ Probar en línea](https://rcorvalan.github.io/lili-code/)** · [Curso](https://rcorvalan.github.io/lili-code/curso/) · [Enviar comentarios](https://github.com/rcorvalan/lili-code/issues)
 
 ![Lili Code: programa en español, dibujo de Lili y traducción a Python](docs/img/lili-code.gif)
 
@@ -47,7 +47,7 @@ Me sirve especialmente saber:
 - **Si programas:** si el código generado es claro y qué casos rompen el compilador.
 - **Si enseñas:** qué le falta para usarlo en tu sala.
 
-Escríbeme a [rcorvalan@adecua.cl](mailto:rcorvalan@adecua.cl?subject=Comentarios%20sobre%20Lili%20Code). Si quieres aportar código, parte por la [guía de contribución](CONTRIBUTING.md).
+Cuéntamelo en [Issues](https://github.com/rcorvalan/lili-code/issues). Si no tienes cuenta de GitHub, escríbeme a [rcorvalan@adecua.cl](mailto:rcorvalan@adecua.cl?subject=Comentarios%20sobre%20Lili%20Code). Si quieres aportar código, parte por la [guía de contribución](CONTRIBUTING.md).
 
 ## ¿Por qué se llama Lili?
 
