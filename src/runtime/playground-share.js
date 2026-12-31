@@ -6,17 +6,14 @@
  * mediante un enlace URL listo para enviar por aula virtual, correo o chat:
  *
  *  1. Enlace universal autocontenido (`#lili=z.<deflate-base64url>` o `u.<b64>`):
- *     - No requiere base de datos ni servidor (funciona en cualquier hosting,
- *       GitHub Pages o red escolar local).
+ *     - No requiere base de datos ni servidor (funciona abriendo index.html con
+ *       doble clic, en cualquier hosting estático o red escolar local).
  *     - Comprime automáticamente el código con Deflate-Raw (RFC 1951) usando
  *       la API nativa `CompressionStream` del navegador (o `zlib` en Node.js),
  *       reduciendo programas largos hasta un 75 %.
- *  2. Enlace corto opcional en hosting PHP (`?p=<codigo>` vía `api/index.php`):
- *     - Guarda la instantánea en SQLite y genera una URL corta ideal para
- *       proyectar en el pizarrón de clases o compartir como código breve.
- *  3. Dos modos de apertura:
- *     - Modo Editor Playground (`index.html#lili=...` o `index.html?p=...`)
- *     - Modo Solo Ejecución / Juego (`ejecutar.html#lili=...` o `ejecutar.html?p=...`)
+ *  2. Dos modos de apertura:
+ *     - Modo Editor Playground (`index.html#lili=...`)
+ *     - Modo Solo Ejecución / Juego (`ejecutar.html#lili=...`)
  * ============================================================================
  */
 (function (root) {
@@ -231,7 +228,6 @@
    * @param {string} [opts.baseUrl] - URL actual (`window.location.href`)
    * @param {'editor'|'player'} [opts.mode='editor']
    * @param {string} [opts.token] - Token `#lili=...`
-   * @param {string} [opts.shortSlug] - Código corto `?p=...` del servidor PHP
    */
   function buildPlaygroundUrl(opts = {}) {
     const mode = opts.mode === 'player' ? 'player' : 'editor';
@@ -251,50 +247,22 @@
       }
       u.pathname = parts.join('/');
 
-      if (opts.shortSlug) {
-        u.searchParams.set('p', String(opts.shortSlug));
-        if (opts.autoRun && mode === 'editor') {
-          u.searchParams.set('run', '1');
-        }
-        return u.toString();
-      }
-
       if (opts.token) {
         return `${u.toString()}#lili=${opts.token}`;
       }
       return u.toString();
     } catch (_) {
-      if (opts.shortSlug) {
-        return `${targetFile}?p=${encodeURIComponent(opts.shortSlug)}`;
-      }
       return `${targetFile}#lili=${opts.token || ''}`;
     }
   }
 
   /**
-   * Extrae parámetros de enlace compartido (`?p=slug` o `#lili=token`) de una URL.
+   * Extrae parámetros de enlace compartido (`#lili=token`) de una URL.
    * @param {Location|{search?:string, hash?:string}} loc
    */
   function extractShareFromLocation(loc) {
     if (!loc) return null;
-    const search = String(loc.search || '');
     const hash = String(loc.hash || '');
-
-    if (search) {
-      const sp = new URLSearchParams(search);
-      const shortSlug = sp.get('p');
-      if (shortSlug && /^[a-zA-Z0-9_-]{4,24}$/.test(shortSlug.trim())) {
-        return {
-          type: 'short',
-          slug: shortSlug.trim(),
-          forceAutoRun: sp.get('run') === '1'
-        };
-      }
-      const queryToken = sp.get('lili');
-      if (queryToken) {
-        return { type: 'inline', token: queryToken.trim() };
-      }
-    }
 
     if (hash && hash.length > 1) {
       const cleanHash = hash.startsWith('#') ? hash.slice(1) : hash;

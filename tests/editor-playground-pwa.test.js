@@ -11,7 +11,7 @@
  *     `color "..."`, símbolos propios del alumno y silencio en comentarios.
  *  3. Enlaces compartibles Playground (`playground-share.js`): compresión
  *     Deflate-Raw (`z.`), fallback (`u.`), preservación Unicode (`ñ`, tildes,
- *     `🐾`), librerías adjuntas y extracción de `#lili=` y `?p=`.
+ *     `🐾`), librerías adjuntas y extracción de `#lili=`.
  *  4. Integridad PWA (`manifest.webmanifest`, dimensiones PNG reales IHDR de
  *     192x192 y 512x512, y existencia en disco de todos los activos de `sw.js`).
  * ============================================================================
@@ -269,20 +269,23 @@ async function main() {
     });
     assert.ok(editorUrl.startsWith('https://mi-escuela.cl/lili/index.html#lili=z.'));
 
-    const playerShortUrl = buildPlaygroundUrl({
+    const playerUrl = buildPlaygroundUrl({
       baseUrl: 'https://mi-escuela.cl/lili/index.html',
       mode: 'player',
-      shortSlug: 'ab12cd34ef'
+      token: compressedToken
     });
-    assert.strictEqual(playerShortUrl, 'https://mi-escuela.cl/lili/ejecutar.html?p=ab12cd34ef');
+    assert.ok(playerUrl.startsWith('https://mi-escuela.cl/lili/ejecutar.html#lili=z.'));
 
     const parsedHash = extractShareFromLocation(new URL(editorUrl));
     assert.strictEqual(parsedHash.type, 'inline');
     assert.strictEqual(parsedHash.token, compressedToken);
 
-    const parsedShort = extractShareFromLocation(new URL(playerShortUrl));
-    assert.strictEqual(parsedShort.type, 'short');
-    assert.strictEqual(parsedShort.slug, 'ab12cd34ef');
+    const parsedPlayerHash = extractShareFromLocation(new URL(playerUrl));
+    assert.strictEqual(parsedPlayerHash.type, 'inline');
+    assert.strictEqual(parsedPlayerHash.token, compressedToken);
+
+    // Enlaces antiguos ?p= no deben requerir servidor ni devolverse como short
+    assert.strictEqual(extractShareFromLocation(new URL('https://mi-escuela.cl/lili/index.html?p=ab12cd34ef')), null);
 
     console.log('  ✓ Enlaces Playground comprimen con Deflate-Raw y restauran código Unicode + librerías');
     passed++;

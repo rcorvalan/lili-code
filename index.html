@@ -73,9 +73,6 @@
       </div>
 
       <button id="btnDocs" type="button" class="btn" title="Ver guía rápida de instrucciones">? Guía</button>
-      <button id="btnBoard" type="button" class="btn btn-board" title="Dejar un comentario, idea o reportar un problema">
-        💬 Tablón <span id="boardCountPill" class="count-pill hidden">0</span>
-      </button>
 
       <!-- Selector rápido para mostrar u ocultar ventanas del IDE -->
       <div id="windowsDropdown" class="tools-dropdown">
@@ -130,9 +127,6 @@
           </button>
           <button id="btnDownloadRuntime" type="button" class="dropdown-item" role="menuitem">
             <span>⬇ Descargar intérprete (lili.js)</span>
-          </button>
-          <button id="btnAdminMetrics" type="button" class="dropdown-item dropdown-item-muted" role="menuitem">
-            <span>📊 Métricas y Moderación</span>
           </button>
           <div class="dropdown-divider" role="separator"></div>
           <button id="btnAbout" type="button" class="dropdown-item" role="menuitem">
@@ -242,10 +236,6 @@
           <div id="errorSnippet" class="error-code-snippet hidden"></div>
           <div id="errorSuggestion" class="error-suggestion"></div>
           <div id="errorTip" class="error-tip hidden"></div>
-          <div class="error-report-row">
-            <span>¿Crees que encontraste un fallo en Lili Code?</span>
-            <button id="btnReportFromError" type="button" class="link-btn">Avísanos en el tablón</button>
-          </div>
         </div>
       </div>
     </section>
@@ -526,82 +516,6 @@
     </div>
   </div>
 
-  <!-- Modal: Tablón Amigable de Comentarios y Reporte de Errores -->
-  <div id="boardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="boardModalTitle">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div class="modal-title-group">
-          <h3 id="boardModalTitle" class="modal-title">💬 Tablón de Comentarios y Ayuda</h3>
-          <span id="boardPublicStatsPill" class="public-stats-pill" title="Actividad acumulada en Lili Code">✨ 0 ejecuciones • 0 descargas</span>
-        </div>
-        <button id="btnCloseBoard" type="button" class="btn btn-sm">✕ Cerrar</button>
-      </div>
-      <div class="modal-body">
-        <div id="boardOfflineBanner" class="board-offline-banner hidden">
-          Estás usando Lili Code sin conexión a un servidor PHP. Tus mensajes se guardan en este equipo; al subir la carpeta a tu hosting web, el tablón será compartido para todos.
-        </div>
-
-        <!-- Formulario simple y acogedor (sin pedir correo ni datos sensibles) -->
-        <form id="boardPostForm" class="board-form-card" novalidate>
-          <div class="board-kind-switch" role="radiogroup" aria-label="Tipo de mensaje">
-            <button type="button" class="board-kind-btn active" data-post-kind="comentario">💬 Dejar comentario o idea</button>
-            <button type="button" class="board-kind-btn" data-post-kind="error">🐞 Reportar un problema</button>
-          </div>
-
-          <div class="board-author-row">
-            <input
-              id="boardAuthorInput"
-              type="text"
-              class="db-input"
-              maxlength="45"
-              placeholder="Tu nombre o apodo (opcional)"
-              aria-label="Tu nombre o apodo"
-            />
-            <select id="boardRoleSelect" class="db-select" aria-label="Tu perfil">
-              <option value="estudiante">Soy estudiante</option>
-              <option value="docente">Soy docente</option>
-              <option value="visitante">Visitante</option>
-            </select>
-            <!-- Honeypot anti-bots invisible -->
-            <input id="boardHoneypotInput" type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          </div>
-
-          <textarea
-            id="boardMessageInput"
-            class="board-textarea"
-            rows="3"
-            maxlength="1500"
-            placeholder="Cuéntanos qué creaste con Lili, qué te gustaría mejorar o qué duda tuviste..."
-            aria-label="Mensaje para el tablón"
-            required
-          ></textarea>
-
-          <label id="boardAttachCtxWrap" class="board-ctx-check hidden">
-            <input id="boardAttachCtxCheck" type="checkbox" checked />
-            <span>Adjuntar versión y aviso actual del editor para ayudar a resolver el problema</span>
-          </label>
-
-          <div class="board-form-footer">
-            <span id="boardFormStatus" class="board-form-status" aria-live="polite"></span>
-            <button id="btnSubmitBoardPost" type="submit" class="btn btn-primary">Publicar en el tablón</button>
-          </div>
-        </form>
-
-        <!-- Barra de filtro limpio + acceso discreto a moderación -->
-        <div class="board-feed-toolbar">
-          <div id="boardFilterTabs" class="tabs-bar" role="tablist" aria-label="Filtrar tablón">
-            <button type="button" class="tab-btn active" data-board-filter="all">Todos</button>
-            <button type="button" class="tab-btn" data-board-filter="comentario">💬 Comentarios</button>
-            <button type="button" class="tab-btn" data-board-filter="error">🐞 Problemas</button>
-          </div>
-          <button id="btnOpenAdminFromBoard" type="button" class="link-btn link-btn-muted">🔒 Moderación y métricas</button>
-        </div>
-
-        <div id="boardPostsList" class="board-posts-list" aria-live="polite"></div>
-      </div>
-    </div>
-  </div>
-
   <!-- Modal: Compartir Programa por URL (Playground Online) -->
   <div id="shareModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
     <div class="modal-box" style="max-width:620px;">
@@ -637,23 +551,11 @@
 
         <div class="share-actions-footer">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button id="btnMakeShortUrl" type="button" class="btn btn-sm">✨ Crear enlace corto (?p=...)</button>
             <button id="btnOpenSharePreview" type="button" class="btn btn-sm">↗ Abrir vista previa</button>
           </div>
           <span id="shareStatusMsg" class="board-form-status" aria-live="polite"></span>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- Modal: Panel Protegido de Métricas de Uso Online, Descargas y Moderación -->
-  <div id="adminMetricsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="adminMetricsModalTitle">
-    <div class="modal-box modal-box-wide">
-      <div class="modal-header">
-        <h3 id="adminMetricsModalTitle" class="modal-title">📊 Métricas Online, Descargas y Moderación</h3>
-        <button id="btnCloseAdminMetrics" type="button" class="btn btn-sm">✕ Cerrar</button>
-      </div>
-      <div id="adminMetricsModalBody" class="modal-body"></div>
     </div>
   </div>
 
@@ -677,7 +579,6 @@
   <script src="src/runtime/turtle-canvas.js"></script>
   <script src="src/runtime/worker-runner.js"></script>
   <script src="src/runtime/version-control.js"></script>
-  <script src="src/runtime/community-client.js"></script>
   <script src="src/runtime/playground-share.js"></script>
   <script src="src/examples/catalog.js"></script>
   <script src="src/ui/editor-assist.js"></script>

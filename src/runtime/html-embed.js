@@ -582,7 +582,6 @@
 
       setRunningState(true);
       printLine(`🐾 Ejecutando ${mainFileName}...`, 'sys');
-      notificarUsoReproductorOnline(mainFileName);
 
       runner.run({
         workerCode: compiled.workerCode,
@@ -795,25 +794,6 @@
   }
 
   /**
-   * Notifica de forma silenciosa y asíncrona una ejecución en el reproductor web
-   * si el servidor dispone de `api/index.php` (sin errores cuando se usa offline).
-   */
-  function notificarUsoReproductorOnline(fileName) {
-    try {
-      if (typeof window === 'undefined' || typeof fetch !== 'function') return;
-      const baseHref = (loaderScriptEl && loaderScriptEl.src) ? loaderScriptEl.src : window.location.href;
-      if (!/^https?:/i.test(baseHref)) return;
-      const apiUrl = new URL('api/index.php?action=track', baseHref).href;
-      fetch(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ event: 'player_run', target: String(fileName || 'programa.lili').slice(0, 80) }),
-        keepalive: true
-      }).catch(() => {});
-    } catch (_) {}
-  }
-
-  /**
    * Auto-arranque al cargar una página HTML externa que incluya `lili.js`.
    */
   async function autoIniciarDesdeHTML() {
@@ -858,21 +838,10 @@
       fileName: targetSrc ? targetSrc.split('/').pop() : 'programa.lili'
     });
 
-    // 0. Si la URL contiene un programa compartido Playground (`#lili=...` o `?p=<slug>`)
-    if (sharedInfo && shareHelper) {
+    // 0. Si la URL contiene un programa compartido Playground (`#lili=...`)
+    if (sharedInfo && shareHelper && sharedInfo.type === 'inline') {
       try {
-        let sharedPayload = null;
-        if (sharedInfo.type === 'inline') {
-          sharedPayload = await shareHelper.decodePlaygroundPayload(sharedInfo.token);
-        } else if (sharedInfo.type === 'short' && typeof fetch === 'function') {
-          const baseHref = (loaderScriptEl && loaderScriptEl.src) ? loaderScriptEl.src : window.location.href;
-          const apiUrl = new URL(`api/index.php?action=share_get&id=${encodeURIComponent(sharedInfo.slug)}`, baseHref).href;
-          const res = await fetch(apiUrl);
-          const data = await res.json();
-          if (data && data.ok && data.share) {
-            sharedPayload = data.share;
-          }
-        }
+        const sharedPayload = await shareHelper.decodePlaygroundPayload(sharedInfo.token);
 
         if (sharedPayload && sharedPayload.code) {
           if (Array.isArray(sharedPayload.libraries)) {

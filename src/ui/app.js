@@ -68,10 +68,6 @@
       describirTipoVersion
     } = root.LiliCode.VersionControl;
     const {
-      CommunityClient,
-      formatearFechaCorta
-    } = root.LiliCode.Community || {};
-    const {
       encodePlaygroundPayload,
       decodePlaygroundPayload,
       buildPlaygroundUrl,
@@ -228,37 +224,12 @@
     const btnCloseAbout = document.getElementById('btnCloseAbout');
     const aboutModalBody = document.getElementById('aboutModalBody');
 
-    // --- Elementos de Interfaz Simplificada, Tablón y Métricas ---
+    // --- Elementos de Interfaz Simplificada ---
     const toolsDropdown = document.getElementById('toolsDropdown');
     const btnToolsMenu = document.getElementById('btnToolsMenu');
     const toolsDropdownMenu = document.getElementById('toolsDropdownMenu');
     const btnDownloadRuntime = document.getElementById('btnDownloadRuntime');
-    const btnAdminMetrics = document.getElementById('btnAdminMetrics');
     const btnToggleSnippets = document.getElementById('btnToggleSnippets');
-    const btnReportFromError = document.getElementById('btnReportFromError');
-
-    const btnBoard = document.getElementById('btnBoard');
-    const boardCountPill = document.getElementById('boardCountPill');
-    const boardModal = document.getElementById('boardModal');
-    const btnCloseBoard = document.getElementById('btnCloseBoard');
-    const boardPublicStatsPill = document.getElementById('boardPublicStatsPill');
-    const boardOfflineBanner = document.getElementById('boardOfflineBanner');
-    const boardPostForm = document.getElementById('boardPostForm');
-    const boardAuthorInput = document.getElementById('boardAuthorInput');
-    const boardRoleSelect = document.getElementById('boardRoleSelect');
-    const boardHoneypotInput = document.getElementById('boardHoneypotInput');
-    const boardMessageInput = document.getElementById('boardMessageInput');
-    const boardAttachCtxWrap = document.getElementById('boardAttachCtxWrap');
-    const boardAttachCtxCheck = document.getElementById('boardAttachCtxCheck');
-    const boardFormStatus = document.getElementById('boardFormStatus');
-    const btnSubmitBoardPost = document.getElementById('btnSubmitBoardPost');
-    const boardFilterTabs = document.getElementById('boardFilterTabs');
-    const btnOpenAdminFromBoard = document.getElementById('btnOpenAdminFromBoard');
-    const boardPostsList = document.getElementById('boardPostsList');
-
-    const adminMetricsModal = document.getElementById('adminMetricsModal');
-    const btnCloseAdminMetrics = document.getElementById('btnCloseAdminMetrics');
-    const adminMetricsModalBody = document.getElementById('adminMetricsModalBody');
 
     // --- Elementos de Enlaces Compartibles (Playground) y PWA ---
     const btnShare = document.getElementById('btnShare');
@@ -267,7 +238,6 @@
     const shareAutoRunCheck = document.getElementById('shareAutoRunCheck');
     const shareUrlOutput = document.getElementById('shareUrlOutput');
     const btnCopyShareUrl = document.getElementById('btnCopyShareUrl');
-    const btnMakeShortUrl = document.getElementById('btnMakeShortUrl');
     const btnOpenSharePreview = document.getElementById('btnOpenSharePreview');
     const shareStatusMsg = document.getElementById('shareStatusMsg');
 
@@ -279,10 +249,8 @@
     const turtle = new TurtleCanvas(canvasEl);
     const runner = new WorkerRunner();
     const versionStore = new VersionHistoryStore();
-    const community = CommunityClient ? new CommunityClient() : null;
     let editorAssist = null;
     let activeShareMode = 'editor';
-    let currentShortSlug = '';
     let deferredInstallPrompt = null;
 
     // --- Estado de la UI ---
@@ -294,9 +262,6 @@
     let currentFileName = 'programa.lili';
     let selectedVersionId = null;
     let activeDiffMode = 'prev'; // 'prev' | 'current'
-    let activeBoardKind = 'comentario';
-    let activeBoardFilter = 'all';
-    let replyingPostId = null;
     let panelsVisibility = {
       editor: true,
       canvas: true,
@@ -904,7 +869,6 @@
       escribirConsola('🐾 Lili está ejecutando tu programa...', 'sys-msg');
       actualizarEstadoEjecucion(true);
       actualizarHumorLili('running', '🐾 Lili en acción...');
-      if (community) community.track('program_run', currentFileName);
 
       runner.run({
         workerCode: lastCompilation.workerCode,
@@ -1114,26 +1078,6 @@
     // 5. GUARDAR / ABRIR ARCHIVOS .LILI, EXPORTAR TRADUCCIONES Y MODALES
     // ========================================================================
 
-    function clasificarDescargaMetrica(filename) {
-      const lower = String(filename || '').toLowerCase();
-      if (lower.endsWith('.lili-historial.json')) {
-        return { event: 'download_history', target: filename };
-      }
-      if (lower === 'lilidb_datos.json' || lower.endsWith('.json')) {
-        return { event: 'download_db', target: filename };
-      }
-      if (lower.endsWith('.html') || lower.endsWith('.htm')) {
-        return { event: 'download_html', target: filename };
-      }
-      if (lower.endsWith('.lili')) {
-        return { event: 'download_lili', target: filename };
-      }
-      if (/\.(js|py|php|c)$/i.test(lower)) {
-        return { event: 'download_target', target: activeLang || lower.split('.').pop() };
-      }
-      return { event: 'download_lili', target: filename };
-    }
-
     function descargarArchivoTexto(filename, content, mime = 'text/plain;charset=utf-8') {
       const blob = new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
@@ -1144,11 +1088,6 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-      if (community) {
-        const meta = clasificarDescargaMetrica(filename);
-        community.track(meta.event, meta.target);
-      }
     }
 
     btnSave.addEventListener('click', () => {
@@ -1251,7 +1190,6 @@
         versionStore.cargarEjemplo(currentFileName, found.code, found.title);
         reiniciarHistorialEdicion(editorEl.value);
         examplesModal.classList.add('hidden');
-        if (community) community.track('example_open', found.id);
         recompilarEnVivo();
         cambiarVistaMovil('editor');
       }
@@ -1328,11 +1266,7 @@
     langTabsContainer.addEventListener('click', (ev) => {
       const btn = ev.target.closest('[data-lang]');
       if (!btn) return;
-      const nextLang = btn.getAttribute('data-lang');
-      if (nextLang !== activeLang && community) {
-        community.track('target_view', nextLang);
-      }
-      activeLang = nextLang;
+      activeLang = btn.getAttribute('data-lang');
       recompilarEnVivo();
     });
 
@@ -1457,7 +1391,6 @@
     });
 
     btnDocs.addEventListener('click', () => {
-      if (community) community.track('docs_open');
       docsModal.classList.remove('hidden');
     });
     btnCloseDocs.addEventListener('click', () => docsModal.classList.add('hidden'));
@@ -2308,7 +2241,7 @@
     }
 
     // ========================================================================
-    // 9. MENÚ "HERRAMIENTAS", TABLÓN COMUNITARIO Y PANEL DE MÉTRICAS / ADMIN
+    // 9. MENÚ "HERRAMIENTAS" Y VISIBILIDAD DE VENTANAS
     // ========================================================================
 
     function cerrarMenuVentanas() {
@@ -2411,568 +2344,15 @@
 
     if (btnDownloadRuntime) {
       btnDownloadRuntime.addEventListener('click', async () => {
-        if (community && community.serverOnline) {
-          const a = document.createElement('a');
-          a.href = community.getRuntimeDownloadUrl();
-          a.download = 'lili.js';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => community.init(), 600);
-          return;
-        }
         try {
           const res = await fetch('lili.js');
           if (res.ok) {
             const code = await res.text();
             descargarArchivoTexto('lili.js', code, 'application/javascript;charset=utf-8');
-            if (community) community.track('download_runtime', 'lili.js');
             return;
           }
         } catch (_) {}
         window.open('lili.js', '_blank');
-        if (community) community.track('download_runtime', 'lili.js');
-      });
-    }
-
-    function actualizarContadoresPublicosUI(snapshot) {
-      if (!snapshot || !snapshot.publicStats) return;
-      const st = snapshot.publicStats;
-      if (boardPublicStatsPill) {
-        boardPublicStatsPill.textContent =
-          `✨ ${st.totalRuns || 0} ${st.totalRuns === 1 ? 'ejecución' : 'ejecuciones'} • ` +
-          `${st.totalDownloads || 0} ${st.totalDownloads === 1 ? 'descarga' : 'descargas'}`;
-      }
-      if (boardCountPill) {
-        const postsCount = Number(st.totalPosts) || 0;
-        boardCountPill.textContent = String(postsCount);
-        boardCountPill.classList.toggle('hidden', postsCount === 0);
-      }
-      if (boardOfflineBanner) {
-        boardOfflineBanner.classList.toggle('hidden', Boolean(snapshot.serverOnline));
-      }
-    }
-
-    if (community) {
-      community.onChange(actualizarContadoresPublicosUI);
-    }
-
-    function seleccionarTipoFormularioTablon(kind) {
-      activeBoardKind = kind === 'error' ? 'error' : 'comentario';
-      document.querySelectorAll('[data-post-kind]').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-post-kind') === activeBoardKind);
-      });
-      if (boardAttachCtxWrap) {
-        boardAttachCtxWrap.classList.toggle('hidden', activeBoardKind !== 'error');
-      }
-      if (boardMessageInput) {
-        boardMessageInput.placeholder = activeBoardKind === 'error'
-          ? 'Cuéntanos qué intentabas hacer y qué ocurrió para que podamos ayudarte...'
-          : 'Cuéntanos qué creaste con Lili, qué te gustaría mejorar o deja un saludo...';
-      }
-    }
-
-    function construirContextoDiagnostico() {
-      const partes = [`Lili Code v${projectVersionMeta.VERSION} (+${projectVersionMeta.BUILD_NUMBER || 1})`];
-      if (lastCompilation && !lastCompilation.ok && lastCompilation.error) {
-        const e = lastCompilation.error;
-        partes.push(`Aviso en línea ${e.line || 1}: ${e.title || ''} — ${e.detail || ''}`);
-      } else if (lastCompilation && lastCompilation.ok && activeLang === 'c' && lastCompilation.targets.c && lastCompilation.targets.c.error) {
-        const ce = lastCompilation.targets.c.error;
-        partes.push(`Aviso C en línea ${ce.line || 1}: ${ce.title || ''}`);
-      }
-      const lineas = editorEl.value.split('\n');
-      const foco = Math.max(1, currentErrorLine || activeLiliLine || 1);
-      const desde = Math.max(0, foco - 6);
-      const hasta = Math.min(lineas.length, foco + 6);
-      const extracto = lineas
-        .slice(desde, hasta)
-        .map((ln, idx) => `${desde + idx + 1} | ${ln}`)
-        .join('\n');
-      if (extracto.trim()) {
-        partes.push(extracto);
-      }
-      return partes.join('\n').slice(0, 1100);
-    }
-
-    function describirRolTablon(role) {
-      if (role === 'docente') return 'Docente';
-      if (role === 'visitante') return 'Visitante';
-      return 'Estudiante';
-    }
-
-    function describirEstadoReporte(status) {
-      if (status === 'resuelto') return '✓ Resuelto';
-      if (status === 'revision') return 'En revisión';
-      return 'Abierto';
-    }
-
-    async function cargarYRenderizarTablon() {
-      if (!community || !boardPostsList) return;
-      boardPostsList.innerHTML = `<div class="db-empty">Cargando mensajes del tablón...</div>`;
-      const res = await community.listPosts(activeBoardFilter);
-      if (boardOfflineBanner) {
-        boardOfflineBanner.classList.toggle('hidden', Boolean(res.online));
-      }
-
-      const votedMap = community.getVotedPostsMap();
-      const isAdmin = Boolean(res.isAdmin || (res.online && community.hasAdminSession()));
-
-      if (!res.posts || res.posts.length === 0) {
-        boardPostsList.innerHTML =
-          `<div class="db-empty">Aún no hay mensajes en esta sección.<br>¡Sé la primera persona en dejar un comentario o sugerencia!</div>`;
-        return;
-      }
-
-      let html = '';
-      for (const p of res.posts) {
-        const isErr = p.kind === 'error';
-        const hasVoted = Boolean(votedMap[String(p.id)]);
-        const fechaTxt = formatearFechaCorta ? formatearFechaCorta(p.createdAt) : (p.createdAt || '');
-        const voteLabel = isErr ? '👍 Me pasa igual' : '👍 Útil';
-        const isReplying = replyingPostId === p.id;
-
-        html += `
-          <article class="board-post-card ${p.hidden ? 'is-hidden-post' : ''}" data-post-id="${p.id}">
-            <div class="board-post-head">
-              <div class="board-post-badges">
-                <span class="post-kind-pill" data-kind="${escaparAtributo(p.kind)}">${isErr ? '🐞 Problema' : '💬 Comentario'}</span>
-                ${isErr ? `<span class="post-status-pill" data-status="${escaparAtributo(p.status || 'abierto')}">${escaparHtml(describirEstadoReporte(p.status))}</span>` : ''}
-                ${p.hidden ? '<span class="post-status-pill">Oculto al público</span>' : ''}
-                <span class="board-post-author">${escaparHtml(p.author)}</span>
-                <span class="board-post-role">• ${escaparHtml(describirRolTablon(p.role))}</span>
-              </div>
-              <span class="vc-item-time">${escaparHtml(fechaTxt)}${p.version ? ` • v${escaparHtml(p.version)}` : ''}</span>
-            </div>
-
-            <div class="board-post-msg">${escaparHtml(p.message)}</div>
-
-            ${p.codeContext ? `
-              <details class="board-post-ctx">
-                <summary style="cursor:pointer;font-weight:600;">Ver detalle del editor adjunto</summary>
-                <pre>${escaparHtml(p.codeContext)}</pre>
-              </details>
-            ` : ''}
-
-            ${p.adminReply ? `
-              <div class="board-admin-reply"><strong>🐾 Respuesta del equipo:</strong> ${escaparHtml(p.adminReply)}</div>
-            ` : ''}
-
-            ${isAdmin && isReplying ? `
-              <div class="board-form-card" style="padding:9px;">
-                <textarea class="board-textarea" rows="2" data-admin-reply-input="${p.id}" placeholder="Escribe una respuesta amigable para esta publicación...">${escaparHtml(p.adminReply || '')}</textarea>
-                <div style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-sm" data-board-act="cancel-reply" data-id="${p.id}">Cancelar</button>
-                  <button type="button" class="btn btn-primary btn-sm" data-board-act="save-reply" data-id="${p.id}">Guardar respuesta</button>
-                </div>
-              </div>
-            ` : ''}
-
-            <div class="board-post-footer">
-              <button type="button" class="btn btn-sm ${hasVoted ? 'btn-primary' : ''}" data-board-act="vote" data-id="${p.id}">
-                ${voteLabel} (${Number(p.votes) || 0})
-              </button>
-
-              ${isAdmin ? `
-                <div class="board-mod-actions">
-                  <button type="button" class="btn btn-sm" data-board-act="open-reply" data-id="${p.id}">💬 Responder</button>
-                  ${isErr ? `
-                    <select class="db-select" style="min-width:115px;padding:3px 6px;font-size:0.76rem;" data-board-status-select="${p.id}" aria-label="Estado del reporte">
-                      <option value="abierto" ${p.status === 'abierto' ? 'selected' : ''}>Abierto</option>
-                      <option value="revision" ${p.status === 'revision' ? 'selected' : ''}>En revisión</option>
-                      <option value="resuelto" ${p.status === 'resuelto' ? 'selected' : ''}>✓ Resuelto</option>
-                    </select>
-                  ` : ''}
-                  <button type="button" class="btn btn-sm" data-board-act="toggle-hide" data-id="${p.id}">${p.hidden ? 'Mostrar' : 'Ocultar'}</button>
-                  <button type="button" class="btn btn-sm dropdown-item-danger" data-board-act="delete" data-id="${p.id}">Eliminar</button>
-                </div>
-              ` : ''}
-            </div>
-          </article>
-        `;
-      }
-      boardPostsList.innerHTML = html;
-    }
-
-    function abrirTablonModal(initialKind = 'comentario') {
-      if (!boardModal) return;
-      seleccionarTipoFormularioTablon(initialKind);
-      if (boardFormStatus) {
-        boardFormStatus.textContent = '';
-        boardFormStatus.classList.remove('is-err');
-      }
-      boardModal.classList.remove('hidden');
-      cargarYRenderizarTablon();
-    }
-
-    if (btnBoard && boardModal) {
-      btnBoard.addEventListener('click', () => abrirTablonModal('comentario'));
-      btnCloseBoard.addEventListener('click', () => boardModal.classList.add('hidden'));
-      boardModal.addEventListener('click', (ev) => {
-        if (ev.target === boardModal) boardModal.classList.add('hidden');
-      });
-
-      document.querySelectorAll('[data-post-kind]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          seleccionarTipoFormularioTablon(btn.getAttribute('data-post-kind'));
-        });
-      });
-
-      if (btnReportFromError) {
-        btnReportFromError.addEventListener('click', () => {
-          abrirTablonModal('error');
-          if (boardAttachCtxCheck) boardAttachCtxCheck.checked = true;
-          if (boardMessageInput) boardMessageInput.focus();
-        });
-      }
-
-      if (boardFilterTabs) {
-        boardFilterTabs.addEventListener('click', (ev) => {
-          const tab = ev.target.closest('[data-board-filter]');
-          if (!tab) return;
-          activeBoardFilter = tab.getAttribute('data-board-filter') || 'all';
-          boardFilterTabs.querySelectorAll('[data-board-filter]').forEach(b => {
-            b.classList.toggle('active', b.getAttribute('data-board-filter') === activeBoardFilter);
-          });
-          cargarYRenderizarTablon();
-        });
-      }
-
-      if (boardPostForm) {
-        boardPostForm.addEventListener('submit', async (ev) => {
-          ev.preventDefault();
-          if (!community) return;
-          const msg = (boardMessageInput.value || '').trim();
-          if (msg.length < 4) {
-            boardFormStatus.textContent = 'Escribe al menos unas palabras antes de enviar.';
-            boardFormStatus.classList.add('is-err');
-            boardMessageInput.focus();
-            return;
-          }
-
-          btnSubmitBoardPost.disabled = true;
-          boardFormStatus.classList.remove('is-err');
-          boardFormStatus.textContent = 'Enviando...';
-
-          try {
-            const includeCtx = activeBoardKind === 'error' && boardAttachCtxCheck && boardAttachCtxCheck.checked;
-            await community.createPost({
-              kind: activeBoardKind,
-              author: boardAuthorInput ? boardAuthorInput.value : '',
-              role: boardRoleSelect ? boardRoleSelect.value : 'estudiante',
-              message: msg,
-              codeContext: includeCtx ? construirContextoDiagnostico() : '',
-              version: projectVersionMeta.VERSION,
-              website: boardHoneypotInput ? boardHoneypotInput.value : ''
-            });
-            boardMessageInput.value = '';
-            boardFormStatus.textContent = '✓ ¡Gracias! Tu mensaje ya se publicó en el tablón.';
-            await cargarYRenderizarTablon();
-          } catch (err) {
-            boardFormStatus.classList.add('is-err');
-            boardFormStatus.textContent = err.message || 'No se pudo enviar el mensaje.';
-          } finally {
-            btnSubmitBoardPost.disabled = false;
-          }
-        });
-      }
-
-      if (boardPostsList) {
-        boardPostsList.addEventListener('click', async (ev) => {
-          const btn = ev.target.closest('[data-board-act]');
-          if (!btn || !community) return;
-          const act = btn.getAttribute('data-board-act');
-          const postId = Number(btn.getAttribute('data-id'));
-          if (!postId) return;
-
-          try {
-            if (act === 'vote') {
-              await community.votePost(postId);
-              await cargarYRenderizarTablon();
-            } else if (act === 'open-reply') {
-              replyingPostId = replyingPostId === postId ? null : postId;
-              await cargarYRenderizarTablon();
-            } else if (act === 'cancel-reply') {
-              replyingPostId = null;
-              await cargarYRenderizarTablon();
-            } else if (act === 'save-reply') {
-              const area = boardPostsList.querySelector(`[data-admin-reply-input="${postId}"]`);
-              const replyText = area ? area.value : '';
-              await community.moderatePost(postId, 'reply', { reply: replyText });
-              replyingPostId = null;
-              await cargarYRenderizarTablon();
-            } else if (act === 'toggle-hide') {
-              await community.moderatePost(postId, 'toggle_hide');
-              await cargarYRenderizarTablon();
-            } else if (act === 'delete') {
-              if (window.confirm('¿Deseas eliminar definitivamente este mensaje del tablón?')) {
-                await community.moderatePost(postId, 'delete');
-                await cargarYRenderizarTablon();
-              }
-            }
-          } catch (err) {
-            window.alert(err.message || 'No se pudo completar la acción.');
-          }
-        });
-
-        boardPostsList.addEventListener('change', async (ev) => {
-          const sel = ev.target.closest('[data-board-status-select]');
-          if (!sel || !community) return;
-          const postId = Number(sel.getAttribute('data-board-status-select'));
-          try {
-            await community.moderatePost(postId, 'status', { status: sel.value });
-            await cargarYRenderizarTablon();
-          } catch (err) {
-            window.alert(err.message || 'No se pudo actualizar el estado.');
-          }
-        });
-      }
-
-      if (btnOpenAdminFromBoard) {
-        btnOpenAdminFromBoard.addEventListener('click', () => {
-          boardModal.classList.add('hidden');
-          abrirPanelAdminMetricas();
-        });
-      }
-    }
-
-    // --- Panel Protegido de Métricas Detalladas y Moderación ---
-    function renderizarBarrasMetricas(items, emptyText) {
-      const list = Array.isArray(items) ? items.filter(x => Number(x.total) > 0) : [];
-      if (list.length === 0) {
-        return `<div class="db-empty" style="padding:10px 4px;">${escaparHtml(emptyText)}</div>`;
-      }
-      const maxVal = Math.max(1, ...list.map(x => Number(x.total) || 0));
-      return `<div class="metric-bar-list">` + list.map(item => {
-        const pct = Math.max(4, Math.round(((Number(item.total) || 0) / maxVal) * 100));
-        return `
-          <div class="metric-bar-row">
-            <div class="metric-bar-head">
-              <span>${escaparHtml(item.label)}</span>
-              <span>${Number(item.total) || 0}</span>
-            </div>
-            <div class="metric-bar-track"><div class="metric-bar-fill" style="width:${pct}%"></div></div>
-          </div>`;
-      }).join('') + `</div>`;
-    }
-
-    async function renderizarContenidoAdminMetricas() {
-      if (!adminMetricsModalBody || !community) return;
-
-      await community.init();
-
-      // Si hay servidor PHP activo y no ha iniciado sesión como administrador, pedir o crear clave
-      if (community.serverOnline && !community.hasAdminSession()) {
-        const needsSetup = !community.adminConfigured;
-        adminMetricsModalBody.innerHTML = `
-          <form id="adminAuthForm" class="admin-auth-card">
-            <div class="badge" style="align-self:flex-start;">${needsSetup ? 'Configuración inicial en tu hosting' : 'Acceso protegido'}</div>
-            <h4 style="margin:0;font-size:1.02rem;">${needsSetup ? '🔑 Crea tu clave de administrador' : '🔒 Ingresa tu clave de administrador'}</h4>
-            <p style="margin:0;font-size:0.83rem;color:var(--text-muted);line-height:1.45;">
-              ${needsSetup
-                ? 'Es la primera vez que abres este panel en tu hosting. Define una clave (mínimo 6 caracteres) para ver las métricas detalladas y moderar el tablón.'
-                : 'Las métricas completas de descargas, uso online y herramientas de moderación están protegidas.'}
-            </p>
-            <input
-              id="adminPasswordInput"
-              type="password"
-              class="db-input"
-              style="padding:8px 10px;font-family:var(--font-sans);"
-              placeholder="${needsSetup ? 'Nueva clave (mínimo 6 caracteres)' : 'Clave de administrador'}"
-              autocomplete="${needsSetup ? 'new-password' : 'current-password'}"
-              required
-            />
-            <div id="adminAuthError" class="board-form-status is-err"></div>
-            <button type="submit" class="btn btn-primary" style="justify-content:center;">
-              ${needsSetup ? 'Guardar clave y abrir panel' : 'Entrar al panel'}
-            </button>
-          </form>
-        `;
-
-        const form = document.getElementById('adminAuthForm');
-        const passInput = document.getElementById('adminPasswordInput');
-        const errEl = document.getElementById('adminAuthError');
-        if (passInput) passInput.focus();
-
-        form.addEventListener('submit', async (ev) => {
-          ev.preventDefault();
-          const pwd = passInput.value.trim();
-          errEl.textContent = '';
-          try {
-            if (needsSetup) {
-              await community.setupAdmin(pwd);
-            } else {
-              await community.loginAdmin(pwd);
-            }
-            await renderizarContenidoAdminMetricas();
-          } catch (err) {
-            errEl.textContent = err.message || 'No se pudo verificar la clave.';
-          }
-        });
-        return;
-      }
-
-      adminMetricsModalBody.innerHTML = `<div class="db-empty">Cargando métricas de uso y descargas...</div>`;
-
-      try {
-        const res = await community.fetchAdminMetrics();
-        const m = res.metrics;
-        const tot = m.totals || {};
-        const dl = m.downloadsByType || {};
-
-        const downloadItems = [
-          { label: 'Programas en español (.lili)', total: dl.lili || 0 },
-          { label: 'Código traducido (JS, Python, PHP, C)', total: dl.target || 0 },
-          { label: 'Plantillas y Apps Web (.html)', total: dl.html || 0 },
-          { label: 'Intérprete web autónomo (lili.js)', total: dl.runtime || 0 },
-          { label: 'Datos LiliDB e Historiales (.json)', total: (dl.db || 0) + (dl.history || 0) }
-        ];
-
-        const daily = Array.isArray(m.dailySeries) ? m.dailySeries : [];
-        const maxDayAct = Math.max(1, ...daily.map(d => (d.sessions || 0) + (d.runs || 0) + (d.downloads || 0)));
-        const chartCols = daily.map(d => {
-          const sum = (d.sessions || 0) + (d.runs || 0) + (d.downloads || 0);
-          const heightPct = Math.max(4, Math.round((sum / maxDayAct) * 100));
-          const shortDate = String(d.date || '').slice(5); // MM-DD
-          const tip = `${d.date}: ${d.sessions} sesiones, ${d.runs} ejecuciones, ${d.downloads} descargas`;
-          return `
-            <div class="daily-col" title="${escaparAtributo(tip)}">
-              <div class="daily-bar" style="height:${heightPct}%"></div>
-              <span class="daily-label">${escaparHtml(shortDate)}</span>
-            </div>`;
-        }).join('');
-
-        adminMetricsModalBody.innerHTML = `
-          ${!res.online ? `
-            <div class="board-offline-banner">
-              <strong>Vista previa local (sin servidor PHP):</strong> Estás viendo los contadores locales de este navegador. Cuando subas Lili Code a tu hosting con PHP, aquí verás las métricas globales almacenadas automáticamente en SQLite.
-            </div>
-          ` : ''}
-
-          <div class="admin-toolbar">
-            <span style="font-size:0.82rem;font-weight:700;color:var(--text-muted);">
-              Motor activo: <code>${escaparHtml(m.engine || 'sqlite')}</code>
-            </span>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button id="btnAdminRefresh" type="button" class="btn btn-sm">↻ Actualizar</button>
-              ${res.online ? `<a class="btn btn-sm" href="${escaparAtributo(community.getExportCsvUrl())}" download style="text-decoration:none;">⬇ Exportar CSV</a>` : ''}
-              <button id="btnAdminGoModerate" type="button" class="btn btn-primary btn-sm">💬 Moderar tablón</button>
-              ${res.online ? `<button id="btnAdminTogglePass" type="button" class="btn btn-sm">🔑 Cambiar clave</button>` : ''}
-              ${res.online ? `<button id="btnAdminLogout" type="button" class="btn btn-sm">Cerrar sesión</button>` : ''}
-            </div>
-          </div>
-
-          <form id="adminChangePassBox" class="board-form-card hidden">
-            <strong style="font-size:0.85rem;">Cambiar clave de administrador</strong>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <input id="adminOldPassInput" type="password" class="db-input" placeholder="Clave actual" required />
-              <input id="adminNewPassInput" type="password" class="db-input" placeholder="Nueva clave (mín. 6 caracteres)" required />
-              <button type="submit" class="btn btn-primary btn-sm">Actualizar clave</button>
-            </div>
-            <span id="adminChangePassMsg" class="board-form-status"></span>
-          </form>
-
-          <div class="metrics-kpi-grid">
-            <div class="metric-kpi-card">
-              <span class="metric-kpi-label">Sesiones Online</span>
-              <span class="metric-kpi-value">${tot.onlineSessions || 0}</span>
-              <span class="metric-kpi-sub">${tot.uniqueVisitors || 0} visitantes únicos anónimos</span>
-            </div>
-            <div class="metric-kpi-card">
-              <span class="metric-kpi-label">Ejecuciones Online</span>
-              <span class="metric-kpi-value">${tot.totalRuns || 0}</span>
-              <span class="metric-kpi-sub">${tot.programRuns || 0} en IDE • ${tot.playerRuns || 0} en reproductor HTML</span>
-            </div>
-            <div class="metric-kpi-card">
-              <span class="metric-kpi-label">Descargas Totales</span>
-              <span class="metric-kpi-value">${tot.totalDownloads || 0}</span>
-              <span class="metric-kpi-sub">${tot.pwaInstalls || 0} instalaciones PWA • ${tot.sharedLinks || 0} enlaces cortos</span>
-            </div>
-            <div class="metric-kpi-card">
-              <span class="metric-kpi-label">Tablón y Reportes</span>
-              <span class="metric-kpi-value">${(tot.totalComments || 0) + (tot.openErrors || 0) + (tot.resolvedErrors || 0)}</span>
-              <span class="metric-kpi-sub">${tot.openErrors || 0} problemas abiertos • ${tot.resolvedErrors || 0} resueltos</span>
-            </div>
-          </div>
-
-          <div class="metrics-two-col">
-            <div class="metrics-section-card">
-              <h4 class="metrics-section-title">⬇ Desglose de Descargas</h4>
-              ${renderizarBarrasMetricas(downloadItems, 'Aún no se registran descargas.')}
-            </div>
-            <div class="metrics-section-card">
-              <h4 class="metrics-section-title">★ Ejemplos y Lenguajes Más Usados</h4>
-              ${renderizarBarrasMetricas(
-                [...(m.topExamples || []), ...(m.topLanguages || [])].slice(0, 6),
-                'Aún no hay suficientes exploraciones de ejemplos o lenguajes.'
-              )}
-            </div>
-          </div>
-
-          ${daily.length > 0 ? `
-            <div class="metrics-section-card">
-              <h4 class="metrics-section-title">📅 Actividad de los Últimos 14 Días (pasa el cursor sobre cada barra)</h4>
-              <div class="daily-chart">${chartCols}</div>
-            </div>
-          ` : ''}
-        `;
-
-        const btnRef = document.getElementById('btnAdminRefresh');
-        if (btnRef) btnRef.addEventListener('click', renderizarContenidoAdminMetricas);
-
-        const btnMod = document.getElementById('btnAdminGoModerate');
-        if (btnMod) {
-          btnMod.addEventListener('click', () => {
-            adminMetricsModal.classList.add('hidden');
-            abrirTablonModal('comentario');
-          });
-        }
-
-        const btnOut = document.getElementById('btnAdminLogout');
-        if (btnOut) {
-          btnOut.addEventListener('click', () => {
-            community.logoutAdmin();
-            renderizarContenidoAdminMetricas();
-          });
-        }
-
-        const btnTogglePass = document.getElementById('btnAdminTogglePass');
-        const changeBox = document.getElementById('adminChangePassBox');
-        if (btnTogglePass && changeBox) {
-          btnTogglePass.addEventListener('click', () => changeBox.classList.toggle('hidden'));
-          changeBox.addEventListener('submit', async (ev) => {
-            ev.preventDefault();
-            const oldP = document.getElementById('adminOldPassInput').value;
-            const newP = document.getElementById('adminNewPassInput').value;
-            const msgEl = document.getElementById('adminChangePassMsg');
-            msgEl.classList.remove('is-err');
-            try {
-              await community.changeAdminPassword(oldP, newP);
-              msgEl.textContent = '✓ Clave actualizada correctamente.';
-              changeBox.reset();
-            } catch (err) {
-              msgEl.classList.add('is-err');
-              msgEl.textContent = err.message || 'No se pudo cambiar la clave.';
-            }
-          });
-        }
-      } catch (err) {
-        community.logoutAdmin();
-        await renderizarContenidoAdminMetricas();
-      }
-    }
-
-    function abrirPanelAdminMetricas() {
-      if (!adminMetricsModal) return;
-      adminMetricsModal.classList.remove('hidden');
-      renderizarContenidoAdminMetricas();
-    }
-
-    if (btnAdminMetrics && adminMetricsModal) {
-      btnAdminMetrics.addEventListener('click', abrirPanelAdminMetricas);
-      btnCloseAdminMetrics.addEventListener('click', () => adminMetricsModal.classList.add('hidden'));
-      adminMetricsModal.addEventListener('click', (ev) => {
-        if (ev.target === adminMetricsModal) adminMetricsModal.classList.add('hidden');
       });
     }
 
@@ -3008,21 +2388,9 @@
       };
     }
 
-    async function regenerarEnlaceCompartibleUI(useShortSlug = '') {
+    async function regenerarEnlaceCompartibleUI() {
       if (!encodePlaygroundPayload || !buildPlaygroundUrl || !shareUrlOutput) return;
       const payload = obtenerPayloadActualParaCompartir();
-      currentShortSlug = useShortSlug || '';
-
-      if (currentShortSlug) {
-        shareUrlOutput.value = buildPlaygroundUrl({
-          baseUrl: window.location.href,
-          mode: activeShareMode,
-          shortSlug: currentShortSlug,
-          autoRun: payload.autoRun
-        });
-        return;
-      }
-
       const token = await encodePlaygroundPayload(payload);
       shareUrlOutput.value = buildPlaygroundUrl({
         baseUrl: window.location.href,
@@ -3037,13 +2405,7 @@
         shareStatusMsg.textContent = '';
         shareStatusMsg.classList.remove('is-err');
       }
-      if (btnMakeShortUrl) {
-        const online = Boolean(community && community.serverOnline);
-        btnMakeShortUrl.title = online
-          ? 'Guardar una URL corta en tu servidor PHP/SQLite'
-          : 'El enlace corto requiere publicar Lili Code en tu hosting con PHP (el enlace estándar ya funciona en todas partes)';
-      }
-      await regenerarEnlaceCompartibleUI('');
+      await regenerarEnlaceCompartibleUI();
       shareModal.classList.remove('hidden');
       if (shareUrlOutput) {
         shareUrlOutput.focus();
@@ -3064,12 +2426,12 @@
           document.querySelectorAll('[data-share-mode]').forEach(b => {
             b.classList.toggle('active', b.getAttribute('data-share-mode') === activeShareMode);
           });
-          await regenerarEnlaceCompartibleUI(currentShortSlug);
+          await regenerarEnlaceCompartibleUI();
         });
       });
 
       if (shareAutoRunCheck) {
-        shareAutoRunCheck.addEventListener('change', () => regenerarEnlaceCompartibleUI(''));
+        shareAutoRunCheck.addEventListener('change', () => regenerarEnlaceCompartibleUI());
       }
 
       if (btnCopyShareUrl) {
@@ -3086,43 +2448,8 @@
               shareStatusMsg.classList.remove('is-err');
               shareStatusMsg.textContent = '✓ ¡Enlace copiado al portapapeles!';
             }
-            if (community && !currentShortSlug) {
-              community.track('share_create', activeShareMode);
-            }
           } catch (_) {
             shareUrlOutput.select();
-          }
-        });
-      }
-
-      if (btnMakeShortUrl) {
-        btnMakeShortUrl.addEventListener('click', async () => {
-          if (!community || !community.serverOnline) {
-            if (shareStatusMsg) {
-              shareStatusMsg.classList.add('is-err');
-              shareStatusMsg.textContent = 'Sube Lili Code a tu hosting PHP para activar enlaces cortos (?p=...). El enlace actual ya funciona completo.';
-            }
-            return;
-          }
-          btnMakeShortUrl.disabled = true;
-          try {
-            const payload = obtenerPayloadActualParaCompartir();
-            const res = await community.createShortShare(payload);
-            if (res && res.slug) {
-              await regenerarEnlaceCompartibleUI(res.slug);
-              if (shareStatusMsg) {
-                shareStatusMsg.classList.remove('is-err');
-                shareStatusMsg.textContent = `✓ Enlace corto creado (?p=${res.slug})`;
-              }
-              if (shareUrlOutput) shareUrlOutput.select();
-            }
-          } catch (err) {
-            if (shareStatusMsg) {
-              shareStatusMsg.classList.add('is-err');
-              shareStatusMsg.textContent = err.message || 'No se pudo crear el enlace corto.';
-            }
-          } finally {
-            btnMakeShortUrl.disabled = false;
           }
         });
       }
@@ -3139,19 +2466,10 @@
     async function cargarProgramaDesdeUrlCompartida() {
       if (!extractShareFromLocation || typeof window === 'undefined') return false;
       const info = extractShareFromLocation(window.location);
-      if (!info) return false;
+      if (!info || info.type !== 'inline' || !decodePlaygroundPayload) return false;
 
       try {
-        let shared = null;
-        if (info.type === 'inline' && decodePlaygroundPayload) {
-          shared = await decodePlaygroundPayload(info.token);
-          if (community) community.track('share_open', 'hash');
-        } else if (info.type === 'short' && community) {
-          shared = await community.getShortShare(info.slug);
-          if (shared && info.forceAutoRun) {
-            shared.autoRun = true;
-          }
-        }
+        const shared = await decodePlaygroundPayload(info.token);
 
         if (!shared || typeof shared.code !== 'string') return false;
 
@@ -3234,7 +2552,6 @@
           pwaStatusPill.textContent = 'Instalada';
           pwaStatusPill.classList.remove('hidden');
         }
-        if (community) community.track('pwa_install', 'standalone');
         escribirConsola('📲 ¡Lili Code ya quedó instalada como aplicación en tu dispositivo!', 'sys-msg');
       });
 
@@ -3287,11 +2604,7 @@
     setTimeout(() => turtle.resizeToContainer(), 20);
     recompilarEnVivo();
     configurarPwaInstalable();
-    if (community) {
-      community.init().then(() => cargarProgramaDesdeUrlCompartida());
-    } else {
-      cargarProgramaDesdeUrlCompartida();
-    }
+    cargarProgramaDesdeUrlCompartida();
     escribirConsola('Listo. Presiona "Ejecutar" (o Ctrl+Enter) para correr tu código.', 'sys-msg');
   }
 

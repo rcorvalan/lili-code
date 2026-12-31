@@ -51,7 +51,6 @@ const CORE_ASSETS = [
   './src/runtime/turtle-canvas.js',
   './src/runtime/worker-runner.js',
   './src/runtime/version-control.js',
-  './src/runtime/community-client.js',
   './src/runtime/playground-share.js',
   './src/examples/catalog.js',
   './src/ui/editor-assist.js',
@@ -106,12 +105,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Nunca interceptar ni guardar en caché el backend dinámico PHP (`api/index.php`)
-  if (url.pathname.includes('/api/') || url.pathname.endsWith('.php')) {
-    return;
-  }
-
-  // Navegación HTML (soporta `?p=<slug>` devolviendo index.html o ejecutar.html offline)
+  // Navegación HTML (soporta `#lili=...` devolviendo index.html o ejecutar.html offline)
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
