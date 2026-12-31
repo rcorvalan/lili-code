@@ -52,12 +52,28 @@
     const { WorkerRunner } = root.LiliCode.WorkerRunner;
     const { EXAMPLES_CATALOG } = root.LiliCode.Examples;
     const { STANDARD_LIBRARIES } = root.LiliCode.Libraries || { STANDARD_LIBRARIES: [] };
+    const {
+      VersionHistoryStore,
+      normalizarCodigo,
+      formatearFechaVersion,
+      describirTipoVersion
+    } = root.LiliCode.VersionControl;
+    const projectVersionMeta = root.LiliCode.Version || {
+      VERSION: '1.2.0',
+      BUILD_NUMBER: 3,
+      CHANNEL: 'stable',
+      RELEASE_DATE: '2026-12-31',
+      RELEASES: []
+    };
 
     // --- Elementos DOM ---
     const workspaceEl = document.getElementById('workspace');
     const liliBrandMascot = document.getElementById('liliBrandMascot');
     const liliMoodPill = document.getElementById('liliMoodPill');
+    const btnProjectVersion = document.getElementById('btnProjectVersion');
     const currentFileLabel = document.getElementById('currentFileLabel');
+    const editorVersionStatus = document.getElementById('editorVersionStatus');
+    const btnQuickSnapshot = document.getElementById('btnQuickSnapshot');
     const editorEl = document.getElementById('codeEditor');
     const gutterEl = document.getElementById('editorGutter');
     const highlightsEl = document.getElementById('editorHighlights');
@@ -77,11 +93,14 @@
     const btnLibs = document.getElementById('btnLibs');
     const libsCountPill = document.getElementById('libsCountPill');
     const btnExportHtml = document.getElementById('btnExportHtml');
+    const btnHistory = document.getElementById('btnHistory');
+    const versionsCountPill = document.getElementById('versionsCountPill');
     const btnSave = document.getElementById('btnSave');
     const btnOpen = document.getElementById('btnOpen');
     const btnDocs = document.getElementById('btnDocs');
     const fileInput = document.getElementById('fileOpenInput');
     const libFileInput = document.getElementById('libFileOpenInput');
+    const historyImportInput = document.getElementById('historyImportInput');
 
     const canvasEl = document.getElementById('turtleCanvas');
     const coordsLabel = document.getElementById('turtleCoords');
@@ -143,10 +162,30 @@
     const btnDownloadEmbeddedHtml = document.getElementById('btnDownloadEmbeddedHtml');
     const btnOpenPlayerTab = document.getElementById('btnOpenPlayerTab');
 
+    const historyModal = document.getElementById('historyModal');
+    const btnCloseHistory = document.getElementById('btnCloseHistory');
+    const snapshotNoteInput = document.getElementById('snapshotNoteInput');
+    const btnSaveSnapshotModal = document.getElementById('btnSaveSnapshotModal');
+    const vcFileNameLabel = document.getElementById('vcFileNameLabel');
+    const btnExportHistory = document.getElementById('btnExportHistory');
+    const btnImportHistory = document.getElementById('btnImportHistory');
+    const vcTimelineList = document.getElementById('vcTimelineList');
+    const vcDetailHeader = document.getElementById('vcDetailHeader');
+    const btnDiffPrev = document.getElementById('btnDiffPrev');
+    const btnDiffCurrent = document.getElementById('btnDiffCurrent');
+    const vcDiffSummary = document.getElementById('vcDiffSummary');
+    const vcDiffCompareLabels = document.getElementById('vcDiffCompareLabels');
+    const vcDiffViewer = document.getElementById('vcDiffViewer');
+
+    const projectVersionModal = document.getElementById('projectVersionModal');
+    const btnCloseProjectVersion = document.getElementById('btnCloseProjectVersion');
+    const projectVersionModalBody = document.getElementById('projectVersionModalBody');
+
     // --- Instancias de motor ---
     const db = new LiliDBEngine();
     const turtle = new TurtleCanvas(canvasEl);
     const runner = new WorkerRunner();
+    const versionStore = new VersionHistoryStore();
 
     // --- Estado de la UI ---
     let activeLang = 'js';
@@ -155,6 +194,8 @@
     let lastCompilation = null;
     let compileDebounceTimer = null;
     let currentFileName = 'programa.lili';
+    let selectedVersionId = null;
+    let activeDiffMode = 'prev'; // 'prev' | 'current'
 
     /**
      * Estado de librerías adjuntas:
@@ -318,6 +359,7 @@
       renderizarPestanasLenguajes();
       renderizarCodigoTraducido();
       renderizarGutterYHighlights();
+      actualizarIndicadoresVersionUI();
     }
 
     function actualizarHumorLili(mood, texto) {
@@ -567,6 +609,14 @@
           actualizarEstadoEjecucion(false);
           actualizarHumorLili('happy', '🐾 ¡Muy bien!');
           escribirConsola(`✓ ¡Listo! Lili completó el programa (${stats.ms} ms).`, 'sys-msg');
+          if (versionStore.tieneCambiosSinGuardar(currentFileName, editorEl.value)) {
+            versionStore.guardarVersion(currentFileName, {
+              code: editorEl.value,
+              kind: 'auto',
+              compileOk: true,
+              message: 'Ejecución completada sin errores'
+            });
+          }
         }
       });
     }
@@ -750,10 +800,20 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
+        if (versionStore.tieneCambiosSinGuardar(currentFileName, editorEl.value)) {
+          versionStore.guardarVersion(currentFileName, {
+            code: editorEl.value,
+            kind: 'respaldo',
+            compileOk: Boolean(lastCompilation && lastCompilation.ok),
+            message: `Respaldo antes de abrir ${file.name}`
+          });
+        }
         currentFileName = /\.lili$/i.test(file.name) ? file.name : `${file.name.replace(/\.[^.]+$/, '')}.lili`;
         if (currentFileLabel) currentFileLabel.textContent = currentFileName;
         editorEl.value = String(reader.result || '');
         activeLiliLine = 1;
+        versionStore.asegurarVersionInicial(currentFileName, editorEl.value, `Archivo cargado (${currentFileName})`);
+        selectedVersionId = null;
         recompilarEnVivo();
       };
       reader.readAsText(file, 'UTF-8');
@@ -810,6 +870,14 @@
       const found = EXAMPLES_CATALOG.find(e => e.id === id);
       if (found) {
         detenerPrograma();
+        if (versionStore.tieneCambiosSinGuardar(currentFileName, editorEl.value)) {
+          versionStore.guardarVersion(currentFileName, {
+            code: editorEl.value,
+            kind: 'respaldo',
+            compileOk: Boolean(lastCompilation && lastCompilation.ok),
+            message: `Respaldo antes de abrir ejemplo "${found.title}"`
+          });
+        }
         editorEl.value = found.code;
         activeLiliLine = 1;
         examplesModal.classList.add('hidden');
@@ -937,6 +1005,12 @@
       if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
         ev.preventDefault();
         ejecutarPrograma();
+        return;
+      }
+      // Ctrl+S o Cmd+S guarda un punto de versión inmediato en el historial
+      if ((ev.ctrlKey || ev.metaKey) && (ev.key === 's' || ev.key === 'S')) {
+        ev.preventDefault();
+        guardarPuntoVersionRapido();
         return;
       }
       // Tab inserta 2 espacios amigables
@@ -1271,11 +1345,381 @@
 
     window.addEventListener('resize', () => turtle.resizeToContainer());
 
+    // ========================================================================
+    // 8. CONTROL DE CAMBIOS Y VERSIONES (.LILI) + VISOR DE VERSIÓN DEL PROYECTO
+    // ========================================================================
+
+    function actualizarIndicadoresVersionUI() {
+      const versiones = versionStore.listarVersiones(currentFileName);
+      if (versionsCountPill) {
+        versionsCountPill.textContent = String(versiones.length);
+      }
+
+      if (editorVersionStatus) {
+        const latest = versionStore.obtenerUltimaVersion(currentFileName);
+        const dirty = versionStore.tieneCambiosSinGuardar(currentFileName, editorEl.value);
+        editorVersionStatus.setAttribute('data-dirty', dirty ? 'true' : 'false');
+        if (!latest) {
+          editorVersionStatus.textContent = dirty ? '● Sin versión aún' : 'v0';
+        } else if (dirty) {
+          editorVersionStatus.textContent = `${latest.label}* • Sin guardar`;
+        } else {
+          editorVersionStatus.textContent = `${latest.label} • Guardado`;
+        }
+      }
+
+      if (historyModal && !historyModal.classList.contains('hidden')) {
+        renderizarModalHistorial();
+      }
+    }
+
+    versionStore.onChange(() => actualizarIndicadoresVersionUI());
+
+    function notificarVersionGuardada(label) {
+      actualizarHumorLili('happy', `🐾 Guardado en ${label}`);
+      if (btnQuickSnapshot) {
+        const orig = btnQuickSnapshot.textContent;
+        btnQuickSnapshot.textContent = `✓ Guardado (${label})`;
+        setTimeout(() => { btnQuickSnapshot.textContent = orig; }, 1400);
+      }
+    }
+
+    function guardarPuntoVersionRapido(customNote = '') {
+      const res = versionStore.guardarVersion(currentFileName, {
+        code: editorEl.value,
+        kind: 'manual',
+        compileOk: Boolean(lastCompilation && lastCompilation.ok),
+        message: customNote
+      });
+      if (res.version) {
+        selectedVersionId = res.version.id;
+      }
+      if (res.created || res.updated) {
+        notificarVersionGuardada(res.version.label);
+        escribirConsola(`📌 Punto de versión ${res.version.label} guardado: ${res.version.message}`, 'sys-msg');
+      } else if (historyModal) {
+        abrirModalHistorial();
+      }
+      actualizarIndicadoresVersionUI();
+      return res;
+    }
+
+    function abrirModalHistorial() {
+      if (!historyModal) return;
+      versionStore.asegurarVersionInicial(currentFileName, editorEl.value, 'Versión inicial del programa');
+      const lista = versionStore.listarVersiones(currentFileName);
+      if (!selectedVersionId || !lista.some(v => v.id === selectedVersionId)) {
+        selectedVersionId = lista.length > 0 ? lista[0].id : null;
+      }
+      renderizarModalHistorial();
+      historyModal.classList.remove('hidden');
+    }
+
+    function renderizarModalHistorial() {
+      if (!vcTimelineList || !vcDetailHeader || !vcDiffViewer) return;
+      if (vcFileNameLabel) vcFileNameLabel.textContent = currentFileName;
+
+      const versiones = versionStore.listarVersiones(currentFileName);
+      const normEditor = normalizarCodigo(editorEl.value);
+
+      if (versiones.length === 0) {
+        vcTimelineList.innerHTML = `<div class="db-empty">Aún no hay puntos de versión para <strong>${escaparHtml(currentFileName)}</strong>.<br>Escribe una descripción arriba y presiona <strong>Guardar nueva versión</strong>.</div>`;
+        vcDetailHeader.innerHTML = '';
+        vcDiffSummary.innerHTML = '';
+        vcDiffCompareLabels.innerHTML = '';
+        vcDiffViewer.innerHTML = `<div class="db-empty" style="color:#94a3b8;">Guarda tu primera versión para activar el comparador de diferencias.</div>`;
+        return;
+      }
+
+      if (!selectedVersionId || !versiones.some(v => v.id === selectedVersionId)) {
+        selectedVersionId = versiones[0].id;
+      }
+
+      let listHtml = '';
+      for (const v of versiones) {
+        const isSelected = v.id === selectedVersionId;
+        const isCurrentMatch = v.code === normEditor;
+        const tipoMeta = describirTipoVersion(v.kind);
+        const addCount = (v.statsFromPrev && v.statsFromPrev.added) || 0;
+        const remCount = (v.statsFromPrev && v.statsFromPrev.removed) || 0;
+
+        listHtml += `
+          <button type="button" class="vc-item ${isSelected ? 'active' : ''}" data-ver-id="${escaparAtributo(v.id)}">
+            <div class="vc-item-top">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="vc-ver-tag">${escaparHtml(v.label)}</span>
+                <span class="vc-kind-badge" data-kind="${escaparAtributo(v.kind)}">${escaparHtml(tipoMeta.badge)}</span>
+                ${isCurrentMatch ? '<span class="vc-current-pill">En editor</span>' : ''}
+              </div>
+              <span class="vc-item-time">${escaparHtml(formatearFechaVersion(v.createdAt))}</span>
+            </div>
+            <div class="vc-item-msg">${escaparHtml(v.message)}</div>
+            <div class="vc-item-stats">
+              <span class="vc-stat-lines">${v.lineCount} ${v.lineCount === 1 ? 'línea' : 'líneas'}</span>
+              <span class="vc-stat-add">+${addCount}</span>
+              <span class="vc-stat-rem">-${remCount}</span>
+            </div>
+          </button>`;
+      }
+      vcTimelineList.innerHTML = listHtml;
+
+      const sel = versionStore.obtenerVersion(currentFileName, selectedVersionId);
+      if (!sel) return;
+
+      const esIgualAlEditor = sel.code === normEditor;
+      const tipoSel = describirTipoVersion(sel.kind);
+
+      vcDetailHeader.innerHTML = `
+        <div class="vc-detail-title-group">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong class="vc-detail-ver">${escaparHtml(sel.label)}</strong>
+            <span class="vc-kind-badge" data-kind="${escaparAtributo(sel.kind)}">${escaparHtml(tipoSel.badge)}</span>
+            <span class="vc-item-time">${escaparHtml(formatearFechaVersion(sel.createdAt))}</span>
+          </div>
+          <div class="vc-detail-msg">${escaparHtml(sel.message)}</div>
+        </div>
+        <div class="vc-detail-actions">
+          <button type="button" class="btn btn-sm" data-vc-act="rename" title="Editar la descripción de esta versión">✏️ Editar nota</button>
+          <button type="button" class="btn btn-primary btn-sm" data-vc-act="restore" ${esIgualAlEditor ? 'disabled title="Esta versión ya está activa en el editor"' : ''}>
+            ${esIgualAlEditor ? '✓ Activa en el editor' : `⏪ Restaurar ${escaparHtml(sel.label)}`}
+          </button>
+          <button type="button" class="btn btn-sm" data-vc-act="download">⬇ Descargar .lili</button>
+          ${versiones.length > 1 ? '<button type="button" class="btn btn-sm" data-vc-act="delete" title="Eliminar esta versión del historial">🗑</button>' : ''}
+        </div>
+      `;
+
+      btnDiffPrev.classList.toggle('active', activeDiffMode === 'prev');
+      btnDiffCurrent.classList.toggle('active', activeDiffMode === 'current');
+
+      const comparison = activeDiffMode === 'current'
+        ? versionStore.compararConActual(currentFileName, sel.id, editorEl.value)
+        : versionStore.compararConAnterior(currentFileName, sel.id);
+
+      if (!comparison) return;
+
+      const { diff, baseLabel, targetLabel } = comparison;
+      vcDiffSummary.innerHTML =
+        `<span class="vc-stat-add">+${diff.stats.added} ${diff.stats.added === 1 ? 'agregada' : 'agregadas'}</span>` +
+        `<span class="vc-stat-rem">-${diff.stats.removed} ${diff.stats.removed === 1 ? 'eliminada' : 'eliminadas'}</span>` +
+        `<span class="vc-stat-lines">${diff.stats.unchanged} sin cambios</span>`;
+
+      vcDiffCompareLabels.innerHTML =
+        `<span>Base: <strong>${escaparHtml(baseLabel)}</strong></span>` +
+        `<span>→</span>` +
+        `<span>Comparado: <strong>${escaparHtml(targetLabel)}</strong></span>`;
+
+      if (!diff.stats.hasChanges && activeDiffMode === 'current') {
+        vcDiffViewer.innerHTML = `<div class="vc-diff-identical">✓ El código actual en tu editor es idéntico a <strong>${escaparHtml(sel.label)}</strong> (${sel.lineCount} líneas).</div>`;
+        return;
+      }
+
+      let diffHtml = '';
+      for (const row of diff.rows) {
+        const cls = row.type === 'add' ? 'diff-add' : (row.type === 'remove' ? 'diff-remove' : 'diff-same');
+        const sign = row.type === 'add' ? '+' : (row.type === 'remove' ? '−' : ' ');
+        const oldNum = row.oldLine !== null ? String(row.oldLine) : '';
+        const newNum = row.newLine !== null ? String(row.newLine) : '';
+        diffHtml += `<div class="vc-diff-row ${cls}">` +
+          `<span class="vc-diff-num">${oldNum}</span>` +
+          `<span class="vc-diff-num">${newNum}</span>` +
+          `<span class="vc-diff-sign">${sign}</span>` +
+          `<span class="vc-diff-code">${escaparHtml(row.text) || ' '}</span>` +
+          `</div>`;
+      }
+      vcDiffViewer.innerHTML = diffHtml || '<div class="vc-diff-identical">(Archivo vacío)</div>';
+    }
+
+    if (btnQuickSnapshot) {
+      btnQuickSnapshot.addEventListener('click', () => guardarPuntoVersionRapido());
+    }
+    if (editorVersionStatus) {
+      editorVersionStatus.addEventListener('click', abrirModalHistorial);
+    }
+    if (btnHistory && historyModal) {
+      btnHistory.addEventListener('click', abrirModalHistorial);
+      btnCloseHistory.addEventListener('click', () => historyModal.classList.add('hidden'));
+      historyModal.addEventListener('click', (ev) => {
+        if (ev.target === historyModal) historyModal.classList.add('hidden');
+      });
+
+      const crearDesdeModal = () => {
+        const note = snapshotNoteInput ? snapshotNoteInput.value.trim() : '';
+        const res = versionStore.guardarVersion(currentFileName, {
+          code: editorEl.value,
+          kind: 'manual',
+          compileOk: Boolean(lastCompilation && lastCompilation.ok),
+          message: note || 'Punto de guardado manual',
+          force: note.length > 0 && !versionStore.tieneCambiosSinGuardar(currentFileName, editorEl.value) ? false : false
+        });
+        if (snapshotNoteInput) snapshotNoteInput.value = '';
+        if (res.version) {
+          selectedVersionId = res.version.id;
+          notificarVersionGuardada(res.version.label);
+        }
+        renderizarModalHistorial();
+      };
+
+      btnSaveSnapshotModal.addEventListener('click', crearDesdeModal);
+      snapshotNoteInput.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          crearDesdeModal();
+        }
+      });
+
+      vcTimelineList.addEventListener('click', (ev) => {
+        const item = ev.target.closest('[data-ver-id]');
+        if (!item) return;
+        selectedVersionId = item.getAttribute('data-ver-id');
+        renderizarModalHistorial();
+      });
+
+      btnDiffPrev.addEventListener('click', () => {
+        activeDiffMode = 'prev';
+        renderizarModalHistorial();
+      });
+      btnDiffCurrent.addEventListener('click', () => {
+        activeDiffMode = 'current';
+        renderizarModalHistorial();
+      });
+
+      vcDetailHeader.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-vc-act]');
+        if (!btn || !selectedVersionId) return;
+        const act = btn.getAttribute('data-vc-act');
+        const sel = versionStore.obtenerVersion(currentFileName, selectedVersionId);
+        if (!sel) return;
+
+        if (act === 'restore') {
+          detenerPrograma();
+          const prep = versionStore.prepararRestauracion(currentFileName, sel.id, editorEl.value);
+          if (!prep) return;
+          editorEl.value = prep.target.code;
+          activeLiliLine = 1;
+          recompilarEnVivo();
+          const msgBackup = prep.backupCreated && prep.backupVersion
+            ? ` (tu código anterior se guardó automáticamente en ${prep.backupVersion.label})`
+            : '';
+          escribirConsola(`⏪ Restaurada la versión ${prep.target.label}: "${prep.target.message}"${msgBackup}.`, 'sys-msg');
+          actualizarHumorLili('happy', `🐾 Restaurada ${prep.target.label}`);
+          historyModal.classList.add('hidden');
+          cambiarVistaMovil('editor');
+        } else if (act === 'rename') {
+          const nuevaNota = window.prompt(`Descripción para ${sel.label}:`, sel.message);
+          if (nuevaNota && nuevaNota.trim()) {
+            versionStore.actualizarNotaVersion(currentFileName, sel.id, nuevaNota.trim());
+            renderizarModalHistorial();
+          }
+        } else if (act === 'download') {
+          const base = currentFileName.replace(/\.lili$/i, '');
+          descargarArchivoTexto(`${base}_${sel.label}.lili`, sel.code);
+        } else if (act === 'delete') {
+          versionStore.eliminarVersion(currentFileName, sel.id);
+          const restantes = versionStore.listarVersiones(currentFileName);
+          selectedVersionId = restantes.length > 0 ? restantes[0].id : null;
+          renderizarModalHistorial();
+        }
+      });
+
+      btnExportHistory.addEventListener('click', () => {
+        const base = currentFileName.replace(/\.lili$/i, '');
+        const json = versionStore.exportarHistorialJSON(currentFileName);
+        descargarArchivoTexto(`${base}.lili-historial.json`, json, 'application/json');
+      });
+
+      btnImportHistory.addEventListener('click', () => historyImportInput.click());
+      historyImportInput.addEventListener('change', () => {
+        const file = historyImportInput.files && historyImportInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = versionStore.importarHistorialJSON(String(reader.result || ''), currentFileName);
+            const lista = versionStore.listarVersiones(currentFileName);
+            selectedVersionId = lista.length > 0 ? lista[0].id : null;
+            renderizarModalHistorial();
+            escribirConsola(`✓ Historial importado (${imported.count} versiones para ${imported.fileName}).`, 'sys-msg');
+          } catch (err) {
+            escribirConsola(`No se pudo importar el historial: ${err.message}`, 'err-msg');
+          }
+        };
+        reader.readAsText(file, 'UTF-8');
+        historyImportInput.value = '';
+      });
+    }
+
+    // Atajo global Ctrl+S fuera del textarea para evitar el diálogo "Guardar página web" del navegador
+    window.addEventListener('keydown', (ev) => {
+      if ((ev.ctrlKey || ev.metaKey) && (ev.key === 's' || ev.key === 'S')) {
+        ev.preventDefault();
+        if (document.activeElement !== editorEl) {
+          guardarPuntoVersionRapido();
+        }
+      }
+    });
+
+    // --- Visor de Versión SemVer y Notas de Lanzamiento de Lili Code ---
+    function poblarModalVersionProyecto() {
+      if (btnProjectVersion) {
+        btnProjectVersion.textContent = `v${projectVersionMeta.VERSION}`;
+      }
+      if (!projectVersionModalBody) return;
+
+      const releases = Array.isArray(projectVersionMeta.RELEASES) ? projectVersionMeta.RELEASES : [];
+      let relHtml = '';
+      for (const rel of releases) {
+        const scopeBadge = rel.scope === 'major'
+          ? 'MAJOR • Cambio Mayor'
+          : (rel.scope === 'minor' ? 'MINOR • Nueva Funcionalidad' : (rel.scope === 'prerelease' ? 'PRE-RELEASE' : 'PATCH • Corrección'));
+        const items = Array.isArray(rel.highlights)
+          ? rel.highlights.map(h => `<li>${escaparHtml(h)}</li>`).join('')
+          : '';
+        relHtml += `
+          <div class="release-card">
+            <div class="release-card-head">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="vc-ver-tag">v${escaparHtml(rel.version)}</span>
+                <span class="badge">${escaparHtml(scopeBadge)}</span>
+                ${rel.buildNumber ? `<span class="release-build-tag">build +${escaparHtml(String(rel.buildNumber))}</span>` : ''}
+              </div>
+              <span class="vc-item-time">${escaparHtml(rel.date || '')}</span>
+            </div>
+            <div class="release-card-title">${escaparHtml(rel.title || '')}</div>
+            <ul class="release-highlights">${items}</ul>
+          </div>`;
+      }
+
+      projectVersionModalBody.innerHTML = `
+        <div class="lib-help-banner">
+          <strong>Versión activa:</strong> <code>v${escaparHtml(projectVersionMeta.VERSION)}</code>
+          (compilación <code>+${escaparHtml(String(projectVersionMeta.BUILD_NUMBER || 1))}</code> • canal <code>${escaparHtml(projectVersionMeta.CHANNEL || 'stable')}</code>).<br>
+          Lili Code sigue <strong>Versionado Semántico (SemVer: MAJOR.MINOR.PATCH)</strong>:
+          <code>MAJOR</code> para cambios mayores incompatibles, <code>MINOR</code> para nuevas herramientas educativas retrocompatibles y <code>PATCH</code> para mejoras o correcciones puntuales.
+        </div>
+        <div class="releases-timeline">
+          ${relHtml}
+        </div>
+      `;
+    }
+
+    if (btnProjectVersion && projectVersionModal) {
+      btnProjectVersion.addEventListener('click', () => {
+        poblarModalVersionProyecto();
+        projectVersionModal.classList.remove('hidden');
+      });
+      btnCloseProjectVersion.addEventListener('click', () => projectVersionModal.classList.add('hidden'));
+      projectVersionModal.addEventListener('click', (ev) => {
+        if (ev.target === projectVersionModal) projectVersionModal.classList.add('hidden');
+      });
+    }
+
     // Inicialización final
     cargarEstadoLibrerias();
     poblarModalEjemplos();
     poblarModalGuia();
+    poblarModalVersionProyecto();
     cargarCodigoInicial();
+    versionStore.asegurarVersionInicial(currentFileName, editorEl.value, 'Versión inicial del programa');
     renderizarInspectorDB();
     setTimeout(() => turtle.resizeToContainer(), 20);
     recompilarEnVivo();

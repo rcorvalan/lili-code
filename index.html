@@ -37,6 +37,7 @@
       <div>
         <div class="brand-title-row">
           <h1 class="brand-title">Lili Code</h1>
+          <button id="btnProjectVersion" type="button" class="version-pill" title="Ver versión actual e historial de cambios de Lili Code">v1.2.0</button>
           <span id="liliMoodPill" class="lili-mood-pill" data-mood="happy">🐾 Lili lista</span>
         </div>
         <p class="brand-subtitle">Aprende a programar con Lili • Puente a JavaScript, Python, PHP y C</p>
@@ -51,11 +52,15 @@
         📦 Librerías <span id="libsCountPill" class="count-pill">0</span>
       </button>
       <button id="btnExportHtml" type="button" class="btn" title="Ejecutar desde HTML, descargar plantilla mínima o App HTML">🌐 Ejecutar en HTML</button>
+      <button id="btnHistory" type="button" class="btn" title="Control de cambios, historial de versiones y comparador de diferencias (diff)">
+        🕒 Versiones <span id="versionsCountPill" class="count-pill">1</span>
+      </button>
       <button id="btnDocs" type="button" class="btn">? Guía</button>
       <button id="btnSave" type="button" class="btn" title="Descargar tu programa en un archivo .lili">Guardar .lili</button>
       <button id="btnOpen" type="button" class="btn" title="Cargar un archivo .lili desde tu dispositivo">Abrir .lili</button>
       <input id="fileOpenInput" type="file" accept=".lili,.txt" hidden />
       <input id="libFileOpenInput" type="file" accept=".lili,.txt" multiple hidden />
+      <input id="historyImportInput" type="file" accept=".json" hidden />
     </div>
   </header>
 
@@ -76,8 +81,12 @@
           <div class="panel-title">
             <span id="currentFileLabel">programa.lili</span>
             <span id="cursorPosBadge" class="badge">Línea 1</span>
+            <button id="editorVersionStatus" type="button" class="vc-status-pill" data-dirty="false" title="Abrir historial de versiones de este archivo">v1 • Guardado</button>
           </div>
-          <span style="font-size: 0.76rem; color: #64748b;">Sangría opcional • Bloques cerrados con <strong>fin</strong></span>
+          <div class="editor-header-right">
+            <button id="btnQuickSnapshot" type="button" class="btn btn-sm" title="Guardar un punto de versión ahora (Ctrl+S)">📌 Guardar versión</button>
+            <span class="editor-syntax-hint">Bloques cerrados con <strong>fin</strong></span>
+          </div>
         </div>
 
         <!-- Atajos didácticos para insertar estructuras -->
@@ -330,7 +339,75 @@
     </div>
   </div>
 
+  <!-- Modal: Control de Cambios y Versiones de Programas (.lili) -->
+  <div id="historyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal-box modal-box-wide">
+      <div class="modal-header">
+        <h3 id="historyModalTitle" class="modal-title">🕒 Control de Cambios y Versiones del Programa</h3>
+        <button id="btnCloseHistory" type="button" class="btn btn-sm">✕ Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <div class="lib-help-banner">
+          Guarda puntos de versión mientras avanzas (o presiona <code>Ctrl + S</code> en el editor). Así puedes <strong>comparar qué líneas cambiaron</strong> o <strong>volver a una versión anterior</strong> sin miedo a perder tu trabajo.
+        </div>
+
+        <!-- Barra para crear un nuevo punto de versión con nota descriptiva -->
+        <div class="vc-save-bar">
+          <input
+            id="snapshotNoteInput"
+            type="text"
+            class="db-input"
+            placeholder="Describe este avance (ej. Lili ya dibuja la casa con techo rojo)..."
+            aria-label="Descripción de la versión"
+          />
+          <button id="btnSaveSnapshotModal" type="button" class="btn btn-primary btn-sm">📌 Guardar nueva versión</button>
+        </div>
+
+        <!-- Vista dividida: Línea de tiempo a la izquierda + Comparador Diff a la derecha -->
+        <div class="vc-layout">
+          <aside class="vc-sidebar" aria-label="Historial de versiones">
+            <div class="vc-sidebar-header">
+              <span id="vcFileNameLabel" class="vc-file-label">programa.lili</span>
+              <div style="display:flex;gap:4px;">
+                <button id="btnExportHistory" type="button" class="btn btn-sm" title="Descargar historial completo (.json)">Exportar</button>
+                <button id="btnImportHistory" type="button" class="btn btn-sm" title="Cargar un archivo de historial (.json)">Importar</button>
+              </div>
+            </div>
+            <div id="vcTimelineList" class="vc-timeline-list"></div>
+          </aside>
+
+          <section class="vc-detail" aria-label="Detalle y diferencias de la versión">
+            <div id="vcDetailHeader" class="vc-detail-header"></div>
+
+            <div class="vc-diff-toolbar">
+              <div class="tabs-bar" role="tablist" aria-label="Modo de comparación">
+                <button id="btnDiffPrev" type="button" class="tab-btn active">Cambios en esta versión</button>
+                <button id="btnDiffCurrent" type="button" class="tab-btn">Comparar con editor actual</button>
+              </div>
+              <div id="vcDiffSummary" class="vc-diff-summary"></div>
+            </div>
+
+            <div id="vcDiffCompareLabels" class="vc-compare-labels"></div>
+            <div id="vcDiffViewer" class="vc-diff-viewer"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Versión e Historial de Lanzamientos (CHANGELOG) de Lili Code -->
+  <div id="projectVersionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="projectVersionModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="projectVersionModalTitle" class="modal-title">🏷️ Versión y Novedades de Lili Code</h3>
+        <button id="btnCloseProjectVersion" type="button" class="btn btn-sm">✕ Cerrar</button>
+      </div>
+      <div id="projectVersionModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
   <!-- Carga modular 100% local (compatible con doble clic en index.html sin servidor) -->
+  <script src="src/version.js"></script>
   <script src="src/compiler/errors.js"></script>
   <script src="src/compiler/tokens.js"></script>
   <script src="src/compiler/builtins.js"></script>
@@ -348,6 +425,7 @@
   <script src="src/runtime/lilidb.js"></script>
   <script src="src/runtime/turtle-canvas.js"></script>
   <script src="src/runtime/worker-runner.js"></script>
+  <script src="src/runtime/version-control.js"></script>
   <script src="src/examples/catalog.js"></script>
   <script src="src/ui/app.js"></script>
 </body>

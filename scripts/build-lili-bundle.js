@@ -19,6 +19,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const PKG = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
 
 const FILES_TO_BUNDLE = [
+  'src/version.js',
   'src/compiler/errors.js',
   'src/compiler/tokens.js',
   'src/compiler/builtins.js',
@@ -32,11 +33,12 @@ const FILES_TO_BUNDLE = [
   'src/runtime/lilidb.js',
   'src/runtime/turtle-canvas.js',
   'src/runtime/worker-runner.js',
+  'src/runtime/version-control.js',
   'src/runtime/html-embed.js'
 ];
 
 const banner = `/*!
- * Lili Code Runtime Web Embebible v${PKG.version}
+ * Lili Code Runtime Web Embebible v${PKG.version} (build +${PKG.buildNumber || 1})
  * Intérprete autónomo en JavaScript para ejecutar archivos y etiquetas .lili directo desde HTML.
  *
  * Ejemplo mínimo (3 líneas):

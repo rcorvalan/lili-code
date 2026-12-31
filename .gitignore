@@ -14,6 +14,9 @@ dibujo.svg
 *.o
 *.out
 
+# Paquetes distribuibles generados por version-manager
+releases/
+
 # Sistema operativo y editores
 .DS_Store
 Thumbs.db

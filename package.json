@@ -1,12 +1,21 @@
 {
   "name": "lili-code",
-  "version": "1.1.0",
-  "description": "Lenguaje de programación educativo en español con compilador a JavaScript, Python, PHP y C, sistema de librerías .lili, intérprete web embebible lili.js, gráficos de Lili y base de datos LiliDB.",
+  "version": "1.2.0",
+  "buildNumber": 3,
+  "description": "Lenguaje de programación educativo en español con compilador a JavaScript, Python, PHP y C, sistema de librerías .lili, control de versiones integrado, intérprete web embebible lili.js, gráficos de Lili y base de datos LiliDB.",
   "private": true,
   "scripts": {
     "build": "node scripts/build-lili-bundle.js",
-    "test": "node scripts/build-lili-bundle.js && node tests/compiler.test.js && node tests/cross-lang.test.js",
+    "test": "node scripts/build-lili-bundle.js && node tests/compiler.test.js && node tests/cross-lang.test.js && node tests/version-control.test.js",
     "test:unit": "node tests/compiler.test.js",
-    "test:cross": "node tests/cross-lang.test.js"
+    "test:cross": "node tests/cross-lang.test.js",
+    "test:version": "node tests/version-control.test.js",
+    "version:status": "node scripts/version-manager.js status",
+    "version:verify": "node scripts/version-manager.js verify",
+    "release:patch": "node scripts/version-manager.js bump patch",
+    "release:minor": "node scripts/version-manager.js bump minor",
+    "release:major": "node scripts/version-manager.js bump major",
+    "release:pre": "node scripts/version-manager.js bump prerelease",
+    "release:package": "node scripts/version-manager.js package"
   }
 }

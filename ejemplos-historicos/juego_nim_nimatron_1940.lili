@@ -1,0 +1,117 @@
+// ============================================================================
+// CLÁSICO HISTÓRICO (1940): NIM DE LOS 21 CERILLOS — MÁQUINA "NIMATRON"
+// ============================================================================
+// Historia real:
+// En 1940, el físico Edward Condon presentó en Nueva York el "Nimatron",
+// una máquina electromecánica de una tonelada considerada uno de los
+// primeros videojuegos de la historia. Ganó más de 90.000 partidas usando
+// un algoritmo matemático real de restos de división (módulo 4).
+//
+// Reglas: Hay 21 cerillos. Por turnos puedes retirar 1, 2 o 3 cerillos.
+// ¡Quien retire el último cerillo gana la partida!
+// Pista: Mira la función "jugada_nimatron" en Python o C para descubrir cómo ganarle.
+// ============================================================================
+
+procedimiento dibujar_cerillos(cantidad)
+  limpiar_lienzo
+  indice = 0
+  mientras indice < cantidad
+    pos_x = -190 + (indice * 19)
+
+    // Palito de madera del cerillo
+    levantar_lapiz
+    ir_a(pos_x, -55)
+    bajar_lapiz
+    grosor_lapiz 5
+    color "dorado"
+    ir_a(pos_x, 35)
+
+    // Cabeza roja del fósforo
+    grosor_lapiz 9
+    color "rojo"
+    ir_a(pos_x, 47)
+
+    indice = indice + 1
+  fin
+
+  levantar_lapiz
+  ir_a(0, -115)
+  si cantidad > 0
+    ladrar "Quedan " + a_texto(cantidad) + " cerillos"
+  sino
+    ladrar "¡Mesa limpia!"
+  fin
+fin
+
+// Algoritmo matemático original de Nimatron (1940) / Nimrod (1951):
+// Intenta dejar siempre al rival un múltiplo exacto de 4 (16, 12, 8, 4, 0).
+función jugada_nimatron(restantes)
+  resto = (restantes * 1) % 4
+  si resto == 0
+    // Si el humano jugó perfecto y dejó múltiplo de 4, retiramos al azar
+    devolver minimo(restantes, azar(1, 3))
+  sino
+    devolver resto
+  fin
+fin
+
+procedimiento sumar_victoria_nim(ganador)
+  actual = 0
+  si db_existe("marcador_nim", ganador)
+    actual = a_numero(db_obtener("marcador_nim", ganador))
+  fin
+  db_guardar("marcador_nim", ganador, actual + 1)
+fin
+
+mostrar "=============================================="
+mostrar "  NIMATRON (1940) — JUEGO DE LOS 21 CERILLOS"
+mostrar "=============================================="
+mostrar "Regla: Toma 1, 2 o 3 cerillos por turno."
+mostrar "¡Quien se lleve el ÚLTIMO cerillo gana!"
+mostrar ""
+
+cerillos = 21
+turno_humano = verdadero
+dibujar_cerillos(cerillos)
+
+mientras cerillos > 0
+  si turno_humano
+    max_permitido = minimo(3, cerillos)
+    elegidos = a_numero(preguntar "Quedan " + a_texto(cerillos) + ". ¿Cuántos tomas (1 a " + a_texto(max_permitido) + ")?")
+
+    si elegidos < 1 o elegidos > max_permitido
+      mostrar "Jugada no válida: debes elegir entre 1 y " + max_permitido + "."
+    sino
+      cerillos = cerillos - elegidos
+      mostrar "-> Tú retiraste " + elegidos + ". Quedan: " + cerillos
+      dibujar_cerillos(cerillos)
+
+      si cerillos == 0
+        mostrar ""
+        mostrar "¡INCREÍBLE! ¡Descubriste el invariante matemático y venciste a Nimatron!"
+        ladrar "¡Me ganaste con matemáticas!"
+        sumar_victoria_nim("Estudiante")
+      sino
+        turno_humano = falso
+      fin
+    fin
+  sino
+    tomados_ia = jugada_nimatron(cerillos)
+    cerillos = cerillos - tomados_ia
+    mostrar "-> Nimatron (Lili) retira " + tomados_ia + ". Quedan: " + cerillos
+    dibujar_cerillos(cerillos)
+
+    si cerillos == 0
+      mostrar ""
+      mostrar "Nimatron tomó el último cerillo y gana la partida."
+      mostrar "Consejo: inspecciona la función jugada_nimatron() para descubrir su truco."
+      ladrar "¡Ganó el algoritmo de 1940!"
+      sumar_victoria_nim("Nimatron_1940")
+    sino
+      turno_humano = verdadero
+    fin
+  fin
+fin
+
+mostrar ""
+db_mostrar("marcador_nim")

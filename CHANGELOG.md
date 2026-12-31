@@ -1,0 +1,44 @@
+# Historial de Cambios (Changelog) — Lili Code 🐾
+
+Todos los cambios relevantes de **Lili Code** se documentan en este archivo.
+
+El proyecto aplica **Versionado Semántico ([SemVer 2.0.0](https://semver.org/lang/es/))** estricto (`MAJOR.MINOR.PATCH` y canales de pre-lanzamiento `alpha`, `beta`, `rc` con incremento secuencial de compilación `+BUILD`):
+- **MAJOR (`X.0.0`)**: Cambios arquitectónicos incompatibles o modificaciones de ruptura en la sintaxis del lenguaje o API pública.
+- **MINOR (`X.Y.0`)**: Nuevas herramientas educativas, módulos o capacidades retrocompatibles.
+- **PATCH (`X.Y.Z`)**: Correcciones de errores, mejoras diagnósticas, ajustes visuales y optimizaciones sin ruptura.
+- **PRE-RELEASE (`X.Y.Z-canal.N`)**: Iteraciones de prueba previas a promover una versión estable.
+
+---
+
+## [1.2.0] - 2026-12-31
+> **Alcance:** `MINOR` • **Compilación:** `+3` • **Canal:** `stable`
+
+### Agregado
+- **Control de Cambios y Versiones para programas `.lili` en el editor (`src/runtime/version-control.js`)**:
+  - Historial persistente por archivo con etiquetas secuenciales (`v1`, `v2`, `v3`...), puntos de guardado manuales (`📌 Guardar versión` y atajo `Ctrl + S`), capturas automáticas al completar ejecuciones sin errores y respaldos preventivos automáticos antes de restaurar versiones, cargar ejemplos o abrir otros archivos.
+  - **Comparador visual de diferencias (Diff LCS línea por línea)** en el modal `🕒 Versiones` para inspeccionar líneas agregadas (`+`) y eliminadas (`−`) tanto frente a la versión anterior como frente al código actual en el editor.
+  - Restauración segura en un clic, edición de notas descriptivas, descarga individual de cualquier versión histórica (`programa_vN.lili`) y exportación/importación portable de historiales completos (`.lili-historial.json`) para seguimiento docente.
+- **Sistema de Versionado y Releases del Proyecto**:
+  - Módulo centralizado de metadatos de versión y notas de lanzamiento (`src/version.js`) integrado en la interfaz web (insignia interactiva `v1.2.0` junto al título) y en el paquete `lili.js`.
+  - Gestor automatizado `scripts/version-manager.js` para validar consistencia SemVer, incrementar versiones (`major`, `minor`, `patch`, `prerelease`), sincronizar manifiestos (`package.json`, `src/version.js`, `CHANGELOG.md`, `index.html`, `lili.js`), empaquetar artefactos nombrados por versión en `releases/` y crear etiquetas anotadas en Git.
+  - Suite de pruebas automatizadas `tests/version-control.test.js` para el motor de diferencias, historial de versiones y reglas SemVer.
+
+---
+
+## [1.1.0] - 2026-12-31
+> **Alcance:** `MINOR` • **Compilación:** `+2` • **Canal:** `stable`
+
+### Agregado
+- Sistema modular de librerías `.lili` con la instrucción `importar` y librerías estándar incluidas (`geometria`, `matematicas`, `juegos`).
+- Empaquetador e intérprete web autónomo `lili.js` para ejecutar archivos `.lili` directamente desde plantillas HTML mínimas de 3 líneas o etiquetas `<script type="text/lili">`.
+- Gestor visual de librerías adjuntas, reproductor limpio `ejecutar.html` y exportador de modo estudiante / App HTML.
+
+---
+
+## [1.0.0] - 2026-12-30
+> **Alcance:** `MAJOR` • **Compilación:** `+1` • **Canal:** `stable`
+
+### Agregado
+- Compilador educativo completo en español (`Lexer`, `Parser`, `AST`, validación semántica e inferencia de tipos estáticos para C).
+- Generadores de código con mapeo bidireccional línea a línea (`lineMap`) hacia **JavaScript**, **Python**, **PHP** y **C**.
+- Entorno interactivo 100 % local (`index.html`) con lienzo gráfico de Lili, ejecución segura en Web Worker, consola interactiva (`mostrar`/`preguntar`), base de datos local `LiliDB` y catálogo de ejemplos de aula.

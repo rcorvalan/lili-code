@@ -18,7 +18,8 @@ El proyecto debe su nombre e identidad a **Lili**, la perra de su creador. Adem�
 4. [Referencia Completa del Lenguaje](#4-referencia-completa-del-lenguaje)
 5. [Arquitectura del Compilador y Pruebas Automáticas](#5-arquitectura-del-compilador-y-pruebas-automáticas)
 6. [Despliegue en Hosting, Librerías `.lili` y Ejecución Directa desde HTML (`lili.js`)](#6-despliegue-en-hosting-librerías-lili-y-ejecución-directa-desde-html-lilijs)
-6. [Licencia](#6-licencia)
+7. [Control de Cambios y Versiones (Editor y Proyecto)](#7-control-de-cambios-y-versiones-editor-y-proyecto)
+8. [Licencia](#8-licencia)
 
 ---
 
@@ -267,6 +268,27 @@ También puedes escribir bloques `<script type="text/lili">` (con lienzo y conso
 
 ---
 
-## 6. Licencia
+## 7. Control de Cambios y Versiones (Editor y Proyecto)
+
+### A. Historial de Versiones para Programas `.lili` (Estudiantes y Docentes)
+Lili Code incluye un sistema de control de versiones educativo integrado directamente en el editor (100 % local, sin servidor):
+- **Guardado rápido de versiones (`📌 Guardar versión` o `Ctrl + S`)**: crea hitos numerados (`v1`, `v2`, `v3`...) con notas descriptivas.
+- **Capturas automáticas y respaldos de seguridad**: registra automáticamente hitos cuando un programa se ejecuta sin errores y guarda respaldos preventivos antes de restaurar una versión antigua, abrir otro archivo `.lili` o cargar un ejemplo del catálogo.
+- **Comparador visual de diferencias (`🕒 Versiones`)**: muestra línea por línea qué instrucciones se agregaron (`+`) o eliminaron (`−`) respecto a la versión anterior o respecto al código actual en el editor.
+- **Portabilidad para el aula**: permite descargar cualquier versión histórica como `.lili` o exportar/importar el historial completo en un archivo `.lili-historial.json`.
+
+### B. Versionado Semántico (SemVer) y Ciclo de Releases de Lili Code
+El proyecto gestiona sus entregas bajo **SemVer (`MAJOR.MINOR.PATCH` y pre-releases `alpha`/`beta`/`rc` con `+BUILD`)** sincronizando `package.json`, `src/version.js`, `index.html`, `lili.js`, `CHANGELOG.md` y etiquetas Git:
+- Consultar estado y sincronización: `npm run version:verify`
+- Incrementar versión según alcance:
+  - `npm run release:patch` (correcciones y ajustes menores)
+  - `npm run release:minor` (nuevas funcionalidades retrocompatibles)
+  - `npm run release:major` (cambios incompatibles)
+  - `node scripts/version-manager.js bump minor --channel beta --title "Nueva función" --package --tag`
+- Generar paquete distribuible versionado en `releases/vX.Y.Z/`: `npm run release:package`
+
+---
+
+## 8. Licencia
 
 Este proyecto es software libre y de código abierto distribuido bajo la **[Licencia MIT](LICENSE)**.
