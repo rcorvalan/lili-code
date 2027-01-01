@@ -1,8 +1,9 @@
 # Lili Code 🐾
 
-**Programa en español y mira cómo se escribe lo mismo en JavaScript, Python, PHP y C.**
 
-Lo creé para enseñarles programación a mis hijos. Es un puente entre Scratch y los lenguajes profesionales, pensado para estudiantes desde los 11 años.
+**Escribe código en español y mira en tiempo real cómo se traduce a JavaScript, Python, PHP y C.**
+
+Lo creé para mis hijos, buscando dar el siguiente paso después de Scratch sin chocar de golpe con la sintaxis y el inglés de los lenguajes profesionales. Diseñado para estudiantes desde los 11 años.
 
 **[▶ Probar en línea](https://rcorvalan.github.io/lili-code/)** · [Curso](https://rcorvalan.github.io/lili-code/curso/) · [Enviar comentarios](https://github.com/rcorvalan/lili-code/issues)
 
